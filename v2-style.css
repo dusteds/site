@@ -41,7 +41,7 @@
     text-rendering: optimizeLegibility;
 }
 
-/* Минималистичная кнопка = Index сверху */
+/* Минималистичная кнопка = Index сверху (Bold) */
 .sm-v2-nav {
     margin-bottom: 18px;
     display: flex;
@@ -49,18 +49,20 @@
     justify-content: center;
 }
 
+#sm-block-wrapper button.sm-v2-index-btn,
 .sm-v2-index-btn {
     background: none;
     border: none;
     padding: 4px 8px;
-    color: #a8a8a8;
+    color: #d6d6d6;
     font-family: inherit;
     font-size: 13px;
-    font-weight: 400;
+    font-weight: 700;
     letter-spacing: 0.05px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer !important;
     transition: color 0.2s ease;
 }
 
@@ -71,6 +73,7 @@
 
 .sm-v2-index-icon {
     font-size: 15px;
+    font-weight: 400;
     line-height: 1;
     opacity: 0.85;
 }
@@ -86,14 +89,19 @@
     box-sizing: border-box;
 }
 
-/* Квадратное окно скраббера */
+/* Квадратное окно скраббера с системной двухсторонней стрелкой */
+#sm-block-wrapper .sm-v2-viewport,
+.sm-v2-viewport,
+.sm-v2-viewport * {
+    cursor: ew-resize !important;
+}
+
 .sm-v2-viewport {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
     background: #050505;
     overflow: hidden;
-    cursor: none !important;
     touch-action: pan-y;
 }
 
@@ -105,36 +113,9 @@
     pointer-events: none;
 }
 
-/* Компактная двухсторонняя SVG-стрелка */
+/* Скрываем старую JS-стрелку */
 .sm-v2-cursor {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 25;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    width: 24px;
-    height: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.12s ease, transform 0.08s ease;
-}
-
-.sm-v2-cursor svg {
-    display: block;
-    width: 24px;
-    height: 12px;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
-}
-
-.sm-v2-viewport:hover .sm-v2-cursor {
-    opacity: 1;
-}
-
-.sm-v2-viewport.is-dragging .sm-v2-cursor {
-    transform: translate(-50%, -50%) scale(0.9);
+    display: none !important;
 }
 
 /* Единая центрированная строка подписи внутри рамки */
@@ -168,11 +149,13 @@
     font-weight: 400;
 }
 
+#sm-block-wrapper a.sm-v2-more,
 .sm-v2-more {
     color: #ffffff;
     font-weight: 700;
     text-decoration: none;
     margin-left: 8px;
+    cursor: pointer !important;
     transition: opacity 0.2s ease;
 }
 
@@ -220,10 +203,12 @@
     background: rgba(255, 255, 255, 0.25);
 }
 
+#sm-block-wrapper .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: 96px;
     opacity: 0.45;
+    cursor: pointer !important;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -266,14 +251,6 @@
 
     .sm-v2-frame {
         width: 100%;
-    }
-
-    .sm-v2-viewport {
-        cursor: auto !important;
-    }
-
-    .sm-v2-cursor {
-        display: none;
     }
 
     .sm-v2-caption {
