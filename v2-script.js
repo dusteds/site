@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '<div class="sm-v2-frame">' +
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
-        '<div class="sm-v2-cursor" id="smV2Cursor">⇄</div>' +
         '<img id="smV2MainImg" src="" alt="" draggable="false">' +
         '</div>' +
         '<div class="sm-v2-caption">' +
@@ -43,7 +42,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>';
 
     var viewport = document.getElementById('smV2Viewport');
-    var cursor = document.getElementById('smV2Cursor');
     var mainImg = document.getElementById('smV2MainImg');
     var countEl = document.getElementById('smV2Count');
     var titleEl = document.getElementById('smV2Title');
@@ -55,6 +53,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
+    }
+
+    function closeIndex() {
+        indexOverlay.classList.remove('is-open');
+        indexBtn.classList.remove('is-active');
     }
 
     function renderSlide(index, silent) {
@@ -87,37 +90,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
-            thumb.innerHTML =
-                '<img src="' + item.img + '" alt="">' +
-                '<span class="sm-v2-thumb-caption">' + pad(idx + 1) + '</span>';
+            thumb.innerHTML = '<img src="' + item.img + '" alt="">';
 
             thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
                 renderSlide(idx, false);
-                indexOverlay.classList.remove('is-open');
-                indexBtn.classList.remove('is-active');
+                closeIndex();
             });
             indexTrack.appendChild(thumb);
         });
     }
 
-    // Движение мыши и скраббинг на десктопе
+    // Скраббинг мышью на десктопе
     viewport.addEventListener('mousemove', function (e) {
-        var rect = viewport.getBoundingClientRect();
-        var x = e.clientX - rect.left;
-        var y = e.clientY - rect.top;
-
-        cursor.style.left = x + 'px';
-        cursor.style.top = y + 'px';
-
-        if (!isDragging) {
-            cursor.textContent = x < rect.width / 2 ? '←' : '→';
-        } else {
-            cursor.textContent = '⇄';
-            var delta = e.clientX - startX;
-            var offset = Math.trunc(delta / scrubStep);
-            renderSlide(startIndex + offset, false);
-        }
+        if (!isDragging) return;
+        var delta = e.clientX - startX;
+        var offset = Math.trunc(delta / scrubStep);
+        renderSlide(startIndex + offset, false);
     });
 
     viewport.addEventListener('mousedown', function (e) {
@@ -171,10 +160,15 @@ document.addEventListener('DOMContentLoaded', function () {
         indexBtn.classList.toggle('is-active', opened);
     });
 
-    document.addEventListener('click', function (e) {
-        if (indexOverlay.classList.contains('is-open') && !indexOverlay.contains(e.target) && !indexBtn.contains(e.target)) {
-            indexOverlay.classList.remove('is-open');
-            indexBtn.classList.remove('is-active');
+    indexOverlay.addEventListener('click', function (e) {
+        if (!indexTrack.contains(e.target)) {
+            closeIndex();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && indexOverlay.classList.contains('is-open')) {
+            closeIndex();
         }
     });
 
