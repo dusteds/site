@@ -19,21 +19,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var scrubStep = 35;
 
     root.innerHTML =
-        '<div class="sm-v2-wrapper">' +
-        '<div class="sm-v2-topbar">' +
-        '<button type="button" class="sm-v2-index-btn" id="smV2IndexBtn">INDEX</button>' +
-        '<span id="smV2Counter">00 / 00</span>' +
+        '<div class="sm-v2-stage">' +
+        '<div class="sm-v2-nav">' +
+        '<button type="button" class="sm-v2-index-btn" id="smV2IndexBtn">' +
+        '<span class="sm-v2-index-icon">=</span> Index' +
+        '</button>' +
         '</div>' +
+        '<div class="sm-v2-frame">' +
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
-        '<div class="sm-v2-cursor" id="smV2Cursor">→</div>' +
+        '<div class="sm-v2-cursor" id="smV2Cursor">⇄</div>' +
         '<img id="smV2MainImg" src="" alt="" draggable="false">' +
         '</div>' +
-        '<div class="sm-v2-meta">' +
-        '<div class="sm-v2-meta-left">' +
-        '<h2 class="sm-v2-title" id="smV2Title">LOADING...</h2>' +
-        '<p class="sm-v2-info" id="smV2Info"></p>' +
+        '<div class="sm-v2-caption">' +
+        '<span class="sm-v2-count" id="smV2Count">00 of 00</span>' +
+        '<span class="sm-v2-title" id="smV2Title">LOADING...</span>' +
+        '<span class="sm-v2-desc" id="smV2Desc"></span>' +
+        '<a href="#" class="sm-v2-more" id="smV2More">[More...]</a>' +
         '</div>' +
-        '<a href="#" class="sm-v2-more" id="smV2More">MORE...</a>' +
         '</div>' +
         '</div>' +
         '<div class="sm-v2-index-overlay" id="smV2IndexOverlay">' +
@@ -43,10 +45,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var viewport = document.getElementById('smV2Viewport');
     var cursor = document.getElementById('smV2Cursor');
     var mainImg = document.getElementById('smV2MainImg');
+    var countEl = document.getElementById('smV2Count');
     var titleEl = document.getElementById('smV2Title');
-    var infoEl = document.getElementById('smV2Info');
+    var descEl = document.getElementById('smV2Desc');
     var moreEl = document.getElementById('smV2More');
-    var counterEl = document.getElementById('smV2Counter');
     var indexBtn = document.getElementById('smV2IndexBtn');
     var indexOverlay = document.getElementById('smV2IndexOverlay');
     var indexTrack = document.getElementById('smV2IndexTrack');
@@ -66,10 +68,10 @@ document.addEventListener('DOMContentLoaded', function () {
         var item = projects[currentIndex];
         mainImg.src = item.img;
         mainImg.alt = item.title;
+        countEl.textContent = pad(currentIndex + 1) + ' of ' + pad(projects.length);
         titleEl.textContent = item.title;
-        infoEl.textContent = item.info;
+        descEl.textContent = item.desc ? ', ' + item.desc : '';
         moreEl.href = item.link;
-        counterEl.textContent = pad(currentIndex + 1) + ' / ' + pad(projects.length);
 
         var thumbs = indexTrack.querySelectorAll('.sm-v2-thumb-item');
         thumbs.forEach(function (el, idx) {
@@ -87,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
             thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
             thumb.innerHTML =
                 '<img src="' + item.img + '" alt="">' +
-                '<span class="sm-v2-thumb-caption">' + pad(idx + 1) + ' — ' + item.title + '</span>';
+                '<span class="sm-v2-thumb-caption">' + pad(idx + 1) + '</span>';
 
             thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
@@ -170,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.addEventListener('click', function (e) {
-        if (indexOverlay.classList.contains('is-open') && !indexOverlay.contains(e.target) && e.target !== indexBtn) {
+        if (indexOverlay.classList.contains('is-open') && !indexOverlay.contains(e.target) && !indexBtn.contains(e.target)) {
             indexOverlay.classList.remove('is-open');
             indexBtn.classList.remove('is-active');
         }
@@ -196,12 +198,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 var cleanDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
+                if (cleanDesc.length > 42) {
+                    cleanDesc = cleanDesc.substring(0, 42).trim() + '…';
+                }
                 var pubDate = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
-                var dateStr = pubDate ? new Date(pubDate).toLocaleDateString('ru-RU') : '';
-                var info = cleanDesc ? (dateStr ? dateStr + ' — ' + cleanDesc : cleanDesc) : dateStr;
+                var year = pubDate ? new Date(pubDate).getFullYear() : '';
+                var desc = cleanDesc && year ? cleanDesc + ', ' + year : (cleanDesc || year);
 
                 if (img) {
-                    projects.push({ title: title, info: info, img: img, link: link });
+                    projects.push({ title: title, desc: desc, img: img, link: link });
                 }
             });
 

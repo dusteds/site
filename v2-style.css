@@ -1,58 +1,74 @@
-/* === V2: GALLERY SCRUBBER & INDEX (ALEXDOTCOM STYLE) === */
+/* === V2: GALLERY FRAME & INDEX (ALEXDOTCOM LAYOUT) === */
 #posts-container {
     display: none !important;
 }
 
-.sm-v2-wrapper {
+.sm-v2-stage {
     position: relative;
     z-index: 10;
     width: 100%;
-    max-width: 780px;
-    margin: 90px auto 40px auto;
-    padding: 0 20px;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 85px 16px 32px 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
 }
 
-/* Верхняя строка с кнопкой INDEX и счетчиком */
-.sm-v2-topbar {
+/* Минималистичная кнопка = Index сверху без рамки */
+.sm-v2-nav {
+    margin-bottom: 18px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    font-family: 'Roboto', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    color: #888;
+    justify-content: center;
 }
 
 .sm-v2-index-btn {
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #d4d4d4;
-    padding: 5px 12px;
-    font-family: 'Roboto', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition: all 0.2s ease;
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    color: #a8a8a8;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s ease;
 }
 
 .sm-v2-index-btn:hover,
 .sm-v2-index-btn.is-active {
-    background: #fff;
-    color: #000;
-    border-color: #fff;
+    color: #ffffff;
 }
 
-/* Главное окно скраббера */
+.sm-v2-index-icon {
+    font-size: 15px;
+    line-height: 1;
+    opacity: 0.85;
+}
+
+/* Единая тонкая рамка (картинка + подпись внутри) */
+.sm-v2-frame {
+    width: min(92vw, 68vh, 650px);
+    padding: 8px 8px 0 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-sizing: border-box;
+}
+
+/* Квадратное окно скраббера */
 .sm-v2-viewport {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
-    background: #080808;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    aspect-ratio: 1 / 1;
+    background: #050505;
     overflow: hidden;
     cursor: none !important;
     touch-action: pan-y;
@@ -66,7 +82,7 @@
     pointer-events: none;
 }
 
-/* Кастомный курсор-стрелка внутри окна */
+/* Чистая стрелка-курсор без коробки */
 .sm-v2-cursor {
     position: absolute;
     top: 0;
@@ -74,77 +90,59 @@
     z-index: 25;
     pointer-events: none;
     transform: translate(-50%, -50%);
-    font-family: 'Roboto', monospace;
-    font-size: 22px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 26px;
+    font-weight: 300;
     line-height: 1;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 6px 10px;
+    color: #ffffff;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity 0.12s ease;
 }
 
 .sm-v2-viewport:hover .sm-v2-cursor {
     opacity: 1;
 }
 
-/* Нижняя строка под картинкой */
-.sm-v2-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.sm-v2-meta-left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 12px;
-    min-width: 0;
-}
-
-.sm-v2-title {
-    font-family: 'Oswald', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #e5e5e5;
-    margin: 0;
-    text-transform: uppercase;
-}
-
-.sm-v2-info {
-    font-family: 'Roboto', sans-serif;
-    font-size: 13px;
-    color: #8a8a8a;
-    margin: 0;
+/* Единая центрированная строка подписи внутри рамки */
+.sm-v2-caption {
+    padding: 9px 6px 10px 6px;
+    text-align: center;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #8f8f8f;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 420px;
+}
+
+.sm-v2-count {
+    color: #7d7d7d;
+    margin-right: 8px;
+}
+
+.sm-v2-title {
+    color: #d6d6d6;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.sm-v2-desc {
+    color: #8f8f8f;
 }
 
 .sm-v2-more {
-    flex-shrink: 0;
-    font-family: 'Roboto', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #cfcfcf;
+    color: #ffffff;
+    font-weight: 700;
     text-decoration: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-    padding-bottom: 2px;
-    transition: color 0.2s, border-color 0.2s;
+    margin-left: 8px;
+    transition: opacity 0.2s ease;
 }
 
 .sm-v2-more:hover {
-    color: #fff;
-    border-color: #fff;
+    opacity: 0.7;
 }
 
 /* Раскрывающаяся горизонтальная лента INDEX по центру экрана */
@@ -157,11 +155,11 @@
     transform: translateY(-50%);
     z-index: 9500;
     background: rgba(0, 0, 0, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 22px 24px;
+    padding: 20px 24px;
     box-sizing: border-box;
 }
 
@@ -171,14 +169,15 @@
 
 .sm-v2-index-track {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     overflow-x: auto;
     align-items: center;
-    padding-bottom: 6px;
+    justify-content: safe center;
+    padding-bottom: 4px;
 }
 
 .sm-v2-index-track::-webkit-scrollbar {
-    height: 4px;
+    height: 3px;
 }
 
 .sm-v2-index-track::-webkit-scrollbar-thumb {
@@ -187,9 +186,9 @@
 
 .sm-v2-thumb-item {
     flex: 0 0 auto;
-    width: 130px;
+    width: 96px;
     opacity: 0.45;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .sm-v2-thumb-item:hover,
@@ -199,15 +198,15 @@
 }
 
 .sm-v2-thumb-item img {
-    width: 130px;
-    height: 82px;
+    width: 96px;
+    height: 96px;
     object-fit: cover;
     display: block;
     border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .sm-v2-thumb-item.is-active img {
-    border-color: #fff;
+    border-color: #ffffff;
 }
 
 .sm-v2-thumb-caption {
@@ -215,20 +214,24 @@
     margin-top: 6px;
     font-family: 'Roboto', sans-serif;
     font-size: 10px;
-    letter-spacing: 0.08em;
-    color: #aaa;
+    color: #9a9a9a;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 @media (max-width: 767px) {
-    .sm-v2-wrapper {
-        margin-top: 85px;
+    .sm-v2-stage {
+        min-height: calc(100vh - 90px);
+        padding-top: 90px;
+    }
+
+    .sm-v2-frame {
+        width: 100%;
     }
 
     .sm-v2-viewport {
-        aspect-ratio: 4 / 3;
         cursor: auto !important;
     }
 
@@ -236,12 +239,8 @@
         display: none;
     }
 
-    .sm-v2-meta {
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .sm-v2-info {
-        max-width: 100%;
+    .sm-v2-caption {
+        white-space: normal;
+        font-size: 12px;
     }
 }
