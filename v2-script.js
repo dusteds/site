@@ -1,0 +1,216 @@
+document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('sm-v2-gallery');
+    if (!root) return;
+
+    var scrubSound = new Audio('https://dusteds.github.io/site/post-hover.mp3');
+    scrubSound.preload = 'auto';
+
+    function playTick() {
+        var clone = scrubSound.cloneNode();
+        clone.volume = 0.35;
+        clone.play().catch(function () { });
+    }
+
+    var projects = [];
+    var currentIndex = 0;
+    var isDragging = false;
+    var startX = 0;
+    var startIndex = 0;
+    var scrubStep = 35;
+
+    root.innerHTML =
+        '<div class="sm-v2-wrapper">' +
+        '<div class="sm-v2-topbar">' +
+        '<button type="button" class="sm-v2-index-btn" id="smV2IndexBtn">INDEX</button>' +
+        '<span id="smV2Counter">00 / 00</span>' +
+        '</div>' +
+        '<div class="sm-v2-viewport" id="smV2Viewport">' +
+        '<div class="sm-v2-cursor" id="smV2Cursor">→</div>' +
+        '<img id="smV2MainImg" src="" alt="" draggable="false">' +
+        '</div>' +
+        '<div class="sm-v2-meta">' +
+        '<div class="sm-v2-meta-left">' +
+        '<h2 class="sm-v2-title" id="smV2Title">LOADING...</h2>' +
+        '<p class="sm-v2-info" id="smV2Info"></p>' +
+        '</div>' +
+        '<a href="#" class="sm-v2-more" id="smV2More">MORE...</a>' +
+        '</div>' +
+        '</div>' +
+        '<div class="sm-v2-index-overlay" id="smV2IndexOverlay">' +
+        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
+        '</div>';
+
+    var viewport = document.getElementById('smV2Viewport');
+    var cursor = document.getElementById('smV2Cursor');
+    var mainImg = document.getElementById('smV2MainImg');
+    var titleEl = document.getElementById('smV2Title');
+    var infoEl = document.getElementById('smV2Info');
+    var moreEl = document.getElementById('smV2More');
+    var counterEl = document.getElementById('smV2Counter');
+    var indexBtn = document.getElementById('smV2IndexBtn');
+    var indexOverlay = document.getElementById('smV2IndexOverlay');
+    var indexTrack = document.getElementById('smV2IndexTrack');
+
+    function pad(num) {
+        return num < 10 ? '0' + num : '' + num;
+    }
+
+    function renderSlide(index, silent) {
+        if (!projects.length) return;
+        var nextIndex = ((index % projects.length) + projects.length) % projects.length;
+        if (nextIndex !== currentIndex && !silent) {
+            playTick();
+        }
+        currentIndex = nextIndex;
+
+        var item = projects[currentIndex];
+        mainImg.src = item.img;
+        mainImg.alt = item.title;
+        titleEl.textContent = item.title;
+        infoEl.textContent = item.info;
+        moreEl.href = item.link;
+        counterEl.textContent = pad(currentIndex + 1) + ' / ' + pad(projects.length);
+
+        var thumbs = indexTrack.querySelectorAll('.sm-v2-thumb-item');
+        thumbs.forEach(function (el, idx) {
+            el.classList.toggle('is-active', idx === currentIndex);
+        });
+    }
+
+    function buildIndex() {
+        indexTrack.innerHTML = '';
+        projects.forEach(function (item, idx) {
+            var preload = new Image();
+            preload.src = item.img;
+
+            var thumb = document.createElement('div');
+            thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
+            thumb.innerHTML =
+                '<img src="' + item.img + '" alt="">' +
+                '<span class="sm-v2-thumb-caption">' + pad(idx + 1) + ' — ' + item.title + '</span>';
+
+            thumb.addEventListener('mouseenter', playTick);
+            thumb.addEventListener('click', function () {
+                renderSlide(idx, false);
+                indexOverlay.classList.remove('is-open');
+                indexBtn.classList.remove('is-active');
+            });
+            indexTrack.appendChild(thumb);
+        });
+    }
+
+    // Движение мыши и скраббинг на десктопе
+    viewport.addEventListener('mousemove', function (e) {
+        var rect = viewport.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+
+        cursor.style.left = x + 'px';
+        cursor.style.top = y + 'px';
+
+        if (!isDragging) {
+            cursor.textContent = x < rect.width / 2 ? '←' : '→';
+        } else {
+            cursor.textContent = '⇄';
+            var delta = e.clientX - startX;
+            var offset = Math.trunc(delta / scrubStep);
+            renderSlide(startIndex + offset, false);
+        }
+    });
+
+    viewport.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        isDragging = true;
+        startX = e.clientX;
+        startIndex = currentIndex;
+    });
+
+    window.addEventListener('mouseup', function (e) {
+        if (!isDragging) return;
+        isDragging = false;
+
+        if (Math.abs(e.clientX - startX) < 6) {
+            var rect = viewport.getBoundingClientRect();
+            var clickX = e.clientX - rect.left;
+            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false);
+        }
+    });
+
+    // Свайп и скраббинг на телефоне
+    viewport.addEventListener('touchstart', function (e) {
+        if (!e.touches.length) return;
+        isDragging = true;
+        startX = e.touches[0].clientX;
+        startIndex = currentIndex;
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', function (e) {
+        if (!isDragging || !e.touches.length) return;
+        var delta = e.touches[0].clientX - startX;
+        var offset = Math.trunc(delta / scrubStep);
+        renderSlide(startIndex - offset, false);
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', function (e) {
+        if (!isDragging) return;
+        isDragging = false;
+        var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+        if (Math.abs(endX - startX) < 8) {
+            var rect = viewport.getBoundingClientRect();
+            var tapX = endX - rect.left;
+            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false);
+        }
+    });
+
+    // Открытие/закрытие INDEX
+    indexBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var opened = indexOverlay.classList.toggle('is-open');
+        indexBtn.classList.toggle('is-active', opened);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (indexOverlay.classList.contains('is-open') && !indexOverlay.contains(e.target) && e.target !== indexBtn) {
+            indexOverlay.classList.remove('is-open');
+            indexBtn.classList.remove('is-active');
+        }
+    });
+
+    // Загрузка постов из RSS-фида Тильды
+    fetch('/rss-feed-274103449361.xml')
+        .then(function (res) { return res.text(); })
+        .then(function (xmlText) {
+            var parser = new DOMParser();
+            var xml = parser.parseFromString(xmlText, 'text/xml');
+            var items = xml.querySelectorAll('item');
+
+            items.forEach(function (item) {
+                var title = item.querySelector('title') ? item.querySelector('title').textContent.trim() : 'UNTITLED';
+                var link = item.querySelector('link') ? item.querySelector('link').textContent.trim() : '#';
+                var img = item.querySelector('enclosure') ? item.querySelector('enclosure').getAttribute('url') : '';
+                var rawDesc = item.querySelector('description') ? item.querySelector('description').textContent : '';
+
+                if (!img) {
+                    var match = rawDesc.match(/src="([^"]+)"/);
+                    img = match ? match[1] : '';
+                }
+
+                var cleanDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
+                var pubDate = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
+                var dateStr = pubDate ? new Date(pubDate).toLocaleDateString('ru-RU') : '';
+                var info = cleanDesc ? (dateStr ? dateStr + ' — ' + cleanDesc : cleanDesc) : dateStr;
+
+                if (img) {
+                    projects.push({ title: title, info: info, img: img, link: link });
+                }
+            });
+
+            if (projects.length) {
+                buildIndex();
+                renderSlide(0, true);
+            }
+        })
+        .catch(function (err) {
+            console.log('V2 RSS Error:', err);
+        });
+});
