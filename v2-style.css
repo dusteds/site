@@ -1,3 +1,23 @@
+@font-face {
+    font-family: 'Monument Grotesk';
+    src: url('https://dusteds.github.io/site/monument-regular.woff2') format('woff2'),
+        url('https://dusteds.github.io/site/monument-regular.otf') format('opentype'),
+        url('https://dusteds.github.io/site/monument-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Monument Grotesk';
+    src: url('https://dusteds.github.io/site/monument-bold.woff2') format('woff2'),
+        url('https://dusteds.github.io/site/monument-bold.otf') format('opentype'),
+        url('https://dusteds.github.io/site/monument-bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* === V2: GALLERY FRAME & INDEX (ALEXDOTCOM LAYOUT) === */
 #posts-container {
     display: none !important;
@@ -16,9 +36,12 @@
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
-/* Минималистичная кнопка = Index сверху без рамки */
+/* Минималистичная кнопка = Index сверху */
 .sm-v2-nav {
     margin-bottom: 18px;
     display: flex;
@@ -31,10 +54,10 @@
     border: none;
     padding: 4px 8px;
     color: #a8a8a8;
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 400;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.05px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -82,7 +105,7 @@
     pointer-events: none;
 }
 
-/* Чистая стрелка-курсор без коробки */
+/* Компактная двухсторонняя SVG-стрелка */
 .sm-v2-cursor {
     position: absolute;
     top: 0;
@@ -90,47 +113,59 @@
     z-index: 25;
     pointer-events: none;
     transform: translate(-50%, -50%);
-    font-family: 'Roboto', sans-serif;
-    font-size: 26px;
-    font-weight: 300;
-    line-height: 1;
-    color: #ffffff;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    width: 24px;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     opacity: 0;
-    transition: opacity 0.12s ease;
+    transition: opacity 0.12s ease, transform 0.08s ease;
+}
+
+.sm-v2-cursor svg {
+    display: block;
+    width: 24px;
+    height: 12px;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
 }
 
 .sm-v2-viewport:hover .sm-v2-cursor {
     opacity: 1;
 }
 
+.sm-v2-viewport.is-dragging .sm-v2-cursor {
+    transform: translate(-50%, -50%) scale(0.9);
+}
+
 /* Единая центрированная строка подписи внутри рамки */
 .sm-v2-caption {
-    padding: 9px 6px 10px 6px;
+    padding: 10px 6px 11px 6px;
     text-align: center;
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: #8f8f8f;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: 0.05px;
+    color: rgba(255, 255, 255, 0.5);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .sm-v2-count {
-    color: #7d7d7d;
+    color: rgba(255, 255, 255, 0.45);
     margin-right: 8px;
+    font-variant-numeric: tabular-nums;
 }
 
 .sm-v2-title {
-    color: #d6d6d6;
-    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
 }
 
 .sm-v2-desc {
-    color: #8f8f8f;
+    color: rgba(255, 255, 255, 0.48);
+    font-weight: 400;
 }
 
 .sm-v2-more {
@@ -161,6 +196,7 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     padding: 20px 24px;
     box-sizing: border-box;
+    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .sm-v2-index-overlay.is-open {
@@ -212,10 +248,11 @@
 .sm-v2-thumb-caption {
     display: block;
     margin-top: 6px;
-    font-family: 'Roboto', sans-serif;
+    font-family: inherit;
     font-size: 10px;
     color: #9a9a9a;
     text-align: center;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
