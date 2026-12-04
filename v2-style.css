@@ -40,27 +40,51 @@ a.sm-menu-item,
     cursor: pointer !important;
 }
 
-/* === V2: GALLERY FRAME & INDEX (ALEXDOTCOM LAYOUT) === */
+/* === V2: ФИКСАЦИЯ КАРТОЧКИ И НАЕЗД ПОДВАЛА === */
 #posts-container {
     display: none !important;
 }
 
+#sm-block-wrapper {
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    padding: 0 !important;
+}
+
 .sm-v2-stage {
-    position: relative;
-    z-index: 10;
+    position: fixed !important;
+    top: 0;
+    left: 0;
     width: 100%;
-    min-height: calc(100vh - 120px);
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 85px 16px 32px 16px;
+    padding: 72px 16px 24px 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
     font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+}
+
+/* Подвал всегда поверх зафиксированной карточки */
+footer,
+.sm-footer,
+#sm-footer,
+.sm-footer-wrapper,
+.t-rec:has(footer),
+.t-rec:has(.sm-footer),
+.t-rec:has(#sm-footer),
+.t-rec:has(.sm-footer-wrapper) {
+    position: relative;
+    z-index: 20;
 }
 
 /* Минималистичная кнопка = Index сверху (Bold) */
@@ -256,8 +280,7 @@ a.sm-menu-item,
 
 @media (max-width: 767px) {
     .sm-v2-stage {
-        min-height: calc(100vh - 90px);
-        padding-top: 90px;
+        padding-top: 84px;
     }
 
     .sm-v2-frame {
