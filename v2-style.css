@@ -58,13 +58,13 @@ body {
     overflow: hidden !important;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33% ПО ЦЕНТРУ === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — ПРОПОРЦИОНАЛЬНО УМЕНЬШЕННОЙ КАРТОЧКЕ === */
 .sm-v2-header {
     position: fixed;
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: min(max(33vw, 440px), 92vw, calc(100vh - 140px));
+    width: min(max(30.5vw, 410px), 90vw, calc(100vh - 185px), 565px);
     z-index: 10000;
     padding: 13px 0 0 0;
     box-sizing: border-box;
@@ -137,7 +137,7 @@ body .sm-v2-nav-btn,
     flex-shrink: 0;
 }
 
-/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — 36% === */
+/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ (ЧУТЬ МЕНЬШЕ) === */
 #posts-container {
     display: none !important;
 }
@@ -183,7 +183,7 @@ body .sm-v2-nav-btn,
 }
 
 .sm-v2-frame {
-    width: min(max(36vw, 480px), 92vw, calc(100vh - 110px));
+    width: min(max(33.2vw, 445px), 90vw, calc(100vh - 155px), 615px);
     padding: 7px 7px 0 7px;
     border: 1px solid rgba(255, 255, 255, 0.21);
     background: #080808;
@@ -257,7 +257,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX — ПЛАВНЫЙ FADE (140ms / 70ms), БЕЗ ОКАНТОВОК У КАРТИНОК === */
+/* === V2: ПАНЕЛЬ INDEX — ТОНКАЯ ОКАНТОВКА, ТОЛЩЕ ЧЁРНЫЕ БОРДЕРЫ, ПЛАВНОЕ ПОЯВЛЕНИЕ С ЗАДЕРЖКОЙ === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -273,35 +273,38 @@ body .sm-v2-nav-btn,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.08s linear, visibility 0.08s linear;
+    transition: opacity 0.16s ease-in 0s, visibility 0s linear 0.16s;
 }
 
 .sm-v2-index-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.16s ease-out, visibility 0.16s ease-out;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, visibility 0s linear 0.08s;
 }
 
 .sm-v2-index-track {
     display: flex;
-    gap: 10.5px;
-    padding: 9px;
-    background: rgba(0, 0, 0, 0.93);
-    border: 1px solid #545454;
+    gap: 13px;
+    padding: 13px;
+    background: rgba(0, 0, 0, 0.95);
+    border: 0.6px solid rgba(110, 110, 110, 0.45);
     border-radius: 1.5px;
     width: fit-content;
     max-width: 93vw;
     overflow-x: auto;
     align-items: center;
     box-sizing: border-box;
-    transform: translateY(4px);
-    transition: transform 0.12s linear;
+    opacity: 0;
+    transform: translateY(5px) scale(0.992);
+    will-change: opacity, transform;
+    transition: opacity 0.14s ease-in 0s, transform 0.16s ease-in 0s;
 }
 
 .sm-v2-index-overlay.is-open .sm-v2-index-track {
-    transform: translateY(0);
-    transition: transform 0.16s ease-out;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.11s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.11s;
 }
 
 .sm-v2-index-track::-webkit-scrollbar {
@@ -350,14 +353,14 @@ body .sm-v2-thumb-item,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    transition: opacity 0.26s ease-in 0s, visibility 0s linear 0.26s;
 }
 
 .sm-v2-library-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0.06s;
 }
 
 .sm-v2-library-header {
@@ -444,7 +447,7 @@ body .sm-v2-library-card,
     opacity: 0.22;
 }
 
-/* === V2: КРАСНАЯ ПЛАШКА INFORMATION (#b4001e) С ПЛАВНОЙ АНИМАЦИЕЙ === */
+/* === V2: КРАСНАЯ ПЛАШКА INFORMATION (#b4001e) — ПЛАВНОЕ ПОЯВЛЕНИЕ С МИКРОЗАДЕРЖКОЙ === */
 .sm-v2-info-overlay {
     display: flex;
     position: fixed;
@@ -462,14 +465,14 @@ body .sm-v2-library-card,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.12s ease-in, visibility 0.12s ease-in;
+    transition: opacity 0.18s ease-in 0s, visibility 0s linear 0.18s;
 }
 
 .sm-v2-info-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.16s ease-out, visibility 0.16s ease-out;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.09s, visibility 0s linear 0.09s;
 }
 
 .sm-v2-info-card {
@@ -487,13 +490,16 @@ body .sm-v2-library-card,
     font-size: 13.1px;
     line-height: 1.28;
     letter-spacing: 0.004em;
-    transform: translateY(14px);
-    transition: transform 0.12s ease-in;
+    opacity: 0;
+    transform: translateY(16px);
+    will-change: opacity, transform;
+    transition: opacity 0.16s ease-in 0s, transform 0.18s ease-in 0s;
 }
 
 .sm-v2-info-overlay.is-open .sm-v2-info-card {
+    opacity: 1;
     transform: translateY(0);
-    transition: transform 0.16s ease-out;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
 }
 
 .sm-v2-info-col-title {
