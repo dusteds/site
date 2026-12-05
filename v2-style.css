@@ -58,7 +58,7 @@ body {
     overflow: hidden !important;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — ТОЧНЫЕ 33% ОТ ЭКРАНА === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, БЛИЖЕ К ВЕРХНЕМУ КРАЮ === */
 .sm-v2-header {
     position: fixed;
     top: 0;
@@ -66,7 +66,7 @@ body {
     transform: translateX(-50%);
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw);
     z-index: 10000;
-    padding: 13px 0 0 0;
+    padding: 9px 0 0 0;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 3fr 6fr 3fr;
@@ -86,7 +86,7 @@ body {
     justify-self: center;
     display: inline-flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     pointer-events: auto;
 }
 
@@ -105,14 +105,14 @@ body .sm-v2-nav-btn,
     color: rgba(255, 255, 255, 0.9);
     text-decoration: none;
     font-family: inherit;
-    font-size: 13.1px;
+    font-size: 12px;
     font-weight: 400;
     letter-spacing: 0.004em;
     line-height: 1.2;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
@@ -123,24 +123,23 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* Крупнее полоски и точное оптическое выравнивание по центру заглавных букв */
 .sm-v2-icon {
     display: block;
-    width: 14px;
-    height: 11px;
-    flex-shrink: 0;
-    transform: translateY(-1.5px);
-}
-
-.sm-v2-doc-icon {
-    display: block;
-    width: 11px;
-    height: 13px;
+    width: 13px;
+    height: 10px;
     flex-shrink: 0;
     transform: translateY(-1px);
 }
 
-/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — ТОЧНЫЕ 36% БЕЗ ЛИШНЕГО ВЕРХНЕГО ОТСТУПА === */
+.sm-v2-doc-icon {
+    display: block;
+    width: 10px;
+    height: 12px;
+    flex-shrink: 0;
+    transform: translateY(-0.5px);
+}
+
+/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — 36% === */
 #posts-container {
     display: none !important;
 }
@@ -216,12 +215,12 @@ body .sm-v2-nav-btn,
     pointer-events: none;
 }
 
-/* Подпись с плавным исчезновением/появлением при переключении */
+/* Подпись с быстрым переключением */
 .sm-v2-caption {
     padding: 7px 4px 8px 4px;
     text-align: center;
     font-family: inherit;
-    font-size: 13.1px;
+    font-size: 12px;
     line-height: 1.2;
     letter-spacing: 0.004em;
     color: rgba(255, 255, 255, 0.48);
@@ -229,12 +228,12 @@ body .sm-v2-nav-btn,
     overflow: hidden;
     text-overflow: ellipsis;
     opacity: 1;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.11s ease;
 }
 
 .sm-v2-caption.is-fading {
     opacity: 0;
-    transition: opacity 0.11s ease;
+    transition: opacity 0.06s ease;
 }
 
 .sm-v2-count {
@@ -268,7 +267,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX === */
+/* === V2: ПАНЕЛЬ INDEX — ЧУТЬ МЕДЛЕННЕЕ И ПЛАВНЕЕ === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -284,14 +283,14 @@ body .sm-v2-nav-btn,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.16s ease-in 0s, visibility 0s linear 0.16s;
+    transition: opacity 0.2s ease-in 0s, visibility 0s linear 0.2s;
 }
 
 .sm-v2-index-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, visibility 0s linear 0.08s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, visibility 0s linear 0.1s;
 }
 
 .sm-v2-index-track {
@@ -307,15 +306,15 @@ body .sm-v2-nav-btn,
     align-items: center;
     box-sizing: border-box;
     opacity: 0;
-    transform: translateY(5px) scale(0.992);
+    transform: translateY(6px) scale(0.99);
     will-change: opacity, transform;
-    transition: opacity 0.14s ease-in 0s, transform 0.16s ease-in 0s;
+    transition: opacity 0.18s ease-in 0s, transform 0.2s ease-in 0s;
 }
 
 .sm-v2-index-overlay.is-open .sm-v2-index-track {
     opacity: 1;
     transform: translateY(0) scale(1);
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.11s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.11s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
 }
 
 .sm-v2-index-track::-webkit-scrollbar {
@@ -394,7 +393,7 @@ body .sm-v2-thumb-item,
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-right: none;
     padding: 3px 6px 3px 8px;
-    font-size: 13.1px;
+    font-size: 12px;
     color: rgba(255, 255, 255, 0.55);
 }
 
@@ -406,7 +405,7 @@ body .sm-v2-library-close,
     padding: 3px 8px 3px 4px;
     color: rgba(255, 255, 255, 0.9);
     font-family: inherit;
-    font-size: 13.1px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
@@ -458,7 +457,7 @@ body .sm-v2-library-card,
     opacity: 0.22;
 }
 
-/* === V2: КРАСНАЯ ПЛАШКА INFORMATION (#b4001e) === */
+/* === V2: КРАСНАЯ ПЛАШКА INFORMATION — ЧУТЬ МЕДЛЕННЕЕ И ПЛАВНЕЕ === */
 .sm-v2-info-overlay {
     display: flex;
     position: fixed;
@@ -476,14 +475,14 @@ body .sm-v2-library-card,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.18s ease-in 0s, visibility 0s linear 0.18s;
+    transition: opacity 0.22s ease-in 0s, visibility 0s linear 0.22s;
 }
 
 .sm-v2-info-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.09s, visibility 0s linear 0.09s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.11s, visibility 0s linear 0.11s;
 }
 
 .sm-v2-info-card {
@@ -498,19 +497,19 @@ body .sm-v2-library-card,
     grid-template-columns: 2fr 6fr 3fr 1fr;
     gap: 16px;
     align-items: start;
-    font-size: 13.1px;
+    font-size: 12px;
     line-height: 1.28;
     letter-spacing: 0.004em;
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(18px);
     will-change: opacity, transform;
-    transition: opacity 0.16s ease-in 0s, transform 0.18s ease-in 0s;
+    transition: opacity 0.2s ease-in 0s, transform 0.22s ease-in 0s;
 }
 
 .sm-v2-info-overlay.is-open .sm-v2-info-card {
     opacity: 1;
     transform: translateY(0);
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 .sm-v2-info-col-title {
@@ -562,7 +561,7 @@ body .sm-v2-info-ok,
     padding: 0;
     color: #000000;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
@@ -578,12 +577,12 @@ body .sm-v2-info-ok,
         left: 0;
         transform: none;
         width: 100%;
-        padding: 14px 16px 0 16px;
+        padding: 12px 16px 0 16px;
         grid-template-columns: 3fr 6fr 3fr;
     }
 
     .sm-v2-stage {
-        padding: 56px 17px 20px 17px;
+        padding: 52px 17px 20px 17px;
     }
 
     .sm-v2-frame {
@@ -592,7 +591,7 @@ body .sm-v2-info-ok,
 
     .sm-v2-caption {
         white-space: normal;
-        font-size: 12.5px;
+        font-size: 12px;
     }
 
     body .sm-v2-thumb-item,

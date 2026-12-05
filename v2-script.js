@@ -54,25 +54,25 @@ document.addEventListener('DOMContentLoaded', function () {
     var scrubStep = 35;
     var captionTimer = null;
     var autoplayTimer = null;
-    var autoplayDelay = 5000;
+    var autoplayDelay = 7000;
 
     var indexIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="3" x2="14" y2="3" stroke="currentColor" stroke-width="1.15"/>' +
-        '<line x1="0" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.15"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="3" x2="13" y2="3" stroke="currentColor" stroke-width="1"/>' +
+        '<line x1="0" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1"/>' +
         '</svg>';
 
     var libraryIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="1.5" x2="14" y2="1.5" stroke="currentColor" stroke-width="1.15"/>' +
-        '<line x1="0" y1="5.5" x2="14" y2="5.5" stroke="currentColor" stroke-width="1.15"/>' +
-        '<line x1="0" y1="9.5" x2="14" y2="9.5" stroke="currentColor" stroke-width="1.15"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="1.8" x2="13" y2="1.8" stroke="currentColor" stroke-width="0.95"/>' +
+        '<line x1="0" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="0.95"/>' +
+        '<line x1="0" y1="8.2" x2="13" y2="8.2" stroke="currentColor" stroke-width="0.95"/>' +
         '</svg>';
 
     var docIconSvg =
         '<svg class="sm-v2-doc-icon" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M1 1H6.8L10 4.2V12H1V1Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter"/>' +
-        '<path d="M6.8 1V4.2H10" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter"/>' +
+        '<path d="M1 1H6.8L10 4.2V12H1V1Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/>' +
+        '<path d="M6.8 1V4.2H10" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/>' +
         '</svg>';
 
     var headerBar = document.createElement('header');
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
             captionTimer = setTimeout(function () {
                 applySlideContent(item, currentIndex);
                 captionEl.classList.remove('is-fading');
-            }, 110);
+            }, 60);
         } else {
             captionEl.classList.remove('is-fading');
             applySlideContent(item, currentIndex);
