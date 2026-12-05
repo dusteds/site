@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
-    // Убираем пустую высоту у всех блоков Тильды выше блока с галереей
     function collapseTopSpacers() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -204,11 +203,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        if (!copyEl) return;
-
-        copyEl.classList.add('sm-v2-copyright-text');
-        if (copyEl.parentElement && (copyEl.parentElement.textContent || '').trim().length < 80 && !copyEl.parentElement.querySelector('input')) {
-            copyEl.parentElement.classList.add('sm-v2-copyright-text');
+        if (copyEl) {
+            copyEl.classList.add('sm-v2-copyright-text');
+            if (copyEl.parentElement && (copyEl.parentElement.textContent || '').trim().length < 80 && !copyEl.parentElement.querySelector('input')) {
+                copyEl.parentElement.classList.add('sm-v2-copyright-text');
+            }
         }
 
         var inputs = document.querySelectorAll('input');
@@ -224,6 +223,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!emailInput) return;
+
+        // Курсор-рука на стрелке/кнопке отправки в форме e-mail
+        var formWrap = emailInput.parentElement;
+        if (formWrap) {
+            var submitEls = formWrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg');
+            submitEls.forEach(function (btn) {
+                btn.classList.add('sm-v2-email-submit');
+            });
+            for (var s = 0; s < formWrap.children.length; s++) {
+                var sib = formWrap.children[s];
+                if (sib !== emailInput && sib.tagName !== 'INPUT') {
+                    sib.classList.add('sm-v2-email-submit');
+                }
+            }
+        }
+
+        if (!copyEl) return;
 
         var common = copyEl.parentElement;
         while (common && !common.contains(emailInput)) {
@@ -241,14 +257,17 @@ document.addEventListener('DOMContentLoaded', function () {
             formBranch = formBranch.parentElement;
         }
 
+        // Также вешаем курсор-руку на любые кнопки внутри ветки формы
+        formBranch.querySelectorAll('button, input[type="submit"], [role="button"]').forEach(function (btn) {
+            btn.classList.add('sm-v2-email-submit');
+        });
+
         var commonStyle = window.getComputedStyle(common);
         if (commonStyle.display === 'flex' && commonStyle.flexDirection === 'column') {
             if (commonStyle.justifyContent === 'space-between' || commonStyle.justifyContent === 'space-around' || commonStyle.justifyContent === 'space-evenly') {
                 common.style.setProperty('justify-content', 'center', 'important');
             }
-            if (parseFloat(commonStyle.rowGap) > 32) {
-                common.style.setProperty('row-gap', '24px', 'important');
-            }
+            common.style.setProperty('row-gap', '0px', 'important');
         }
 
         var copyBranchStyle = window.getComputedStyle(copyBranch);
@@ -260,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
             copyBranch.style.setProperty('transform', 'none', 'important');
         }
 
-        copyBranch.style.setProperty('margin-top', '24px', 'important');
+        copyBranch.style.setProperty('margin-top', '48px', 'important');
         copyBranch.style.setProperty('padding-top', '0', 'important');
         if (copyEl !== copyBranch) {
             copyEl.style.setProperty('margin-top', '0', 'important');
