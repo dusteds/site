@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
-    // Схлопываем пустые блоки сверху и полностью скрываем подвал и все блоки ниже галереи
     function cleanTildaBlocks() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -125,18 +124,26 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
     document.body.appendChild(libraryOverlay);
 
+    // Красная плашка Information как в референсе
     var infoOverlay = document.createElement('div');
     infoOverlay.className = 'sm-v2-info-overlay';
     infoOverlay.id = 'smV2InfoOverlay';
     infoOverlay.innerHTML =
-        '<div class="sm-v2-library-header">' +
-        '<span>Information</span>' +
-        '<button type="button" class="sm-v2-library-close" id="smV2InfoClose">[Close...]</button>' +
+        '<div class="sm-v2-info-card" id="smV2InfoCard">' +
+        '<div class="sm-v2-info-col-title">' +
+        docIconSvg + '<span>Information</span>' +
         '</div>' +
-        '<div class="sm-v2-info-body">' +
-        '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive.</p>' +
-        '<div class="sm-v2-info-links">' +
-        '<a href="https://sashamanik.com/blog">Blog</a>' +
+        '<div class="sm-v2-info-col-main">' +
+        '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive. Practice spanning visual direction, art, sound design and experimental media.</p>' +
+        '<hr>' +
+        '<p><b>Archive &amp; Updates</b><br>Selected works, visual studies and audio releases.</p>' +
+        '</div>' +
+        '<div class="sm-v2-info-col-links">' +
+        '<a href="https://sashamanik.com/blog">Blog &#8599;</a>' +
+        '<a href="mailto:hello@sashamanik.com">Contact &#8599;</a>' +
+        '</div>' +
+        '<div class="sm-v2-info-col-close">' +
+        '<button type="button" class="sm-v2-info-ok" id="smV2InfoClose">OK</button>' +
         '</div>' +
         '</div>';
     document.body.appendChild(infoOverlay);
@@ -153,6 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var libraryClose = document.getElementById('smV2LibraryClose');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
     var infoBtn = document.getElementById('smV2InfoBtn');
+    var infoCard = document.getElementById('smV2InfoCard');
     var infoClose = document.getElementById('smV2InfoClose');
 
     function pad(num) {
@@ -189,11 +197,6 @@ document.addEventListener('DOMContentLoaded', function () {
         titleEl.textContent = item.title;
         descEl.textContent = item.desc ? ', ' + item.desc : '';
         moreEl.href = item.link;
-
-        var thumbs = indexTrack.querySelectorAll('.sm-v2-thumb-item');
-        thumbs.forEach(function (el, idx) {
-            el.classList.toggle('is-active', idx === currentIndex);
-        });
     }
 
     function buildCollections() {
@@ -205,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function () {
             preload.src = item.img;
 
             var thumb = document.createElement('div');
-            thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
+            thumb.className = 'sm-v2-thumb-item';
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
             thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
@@ -307,6 +310,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     infoClose.addEventListener('click', closeInfo);
+
+    infoOverlay.addEventListener('click', function (e) {
+        if (!infoCard.contains(e.target)) {
+            closeInfo();
+        }
+    });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
