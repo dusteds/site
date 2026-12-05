@@ -2,20 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
-    // Подменяем логотип на новый файл logo2 из репозитория
-    var logoImg = document.querySelector('.sm-logo-img');
-    if (logoImg) {
-        var logoVariants = ['logo2.png', 'logo2.webp', 'logo2.svg', 'logo2.jpg'];
-        var logoTry = 0;
-        logoImg.onerror = function () {
-            logoTry++;
-            if (logoTry < logoVariants.length) {
-                logoImg.src = 'https://dusteds.github.io/site/' + logoVariants[logoTry];
-            }
-        };
-        logoImg.src = 'https://dusteds.github.io/site/' + logoVariants[0];
-    }
-
     function collapseTopSpacers() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -33,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 prev.style.setProperty('min-height', '0', 'important');
                 prev.style.setProperty('padding', '0', 'important');
                 prev.style.setProperty('margin', '0', 'important');
-                prev.style.setProperty('overflow', 'visible', 'important');
+                prev.style.setProperty('overflow', 'hidden', 'important');
             }
             prev = prev.previousElementSibling;
         }
@@ -71,20 +57,33 @@ document.addEventListener('DOMContentLoaded', function () {
         '<line x1="0" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.2"/>' +
         '</svg>';
 
-    var topbar = document.createElement('div');
-    topbar.className = 'sm-v2-topbar';
-    topbar.innerHTML =
+    var docIconSvg =
+        '<svg class="sm-v2-doc-icon" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M1 1H6.8L10 4.2V12H1V1Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter"/>' +
+        '<path d="M6.8 1V4.2H10" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter"/>' +
+        '</svg>';
+
+    // Новая верхняя панель как у Alex.com
+    var headerBar = document.createElement('header');
+    headerBar.className = 'sm-v2-header';
+    headerBar.innerHTML =
+        '<div class="sm-v2-header-left">' +
+        '<a href="https://sashamanik.com/" class="sm-v2-brand">sashamanik.com</a>' +
+        '</div>' +
+        '<div class="sm-v2-header-center">' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
         indexIconSvg + '<span>Index,</span>' +
         '</button>' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2LibraryBtn">' +
         libraryIconSvg + '<span>Library</span>' +
-        '</button>';
-
-    var logoContainer = document.querySelector('.sm-logo-container');
-    if (logoContainer) {
-        logoContainer.appendChild(topbar);
-    }
+        '</button>' +
+        '</div>' +
+        '<div class="sm-v2-header-right">' +
+        '<button type="button" class="sm-v2-nav-btn" id="smV2InfoBtn">' +
+        docIconSvg + '<span>Information</span>' +
+        '</button>' +
+        '</div>';
+    document.body.appendChild(headerBar);
 
     root.innerHTML =
         '<div class="sm-v2-stage">' +
@@ -101,17 +100,14 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '</div>';
 
-    if (!logoContainer) {
-        root.insertBefore(topbar, root.firstChild);
-    }
-
-    // Создаём оверлеи прямо в document.body, чтобы блюр перекрывал шапку и логотип
+    // Оверлей INDEX в document.body — блюрит всю страницу включая верхнюю панель
     var indexOverlay = document.createElement('div');
     indexOverlay.className = 'sm-v2-index-overlay';
     indexOverlay.id = 'smV2IndexOverlay';
     indexOverlay.innerHTML = '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
     document.body.appendChild(indexOverlay);
 
+    // Оверлей LIBRARY
     var libraryOverlay = document.createElement('div');
     libraryOverlay.className = 'sm-v2-library-overlay';
     libraryOverlay.id = 'smV2LibraryOverlay';
@@ -122,6 +118,24 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
     document.body.appendChild(libraryOverlay);
+
+    // Оверлей INFORMATION
+    var infoOverlay = document.createElement('div');
+    infoOverlay.className = 'sm-v2-info-overlay';
+    infoOverlay.id = 'smV2InfoOverlay';
+    infoOverlay.innerHTML =
+        '<div class="sm-v2-library-header">' +
+        '<span>Information</span>' +
+        '<button type="button" class="sm-v2-library-close" id="smV2InfoClose">[Close...]</button>' +
+        '</div>' +
+        '<div class="sm-v2-info-body">' +
+        '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive.</p>' +
+        '<div class="sm-v2-info-links">' +
+        '<a href="https://sashamanik.com/blog">Blog</a>' +
+        '<a href="#" id="smV2InfoToNewsletter">Newsletter</a>' +
+        '</div>' +
+        '</div>';
+    document.body.appendChild(infoOverlay);
 
     var viewport = document.getElementById('smV2Viewport');
     var mainImg = document.getElementById('smV2MainImg');
@@ -134,6 +148,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var libraryBtn = document.getElementById('smV2LibraryBtn');
     var libraryClose = document.getElementById('smV2LibraryClose');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
+    var infoBtn = document.getElementById('smV2InfoBtn');
+    var infoClose = document.getElementById('smV2InfoClose');
+    var infoToNewsletter = document.getElementById('smV2InfoToNewsletter');
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
@@ -147,6 +164,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeLibrary() {
         libraryOverlay.classList.remove('is-open');
         libraryBtn.classList.remove('is-active');
+        document.body.style.overflow = '';
+    }
+
+    function closeInfo() {
+        infoOverlay.classList.remove('is-open');
+        infoBtn.classList.remove('is-active');
         document.body.style.overflow = '';
     }
 
@@ -206,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         for (var i = 0; i < allEls.length; i++) {
             var el = allEls[i];
-            if (el.closest('.sm-header, .sm-menu-overlay, #sm-block-wrapper, .uc-hidden-form-wrapp')) continue;
+            if (el.closest('.sm-header, .sm-v2-header, .sm-v2-info-overlay, .sm-menu-overlay, #sm-block-wrapper, .uc-hidden-form-wrapp')) continue;
             var txt = (el.textContent || '').trim();
             if (txt.length > 0 && txt.length < 80 && /sasha\s*manik/i.test(txt)) {
                 var hasMatchingChild = false;
@@ -364,6 +387,7 @@ document.addEventListener('DOMContentLoaded', function () {
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         closeLibrary();
+        closeInfo();
         var opened = indexOverlay.classList.toggle('is-open');
         indexBtn.classList.toggle('is-active', opened);
     });
@@ -377,6 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
     libraryBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         closeIndex();
+        closeInfo();
         var opened = libraryOverlay.classList.toggle('is-open');
         libraryBtn.classList.toggle('is-active', opened);
         document.body.style.overflow = opened ? 'hidden' : '';
@@ -384,10 +409,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
     libraryClose.addEventListener('click', closeLibrary);
 
+    infoBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeIndex();
+        closeLibrary();
+        var opened = infoOverlay.classList.toggle('is-open');
+        infoBtn.classList.toggle('is-active', opened);
+        document.body.style.overflow = opened ? 'hidden' : '';
+    });
+
+    infoClose.addEventListener('click', closeInfo);
+
+    infoToNewsletter.addEventListener('click', function (e) {
+        e.preventDefault();
+        closeInfo();
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        smoothScrollTo(maxScroll, 650);
+    });
+
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             closeIndex();
             closeLibrary();
+            closeInfo();
         }
     });
 
@@ -430,11 +474,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.addEventListener('wheel', function (e) {
-        if (libraryOverlay.classList.contains('is-open') || indexOverlay.classList.contains('is-open')) {
-            return;
-        }
-        var menuOverlay = document.getElementById('sm-menu');
-        if (menuOverlay && menuOverlay.classList.contains('is-open')) {
+        if (
+            libraryOverlay.classList.contains('is-open') ||
+            indexOverlay.classList.contains('is-open') ||
+            infoOverlay.classList.contains('is-open')
+        ) {
             return;
         }
 
