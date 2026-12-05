@@ -2,6 +2,20 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
+    // Подменяем логотип на новый файл logo2 из репозитория
+    var logoImg = document.querySelector('.sm-logo-img');
+    if (logoImg) {
+        var logoVariants = ['logo2.png', 'logo2.webp', 'logo2.svg', 'logo2.jpg'];
+        var logoTry = 0;
+        logoImg.onerror = function () {
+            logoTry++;
+            if (logoTry < logoVariants.length) {
+                logoImg.src = 'https://dusteds.github.io/site/' + logoVariants[logoTry];
+            }
+        };
+        logoImg.src = 'https://dusteds.github.io/site/' + logoVariants[0];
+    }
+
     function collapseTopSpacers() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -224,7 +238,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!emailInput) return;
 
-        // Курсор-рука на стрелке/кнопке отправки в форме e-mail
         var formWrap = emailInput.parentElement;
         if (formWrap) {
             var submitEls = formWrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg');
@@ -257,7 +270,6 @@ document.addEventListener('DOMContentLoaded', function () {
             formBranch = formBranch.parentElement;
         }
 
-        // Также вешаем курсор-руку на любые кнопки внутри ветки формы
         formBranch.querySelectorAll('button, input[type="submit"], [role="button"]').forEach(function (btn) {
             btn.classList.add('sm-v2-email-submit');
         });
@@ -279,7 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
             copyBranch.style.setProperty('transform', 'none', 'important');
         }
 
-        copyBranch.style.setProperty('margin-top', '48px', 'important');
+        copyBranch.style.setProperty('margin-top', '72px', 'important');
         copyBranch.style.setProperty('padding-top', '0', 'important');
         if (copyEl !== copyBranch) {
             copyEl.style.setProperty('margin-top', '0', 'important');
