@@ -2,6 +2,33 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
+    // Убираем пустую высоту у всех блоков Тильды выше блока с галереей
+    function collapseTopSpacers() {
+        var wrapper = document.getElementById('sm-block-wrapper');
+        if (!wrapper) return;
+        var currentRec = wrapper.closest('.t-rec');
+        if (!currentRec) return;
+
+        currentRec.style.setProperty('padding-top', '0', 'important');
+        currentRec.style.setProperty('padding-bottom', '0', 'important');
+        currentRec.style.setProperty('margin-top', '0', 'important');
+
+        var prev = currentRec.previousElementSibling;
+        while (prev) {
+            if (prev.classList && prev.classList.contains('t-rec')) {
+                prev.style.setProperty('height', '0', 'important');
+                prev.style.setProperty('min-height', '0', 'important');
+                prev.style.setProperty('padding', '0', 'important');
+                prev.style.setProperty('margin', '0', 'important');
+                prev.style.setProperty('overflow', 'visible', 'important');
+            }
+            prev = prev.previousElementSibling;
+        }
+    }
+
+    collapseTopSpacers();
+    window.addEventListener('load', collapseTopSpacers);
+
     var scrubSound = new Audio('https://dusteds.github.io/site/post-hover.mp3');
     scrubSound.preload = 'auto';
 
@@ -31,7 +58,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '<line x1="0" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.2"/>' +
         '</svg>';
 
-    // Вставляем = Index и ≡ Library прямо в контейнер логотипа для точного выравнивания по .com
     var topbar = document.createElement('div');
     topbar.className = 'sm-v2-topbar';
     topbar.innerHTML =
@@ -155,7 +181,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Подтягиваем копирайт Sasha Manik ближе к форме подписки и ставим Monument Grotesk
     function tuneFooterCopyright() {
         var allEls = document.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
         var copyEl = null;
@@ -200,7 +225,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!emailInput) return;
 
-        // Ищем ближайший общий контейнер формы и копирайта
         var common = copyEl.parentElement;
         while (common && !common.contains(emailInput)) {
             common = common.parentElement;
@@ -250,7 +274,6 @@ document.addEventListener('DOMContentLoaded', function () {
     tuneFooterCopyright();
     window.addEventListener('load', tuneFooterCopyright);
 
-    // Скраббинг мышью на десктопе
     viewport.addEventListener('mousemove', function (e) {
         if (!isDragging) return;
         var delta = e.clientX - startX;
@@ -276,7 +299,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Свайп и скраббинг на телефоне
     viewport.addEventListener('touchstart', function (e) {
         if (!e.touches.length) return;
         isDragging = true;
@@ -302,7 +324,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Открытие/закрытие INDEX
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         closeLibrary();
@@ -316,7 +337,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Открытие/закрытие LIBRARY
     libraryBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         closeIndex();
@@ -334,7 +354,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Надёжный плавный скролл с порогом усилия и точным возвратом карточки в y = 0
     var wheelAccum = 0;
     var wheelResetTimer = null;
     var isSnapping = false;
@@ -389,7 +408,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var atTop = window.scrollY <= 10;
 
-        // Вниз к подвалу — только при усилии
         if (atTop && e.deltaY > 0) {
             e.preventDefault();
             if (wheelAccum < 0) wheelAccum = 0;
@@ -405,7 +423,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Из подвала обратно вверх — точный возврат карточки в исходную позицию (0)
         if (!atTop && e.deltaY < 0) {
             e.preventDefault();
             if (wheelAccum > 0) wheelAccum = 0;
@@ -420,7 +437,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }, { passive: false });
 
-    // Загрузка постов из RSS-фида Тильды
     fetch('/rss-feed-274103449361.xml')
         .then(function (res) { return res.text(); })
         .then(function (xmlText) {

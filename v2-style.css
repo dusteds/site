@@ -18,6 +18,21 @@
     font-display: swap;
 }
 
+/* === V2: УБИРАЕМ ПУСТЫЕ ОТСТУПЫ БЛОКОВ ТИЛЬДЫ СВЕРХУ === */
+.t-rec:has(.sm-header),
+.t-rec:has(#sm-block-wrapper) {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.t-rec:has(.sm-header) {
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+}
+
 /* === V2: ШАПКА, ЛОГО И КУРСОРЫ === */
 .sm-logo-img {
     width: 146px !important;
@@ -105,15 +120,24 @@ a.sm-menu-item,
 }
 
 #sm-block-wrapper {
+    height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100vh !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
 .sm-content-container {
-    margin-top: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
     max-width: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#sm-v2-gallery {
+    width: 100%;
+    height: 100%;
 }
 
 .sm-v2-stage {
@@ -125,8 +149,8 @@ a.sm-menu-item,
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    padding: 152px 16px 24px 16px;
+    justify-content: center;
+    padding: 142px 16px 24px 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -137,7 +161,7 @@ a.sm-menu-item,
 
 /* Единая тонкая рамка (картинка + подпись внутри) */
 .sm-v2-frame {
-    width: min(92vw, calc(100vh - 210px), 660px);
+    width: min(92vw, calc(100vh - 215px), 640px);
     padding: 8px 8px 0 8px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(0, 0, 0, 0.45);
@@ -391,7 +415,7 @@ a.sm-menu-item,
     }
 
     .sm-v2-stage {
-        padding-top: 122px;
+        padding: 120px 16px 24px 16px;
     }
 
     .sm-v2-frame {
