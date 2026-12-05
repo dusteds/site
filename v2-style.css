@@ -58,13 +58,13 @@ body {
     overflow: hidden !important;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — ПРОПОРЦИОНАЛЬНО УМЕНЬШЕННОЙ КАРТОЧКЕ === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — ТОЧНЫЕ 33% ОТ ЭКРАНА === */
 .sm-v2-header {
     position: fixed;
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: min(max(30.5vw, 410px), 90vw, calc(100vh - 185px), 565px);
+    width: min(33vw, calc((100vh - 96px) * 0.916), 92vw);
     z-index: 10000;
     padding: 13px 0 0 0;
     box-sizing: border-box;
@@ -86,7 +86,7 @@ body {
     justify-self: center;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     pointer-events: auto;
 }
 
@@ -112,7 +112,7 @@ body .sm-v2-nav-btn,
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
@@ -123,11 +123,13 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
+/* Крупнее полоски и точное оптическое выравнивание по центру заглавных букв */
 .sm-v2-icon {
     display: block;
-    width: 11px;
-    height: 10px;
+    width: 14px;
+    height: 11px;
     flex-shrink: 0;
+    transform: translateY(-1.5px);
 }
 
 .sm-v2-doc-icon {
@@ -135,9 +137,10 @@ body .sm-v2-nav-btn,
     width: 11px;
     height: 13px;
     flex-shrink: 0;
+    transform: translateY(-1px);
 }
 
-/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ (ЧУТЬ МЕНЬШЕ) === */
+/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — ТОЧНЫЕ 36% БЕЗ ЛИШНЕГО ВЕРХНЕГО ОТСТУПА === */
 #posts-container {
     display: none !important;
 }
@@ -173,7 +176,7 @@ body .sm-v2-nav-btn,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 40px 16px 16px 16px;
+    padding: 0 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -183,7 +186,7 @@ body .sm-v2-nav-btn,
 }
 
 .sm-v2-frame {
-    width: min(max(33.2vw, 445px), 90vw, calc(100vh - 155px), 615px);
+    width: min(36vw, calc(100vh - 96px), 92vw);
     padding: 7px 7px 0 7px;
     border: 1px solid rgba(255, 255, 255, 0.21);
     background: #080808;
@@ -213,6 +216,7 @@ body .sm-v2-nav-btn,
     pointer-events: none;
 }
 
+/* Подпись с плавным исчезновением/появлением при переключении */
 .sm-v2-caption {
     padding: 7px 4px 8px 4px;
     text-align: center;
@@ -224,6 +228,13 @@ body .sm-v2-nav-btn,
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+}
+
+.sm-v2-caption.is-fading {
+    opacity: 0;
+    transition: opacity 0.11s ease;
 }
 
 .sm-v2-count {
@@ -257,7 +268,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX — ТОНКАЯ ОКАНТОВКА, ТОЛЩЕ ЧЁРНЫЕ БОРДЕРЫ, ПЛАВНОЕ ПОЯВЛЕНИЕ С ЗАДЕРЖКОЙ === */
+/* === V2: ПАНЕЛЬ INDEX === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -339,7 +350,7 @@ body .sm-v2-thumb-item,
     display: block;
 }
 
-/* === V2: ПОЛНОЭКРАННАЯ СЕТКА LIBRARY — ПЛАВНЫЙ FADE === */
+/* === V2: ПОЛНОЭКРАННАЯ СЕТКА LIBRARY === */
 .sm-v2-library-overlay {
     display: block;
     position: fixed;
@@ -447,7 +458,7 @@ body .sm-v2-library-card,
     opacity: 0.22;
 }
 
-/* === V2: КРАСНАЯ ПЛАШКА INFORMATION (#b4001e) — ПЛАВНОЕ ПОЯВЛЕНИЕ С МИКРОЗАДЕРЖКОЙ === */
+/* === V2: КРАСНАЯ ПЛАШКА INFORMATION (#b4001e) === */
 .sm-v2-info-overlay {
     display: flex;
     position: fixed;

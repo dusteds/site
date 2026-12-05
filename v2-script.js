@@ -48,21 +48,25 @@ document.addEventListener('DOMContentLoaded', function () {
     var projects = [];
     var currentIndex = 0;
     var isDragging = false;
+    var isHoveringViewport = false;
     var startX = 0;
     var startIndex = 0;
     var scrubStep = 35;
+    var captionTimer = null;
+    var autoplayTimer = null;
+    var autoplayDelay = 5000;
 
     var indexIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="3" x2="12" y2="3" stroke="currentColor" stroke-width="1.2"/>' +
-        '<line x1="0" y1="7" x2="12" y2="7" stroke="currentColor" stroke-width="1.2"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="3" x2="14" y2="3" stroke="currentColor" stroke-width="1.15"/>' +
+        '<line x1="0" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.15"/>' +
         '</svg>';
 
     var libraryIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="1.5" x2="12" y2="1.5" stroke="currentColor" stroke-width="1.2"/>' +
-        '<line x1="0" y1="5" x2="12" y2="5" stroke="currentColor" stroke-width="1.2"/>' +
-        '<line x1="0" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.2"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="1.5" x2="14" y2="1.5" stroke="currentColor" stroke-width="1.15"/>' +
+        '<line x1="0" y1="5.5" x2="14" y2="5.5" stroke="currentColor" stroke-width="1.15"/>' +
+        '<line x1="0" y1="9.5" x2="14" y2="9.5" stroke="currentColor" stroke-width="1.15"/>' +
         '</svg>';
 
     var docIconSvg =
@@ -98,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
         '<img id="smV2MainImg" src="" alt="" draggable="false">' +
         '</div>' +
-        '<div class="sm-v2-caption">' +
+        '<div class="sm-v2-caption" id="smV2Caption">' +
         '<span class="sm-v2-count" id="smV2Count">00 of 00</span>' +
         '<span class="sm-v2-title" id="smV2Title">LOADING...</span>' +
         '<span class="sm-v2-desc" id="smV2Desc"></span>' +
@@ -124,7 +128,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
     document.body.appendChild(libraryOverlay);
 
-    // Красная плашка Information как в референсе
     var infoOverlay = document.createElement('div');
     infoOverlay.className = 'sm-v2-info-overlay';
     infoOverlay.id = 'smV2InfoOverlay';
@@ -150,6 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var viewport = document.getElementById('smV2Viewport');
     var mainImg = document.getElementById('smV2MainImg');
+    var captionEl = document.getElementById('smV2Caption');
     var countEl = document.getElementById('smV2Count');
     var titleEl = document.getElementById('smV2Title');
     var descEl = document.getElementById('smV2Desc');
@@ -182,21 +186,56 @@ document.addEventListener('DOMContentLoaded', function () {
         infoBtn.classList.remove('is-active');
     }
 
-    function renderSlide(index, silent) {
-        if (!projects.length) return;
-        var nextIndex = ((index % projects.length) + projects.length) % projects.length;
-        if (nextIndex !== currentIndex && !silent) {
-            playTick();
-        }
-        currentIndex = nextIndex;
+    function isAnyOverlayOpen() {
+        return (
+            indexOverlay.classList.contains('is-open') ||
+            libraryOverlay.classList.contains('is-open') ||
+            infoOverlay.classList.contains('is-open')
+        );
+    }
 
-        var item = projects[currentIndex];
+    function applySlideContent(item, idx) {
         mainImg.src = item.img;
         mainImg.alt = item.title;
-        countEl.textContent = pad(currentIndex + 1) + ' of ' + pad(projects.length);
+        countEl.textContent = pad(idx + 1) + ' of ' + pad(projects.length);
         titleEl.textContent = item.title;
         descEl.textContent = item.desc ? ', ' + item.desc : '';
         moreEl.href = item.link;
+    }
+
+    function renderSlide(index, silent, animate) {
+        if (!projects.length) return;
+        var nextIndex = ((index % projects.length) + projects.length) % projects.length;
+        var changed = nextIndex !== currentIndex;
+
+        if (changed && !silent) {
+            playTick();
+        }
+        currentIndex = nextIndex;
+        var item = projects[currentIndex];
+
+        clearTimeout(captionTimer);
+
+        if (animate && changed) {
+            captionEl.classList.add('is-fading');
+            captionTimer = setTimeout(function () {
+                applySlideContent(item, currentIndex);
+                captionEl.classList.remove('is-fading');
+            }, 110);
+        } else {
+            captionEl.classList.remove('is-fading');
+            applySlideContent(item, currentIndex);
+        }
+    }
+
+    function resetAutoplay() {
+        clearInterval(autoplayTimer);
+        if (projects.length < 2) return;
+        autoplayTimer = setInterval(function () {
+            if (!isDragging && !isHoveringViewport && !isAnyOverlayOpen()) {
+                renderSlide(currentIndex + 1, true, true);
+            }
+        }, autoplayDelay);
     }
 
     function buildCollections() {
@@ -212,7 +251,8 @@ document.addEventListener('DOMContentLoaded', function () {
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
             thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
-                renderSlide(idx, false);
+                renderSlide(idx, false, true);
+                resetAutoplay();
                 closeIndex();
             });
             indexTrack.appendChild(thumb);
@@ -227,11 +267,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    viewport.addEventListener('mouseenter', function () {
+        isHoveringViewport = true;
+    });
+
+    viewport.addEventListener('mouseleave', function () {
+        isHoveringViewport = false;
+    });
+
     viewport.addEventListener('mousemove', function (e) {
         if (!isDragging) return;
         var delta = e.clientX - startX;
         var offset = Math.trunc(delta / scrubStep);
-        renderSlide(startIndex + offset, false);
+        renderSlide(startIndex + offset, false, false);
     });
 
     viewport.addEventListener('mousedown', function (e) {
@@ -248,8 +296,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(e.clientX - startX) < 6) {
             var rect = viewport.getBoundingClientRect();
             var clickX = e.clientX - rect.left;
-            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false);
+            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false, true);
         }
+        resetAutoplay();
     });
 
     viewport.addEventListener('touchstart', function (e) {
@@ -263,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!isDragging || !e.touches.length) return;
         var delta = e.touches[0].clientX - startX;
         var offset = Math.trunc(delta / scrubStep);
-        renderSlide(startIndex - offset, false);
+        renderSlide(startIndex - offset, false, false);
     }, { passive: true });
 
     viewport.addEventListener('touchend', function (e) {
@@ -273,8 +322,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(endX - startX) < 8) {
             var rect = viewport.getBoundingClientRect();
             var tapX = endX - rect.left;
-            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false);
+            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false, true);
         }
+        resetAutoplay();
     });
 
     indexBtn.addEventListener('click', function (e) {
@@ -358,7 +408,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (projects.length) {
                 buildCollections();
-                renderSlide(0, true);
+                renderSlide(0, true, false);
+                resetAutoplay();
             }
         })
         .catch(function (err) {
