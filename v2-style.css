@@ -33,22 +33,36 @@
     overflow: visible !important;
 }
 
-/* === V2: ШАПКА, ЛОГО И КУРСОРЫ === */
+/* === V2: ШАПКА, ПОДНЯТОЕ ЛОГО И КУРСОРЫ === */
+.sm-header {
+    padding: 8px 20px !important;
+}
+
+.sm-logo-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
 .sm-logo-img {
     width: 146px !important;
+    margin-top: -12px !important;
+    margin-bottom: -18px !important;
 }
 
 @media (min-width: 768px) {
     .sm-header {
-        padding: 24px 40px 12px 40px !important;
+        padding: 4px 40px 0 40px !important;
     }
 
     .sm-hamburger {
-        top: 30px !important;
+        top: 26px !important;
     }
 
     .sm-logo-img {
-        width: 365px !important;
+        width: 340px !important;
+        margin-top: -28px !important;
+        margin-bottom: -44px !important;
     }
 }
 
@@ -63,23 +77,25 @@ a.sm-menu-item,
     cursor: pointer !important;
 }
 
-/* === V2: КНОПКИ = Index И ≡ Library ПО НИЖНЕЙ ЛИНИИ .com === */
+/* === V2: СТРОКА = Index, ≡ Library ПРЯМО ПОД ЛОГО === */
 .sm-v2-topbar {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+    pointer-events: auto;
     font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
 
 .sm-v2-nav-btn {
-    position: absolute;
-    bottom: 6px;
-    pointer-events: auto;
     background: none;
     border: none;
-    padding: 2px 4px;
+    padding: 2px 2px;
     color: #ffffff;
     font-family: inherit;
     font-size: 13px;
@@ -89,7 +105,7 @@ a.sm-menu-item,
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer !important;
     transition: opacity 0.2s ease;
 }
@@ -97,14 +113,6 @@ a.sm-menu-item,
 .sm-v2-nav-btn:hover,
 .sm-v2-nav-btn.is-active {
     opacity: 0.6;
-}
-
-.sm-v2-nav-left {
-    right: calc(50% + 150px);
-}
-
-.sm-v2-nav-right {
-    left: calc(50% + 150px);
 }
 
 .sm-v2-icon {
@@ -150,7 +158,7 @@ a.sm-menu-item,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 142px 16px 24px 16px;
+    padding: 116px 16px 24px 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -161,7 +169,7 @@ a.sm-menu-item,
 
 /* Единая тонкая рамка (картинка + подпись внутри) */
 .sm-v2-frame {
-    width: min(92vw, calc(100vh - 215px), 640px);
+    width: min(92vw, calc(100vh - 190px), 640px);
     padding: 8px 8px 0 8px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(0, 0, 0, 0.45);
@@ -258,12 +266,12 @@ a.sm-menu-item,
     cursor: pointer !important;
 }
 
-/* === V2: ПАНЕЛЬ INDEX С БЛЮРОМ НА ВСЮ СТРАНИЦУ (ПОВЕРХ ЛОГО) === */
+/* === V2: ПАНЕЛЬ INDEX С БЛЮРОМ НА ВСЮ СТРАНИЦУ (ПОВЕРХ ЛОГО И ГАМБУРГЕРА) === */
 .sm-v2-index-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10005;
+    z-index: 10005 !important;
     align-items: center;
     justify-content: center;
     padding: 0 4vw;
@@ -277,7 +285,6 @@ a.sm-menu-item,
     display: flex;
 }
 
-/* Толще чёрные борды вокруг и между миниатюрами */
 .sm-v2-index-track {
     display: flex;
     gap: 9px;
@@ -303,7 +310,7 @@ a.sm-menu-item,
     background: rgba(255, 255, 255, 0.3);
 }
 
-#sm-block-wrapper .sm-v2-thumb-item,
+body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: 92px;
@@ -333,7 +340,7 @@ a.sm-menu-item,
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10010;
+    z-index: 10010 !important;
     background: rgba(8, 8, 8, 0.96);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -382,6 +389,7 @@ a.sm-menu-item,
     margin: 0 auto;
 }
 
+body .sm-v2-library-card,
 .sm-v2-library-card {
     position: relative;
     display: block;
@@ -415,21 +423,8 @@ a.sm-menu-item,
 
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
 @media (max-width: 767px) {
-    .sm-v2-topbar {
-        position: static;
-        display: flex;
-        justify-content: center;
-        gap: 24px;
-        margin-top: 10px;
-        pointer-events: auto;
-    }
-
-    .sm-v2-nav-btn {
-        position: static;
-    }
-
     .sm-v2-stage {
-        padding: 120px 16px 24px 16px;
+        padding: 108px 16px 24px 16px;
     }
 
     .sm-v2-frame {
@@ -441,7 +436,7 @@ a.sm-menu-item,
         font-size: 12px;
     }
 
-    #sm-block-wrapper .sm-v2-thumb-item,
+    body .sm-v2-thumb-item,
     .sm-v2-thumb-item {
         width: 72px;
         height: 72px;

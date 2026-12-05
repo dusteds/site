@@ -74,10 +74,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var topbar = document.createElement('div');
     topbar.className = 'sm-v2-topbar';
     topbar.innerHTML =
-        '<button type="button" class="sm-v2-nav-btn sm-v2-nav-left" id="smV2IndexBtn">' +
-        indexIconSvg + '<span>Index</span>' +
+        '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
+        indexIconSvg + '<span>Index,</span>' +
         '</button>' +
-        '<button type="button" class="sm-v2-nav-btn sm-v2-nav-right" id="smV2LibraryBtn">' +
+        '<button type="button" class="sm-v2-nav-btn" id="smV2LibraryBtn">' +
         libraryIconSvg + '<span>Library</span>' +
         '</button>';
 
@@ -99,21 +99,29 @@ document.addEventListener('DOMContentLoaded', function () {
         '<a href="#" class="sm-v2-more" id="smV2More">[More...]</a>' +
         '</div>' +
         '</div>' +
-        '</div>' +
-        '<div class="sm-v2-index-overlay" id="smV2IndexOverlay">' +
-        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
-        '</div>' +
-        '<div class="sm-v2-library-overlay" id="smV2LibraryOverlay">' +
-        '<div class="sm-v2-library-header">' +
-        '<span>Library</span>' +
-        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">[Close...]</button>' +
-        '</div>' +
-        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
         '</div>';
 
     if (!logoContainer) {
         root.insertBefore(topbar, root.firstChild);
     }
+
+    // Создаём оверлеи прямо в document.body, чтобы блюр перекрывал шапку и логотип
+    var indexOverlay = document.createElement('div');
+    indexOverlay.className = 'sm-v2-index-overlay';
+    indexOverlay.id = 'smV2IndexOverlay';
+    indexOverlay.innerHTML = '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
+    document.body.appendChild(indexOverlay);
+
+    var libraryOverlay = document.createElement('div');
+    libraryOverlay.className = 'sm-v2-library-overlay';
+    libraryOverlay.id = 'smV2LibraryOverlay';
+    libraryOverlay.innerHTML =
+        '<div class="sm-v2-library-header">' +
+        '<span>Library</span>' +
+        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">[Close...]</button>' +
+        '</div>' +
+        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
+    document.body.appendChild(libraryOverlay);
 
     var viewport = document.getElementById('smV2Viewport');
     var mainImg = document.getElementById('smV2MainImg');
@@ -122,10 +130,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var descEl = document.getElementById('smV2Desc');
     var moreEl = document.getElementById('smV2More');
     var indexBtn = document.getElementById('smV2IndexBtn');
-    var indexOverlay = document.getElementById('smV2IndexOverlay');
     var indexTrack = document.getElementById('smV2IndexTrack');
     var libraryBtn = document.getElementById('smV2LibraryBtn');
-    var libraryOverlay = document.getElementById('smV2LibraryOverlay');
     var libraryClose = document.getElementById('smV2LibraryClose');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
 
