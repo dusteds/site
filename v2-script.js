@@ -31,15 +31,23 @@ document.addEventListener('DOMContentLoaded', function () {
         '<line x1="0" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.2"/>' +
         '</svg>';
 
-    root.innerHTML =
-        '<div class="sm-v2-topbar">' +
+    // Вставляем = Index и ≡ Library прямо в контейнер логотипа для точного выравнивания по .com
+    var topbar = document.createElement('div');
+    topbar.className = 'sm-v2-topbar';
+    topbar.innerHTML =
         '<button type="button" class="sm-v2-nav-btn sm-v2-nav-left" id="smV2IndexBtn">' +
         indexIconSvg + '<span>Index</span>' +
         '</button>' +
         '<button type="button" class="sm-v2-nav-btn sm-v2-nav-right" id="smV2LibraryBtn">' +
         libraryIconSvg + '<span>Library</span>' +
-        '</button>' +
-        '</div>' +
+        '</button>';
+
+    var logoContainer = document.querySelector('.sm-logo-container');
+    if (logoContainer) {
+        logoContainer.appendChild(topbar);
+    }
+
+    root.innerHTML =
         '<div class="sm-v2-stage">' +
         '<div class="sm-v2-frame">' +
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
@@ -63,6 +71,10 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
         '</div>';
+
+    if (!logoContainer) {
+        root.insertBefore(topbar, root.firstChild);
+    }
 
     var viewport = document.getElementById('smV2Viewport');
     var mainImg = document.getElementById('smV2MainImg');
@@ -123,7 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
             var preload = new Image();
             preload.src = item.img;
 
-            // Миниатюра для Index
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
@@ -134,7 +145,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             indexTrack.appendChild(thumb);
 
-            // Карточка для Library
             var card = document.createElement('a');
             card.className = 'sm-v2-library-card';
             card.href = item.link;
@@ -144,6 +154,101 @@ document.addEventListener('DOMContentLoaded', function () {
             libraryGrid.appendChild(card);
         });
     }
+
+    // Подтягиваем копирайт Sasha Manik ближе к форме подписки и ставим Monument Grotesk
+    function tuneFooterCopyright() {
+        var allEls = document.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
+        var copyEl = null;
+
+        for (var i = 0; i < allEls.length; i++) {
+            var el = allEls[i];
+            if (el.closest('.sm-header, .sm-menu-overlay, #sm-block-wrapper, .uc-hidden-form-wrapp')) continue;
+            var txt = (el.textContent || '').trim();
+            if (txt.length > 0 && txt.length < 80 && /sasha\s*manik/i.test(txt)) {
+                var hasMatchingChild = false;
+                for (var c = 0; c < el.children.length; c++) {
+                    if (/sasha\s*manik/i.test(el.children[c].textContent || '')) {
+                        hasMatchingChild = true;
+                        break;
+                    }
+                }
+                if (!hasMatchingChild) {
+                    copyEl = el;
+                    break;
+                }
+            }
+        }
+
+        if (!copyEl) return;
+
+        copyEl.classList.add('sm-v2-copyright-text');
+        if (copyEl.parentElement && (copyEl.parentElement.textContent || '').trim().length < 80 && !copyEl.parentElement.querySelector('input')) {
+            copyEl.parentElement.classList.add('sm-v2-copyright-text');
+        }
+
+        var inputs = document.querySelectorAll('input');
+        var emailInput = null;
+        for (var j = 0; j < inputs.length; j++) {
+            var inp = inputs[j];
+            if (inp.closest('.uc-hidden-form-wrapp') || inp.type === 'hidden') continue;
+            var ph = (inp.placeholder || '').toLowerCase();
+            if (inp.type === 'email' || ph.indexOf('mail') !== -1 || ph.indexOf('newsletter') !== -1 || ph.indexOf('updates') !== -1) {
+                emailInput = inp;
+                break;
+            }
+        }
+
+        if (!emailInput) return;
+
+        // Ищем ближайший общий контейнер формы и копирайта
+        var common = copyEl.parentElement;
+        while (common && !common.contains(emailInput)) {
+            common = common.parentElement;
+        }
+        if (!common || common === document.body) return;
+
+        var copyBranch = copyEl;
+        while (copyBranch.parentElement && copyBranch.parentElement !== common) {
+            copyBranch = copyBranch.parentElement;
+        }
+
+        var formBranch = emailInput;
+        while (formBranch.parentElement && formBranch.parentElement !== common) {
+            formBranch = formBranch.parentElement;
+        }
+
+        var commonStyle = window.getComputedStyle(common);
+        if (commonStyle.display === 'flex' && commonStyle.flexDirection === 'column') {
+            if (commonStyle.justifyContent === 'space-between' || commonStyle.justifyContent === 'space-around' || commonStyle.justifyContent === 'space-evenly') {
+                common.style.setProperty('justify-content', 'center', 'important');
+            }
+            if (parseFloat(commonStyle.rowGap) > 32) {
+                common.style.setProperty('row-gap', '24px', 'important');
+            }
+        }
+
+        var copyBranchStyle = window.getComputedStyle(copyBranch);
+        if (copyBranchStyle.position === 'absolute') {
+            copyBranch.style.setProperty('position', 'relative', 'important');
+            copyBranch.style.setProperty('bottom', 'auto', 'important');
+            copyBranch.style.setProperty('top', 'auto', 'important');
+            copyBranch.style.setProperty('left', 'auto', 'important');
+            copyBranch.style.setProperty('transform', 'none', 'important');
+        }
+
+        copyBranch.style.setProperty('margin-top', '24px', 'important');
+        copyBranch.style.setProperty('padding-top', '0', 'important');
+        if (copyEl !== copyBranch) {
+            copyEl.style.setProperty('margin-top', '0', 'important');
+            copyEl.style.setProperty('padding-top', '0', 'important');
+        }
+
+        formBranch.style.setProperty('margin-bottom', '0', 'important');
+        formBranch.style.setProperty('padding-bottom', '0', 'important');
+    }
+
+    tuneFooterCopyright();
+    window.addEventListener('load', tuneFooterCopyright);
 
     // Скраббинг мышью на десктопе
     viewport.addEventListener('mousemove', function (e) {
@@ -229,11 +334,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Прокрут в подвал «с усилием» (порог сопротивления колёсика)
+    // Надёжный плавный скролл с порогом усилия и точным возвратом карточки в y = 0
     var wheelAccum = 0;
     var wheelResetTimer = null;
     var isSnapping = false;
-    var effortThreshold = 190;
+    var effortDown = 180;
+    var effortUp = 100;
+
+    function smoothScrollTo(targetY, duration) {
+        isSnapping = true;
+        var startY = window.scrollY;
+        var diff = targetY - startY;
+
+        if (Math.abs(diff) < 2) {
+            window.scrollTo(0, targetY);
+            isSnapping = false;
+            return;
+        }
+
+        var startTime = performance.now();
+
+        function step(now) {
+            var progress = Math.min((now - startTime) / duration, 1);
+            var ease = progress < 0.5
+                ? 4 * progress * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+            window.scrollTo(0, Math.round(startY + diff * ease));
+
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            } else {
+                window.scrollTo(0, targetY);
+                setTimeout(function () { isSnapping = false; }, 140);
+            }
+        }
+
+        requestAnimationFrame(step);
+    }
 
     window.addEventListener('wheel', function (e) {
         if (libraryOverlay.classList.contains('is-open') || indexOverlay.classList.contains('is-open')) {
@@ -249,39 +387,35 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        var atTop = window.scrollY < 15;
+        var atTop = window.scrollY <= 10;
 
-        // На первом экране с карточкой: сдерживаем мелкий скролл вниз, пускаем в подвал только при усилии
+        // Вниз к подвалу — только при усилии
         if (atTop && e.deltaY > 0) {
             e.preventDefault();
+            if (wheelAccum < 0) wheelAccum = 0;
             wheelAccum += e.deltaY;
             clearTimeout(wheelResetTimer);
             wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
 
-            if (wheelAccum >= effortThreshold) {
+            if (wheelAccum >= effortDown) {
                 wheelAccum = 0;
-                isSnapping = true;
-                window.scrollTo({
-                    top: document.documentElement.scrollHeight - window.innerHeight,
-                    behavior: 'smooth'
-                });
-                setTimeout(function () { isSnapping = false; }, 750);
+                var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                smoothScrollTo(maxScroll, 650);
             }
             return;
         }
 
-        // В подвале: прокрут вверх с небольшим усилием плавно возвращает к карточке
+        // Из подвала обратно вверх — точный возврат карточки в исходную позицию (0)
         if (!atTop && e.deltaY < 0) {
             e.preventDefault();
+            if (wheelAccum > 0) wheelAccum = 0;
             wheelAccum += e.deltaY;
             clearTimeout(wheelResetTimer);
             wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
 
-            if (wheelAccum <= -130) {
+            if (wheelAccum <= -effortUp) {
                 wheelAccum = 0;
-                isSnapping = true;
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                setTimeout(function () { isSnapping = false; }, 750);
+                smoothScrollTo(0, 620);
             }
         }
     }, { passive: false });
