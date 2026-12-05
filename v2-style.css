@@ -1,8 +1,8 @@
 @font-face {
     font-family: 'Monument Grotesk';
-    src: url('https://dusteds.github.io/site/monument-medium.woff2') format('woff2'),
-        url('https://dusteds.github.io/site/monument-medium.otf') format('opentype'),
-        url('https://dusteds.github.io/site/monument-medium.ttf') format('truetype');
+    src: url('https://dusteds.github.io/site/monument-regular.woff2') format('woff2'),
+        url('https://dusteds.github.io/site/monument-regular.otf') format('opentype'),
+        url('https://dusteds.github.io/site/monument-regular.ttf') format('truetype');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -107,7 +107,7 @@ body .sm-v2-nav-btn,
     font-family: inherit;
     font-size: 12.6px;
     font-weight: 400;
-    letter-spacing: 0.004em;
+    letter-spacing: 0.01em;
     line-height: 1.2;
     white-space: nowrap;
     display: inline-flex;
@@ -222,7 +222,7 @@ body .sm-v2-nav-btn,
     font-family: inherit;
     font-size: 12.6px;
     line-height: 1.2;
-    letter-spacing: 0.004em;
+    letter-spacing: 0.01em;
     color: rgba(255, 255, 255, 0.48);
     white-space: nowrap;
     overflow: hidden;
@@ -394,6 +394,7 @@ body .sm-v2-thumb-item,
     border-right: none;
     padding: 3px 6px 3px 8px;
     font-size: 12.6px;
+    letter-spacing: 0.01em;
     color: rgba(255, 255, 255, 0.55);
 }
 
@@ -407,6 +408,7 @@ body .sm-v2-library-close,
     font-family: inherit;
     font-size: 12.6px;
     font-weight: 700;
+    letter-spacing: 0.01em;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
@@ -499,7 +501,7 @@ body .sm-v2-library-card,
     align-items: start;
     font-size: 12.6px;
     line-height: 1.28;
-    letter-spacing: 0.004em;
+    letter-spacing: 0.01em;
     opacity: 0;
     transform: translateY(18px);
     will-change: opacity, transform;
