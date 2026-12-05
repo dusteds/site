@@ -18,13 +18,29 @@ document.addEventListener('DOMContentLoaded', function () {
     var startIndex = 0;
     var scrubStep = 35;
 
+    var indexIconSvg =
+        '<svg class="sm-v2-icon" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="3" x2="12" y2="3" stroke="currentColor" stroke-width="1.2"/>' +
+        '<line x1="0" y1="7" x2="12" y2="7" stroke="currentColor" stroke-width="1.2"/>' +
+        '</svg>';
+
+    var libraryIconSvg =
+        '<svg class="sm-v2-icon" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="1.5" x2="12" y2="1.5" stroke="currentColor" stroke-width="1.2"/>' +
+        '<line x1="0" y1="5" x2="12" y2="5" stroke="currentColor" stroke-width="1.2"/>' +
+        '<line x1="0" y1="8.5" x2="12" y2="8.5" stroke="currentColor" stroke-width="1.2"/>' +
+        '</svg>';
+
     root.innerHTML =
-        '<div class="sm-v2-stage">' +
-        '<div class="sm-v2-nav">' +
-        '<button type="button" class="sm-v2-index-btn" id="smV2IndexBtn">' +
-        '<span class="sm-v2-index-icon">=</span> Index' +
+        '<div class="sm-v2-topbar">' +
+        '<button type="button" class="sm-v2-nav-btn sm-v2-nav-left" id="smV2IndexBtn">' +
+        indexIconSvg + '<span>Index</span>' +
+        '</button>' +
+        '<button type="button" class="sm-v2-nav-btn sm-v2-nav-right" id="smV2LibraryBtn">' +
+        libraryIconSvg + '<span>Library</span>' +
         '</button>' +
         '</div>' +
+        '<div class="sm-v2-stage">' +
         '<div class="sm-v2-frame">' +
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
         '<img id="smV2MainImg" src="" alt="" draggable="false">' +
@@ -39,6 +55,13 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '<div class="sm-v2-index-overlay" id="smV2IndexOverlay">' +
         '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
+        '</div>' +
+        '<div class="sm-v2-library-overlay" id="smV2LibraryOverlay">' +
+        '<div class="sm-v2-library-header">' +
+        '<span>Library</span>' +
+        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">[Close...]</button>' +
+        '</div>' +
+        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
         '</div>';
 
     var viewport = document.getElementById('smV2Viewport');
@@ -50,6 +73,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var indexBtn = document.getElementById('smV2IndexBtn');
     var indexOverlay = document.getElementById('smV2IndexOverlay');
     var indexTrack = document.getElementById('smV2IndexTrack');
+    var libraryBtn = document.getElementById('smV2LibraryBtn');
+    var libraryOverlay = document.getElementById('smV2LibraryOverlay');
+    var libraryClose = document.getElementById('smV2LibraryClose');
+    var libraryGrid = document.getElementById('smV2LibraryGrid');
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
@@ -58,6 +85,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeIndex() {
         indexOverlay.classList.remove('is-open');
         indexBtn.classList.remove('is-active');
+    }
+
+    function closeLibrary() {
+        libraryOverlay.classList.remove('is-open');
+        libraryBtn.classList.remove('is-active');
+        document.body.style.overflow = '';
     }
 
     function renderSlide(index, silent) {
@@ -82,22 +115,33 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function buildIndex() {
+    function buildCollections() {
         indexTrack.innerHTML = '';
+        libraryGrid.innerHTML = '';
+
         projects.forEach(function (item, idx) {
             var preload = new Image();
             preload.src = item.img;
 
+            // Миниатюра для Index
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item' + (idx === 0 ? ' is-active' : '');
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
-
             thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
                 renderSlide(idx, false);
                 closeIndex();
             });
             indexTrack.appendChild(thumb);
+
+            // Карточка для Library
+            var card = document.createElement('a');
+            card.className = 'sm-v2-library-card';
+            card.href = item.link;
+            card.title = item.title;
+            card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '">';
+            card.addEventListener('mouseenter', playTick);
+            libraryGrid.appendChild(card);
         });
     }
 
@@ -156,6 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Открытие/закрытие INDEX
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
+        closeLibrary();
         var opened = indexOverlay.classList.toggle('is-open');
         indexBtn.classList.toggle('is-active', opened);
     });
@@ -166,11 +211,80 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Открытие/закрытие LIBRARY
+    libraryBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeIndex();
+        var opened = libraryOverlay.classList.toggle('is-open');
+        libraryBtn.classList.toggle('is-active', opened);
+        document.body.style.overflow = opened ? 'hidden' : '';
+    });
+
+    libraryClose.addEventListener('click', closeLibrary);
+
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && indexOverlay.classList.contains('is-open')) {
+        if (e.key === 'Escape') {
             closeIndex();
+            closeLibrary();
         }
     });
+
+    // Прокрут в подвал «с усилием» (порог сопротивления колёсика)
+    var wheelAccum = 0;
+    var wheelResetTimer = null;
+    var isSnapping = false;
+    var effortThreshold = 190;
+
+    window.addEventListener('wheel', function (e) {
+        if (libraryOverlay.classList.contains('is-open') || indexOverlay.classList.contains('is-open')) {
+            return;
+        }
+        var menuOverlay = document.getElementById('sm-menu');
+        if (menuOverlay && menuOverlay.classList.contains('is-open')) {
+            return;
+        }
+
+        if (isSnapping) {
+            e.preventDefault();
+            return;
+        }
+
+        var atTop = window.scrollY < 15;
+
+        // На первом экране с карточкой: сдерживаем мелкий скролл вниз, пускаем в подвал только при усилии
+        if (atTop && e.deltaY > 0) {
+            e.preventDefault();
+            wheelAccum += e.deltaY;
+            clearTimeout(wheelResetTimer);
+            wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
+
+            if (wheelAccum >= effortThreshold) {
+                wheelAccum = 0;
+                isSnapping = true;
+                window.scrollTo({
+                    top: document.documentElement.scrollHeight - window.innerHeight,
+                    behavior: 'smooth'
+                });
+                setTimeout(function () { isSnapping = false; }, 750);
+            }
+            return;
+        }
+
+        // В подвале: прокрут вверх с небольшим усилием плавно возвращает к карточке
+        if (!atTop && e.deltaY < 0) {
+            e.preventDefault();
+            wheelAccum += e.deltaY;
+            clearTimeout(wheelResetTimer);
+            wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
+
+            if (wheelAccum <= -130) {
+                wheelAccum = 0;
+                isSnapping = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(function () { isSnapping = false; }, 750);
+            }
+        }
+    }, { passive: false });
 
     // Загрузка постов из RSS-фида Тильды
     fetch('/rss-feed-274103449361.xml')
@@ -205,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (projects.length) {
-                buildIndex();
+                buildCollections();
                 renderSlide(0, true);
             }
         })
