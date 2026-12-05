@@ -2,7 +2,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
-    function collapseTopSpacers() {
+    // Схлопываем пустые блоки сверху и полностью скрываем подвал и все блоки ниже галереи
+    function cleanTildaBlocks() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
         var currentRec = wrapper.closest('.t-rec');
@@ -23,10 +24,18 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             prev = prev.previousElementSibling;
         }
+
+        var next = currentRec.nextElementSibling;
+        while (next) {
+            if (next.classList && next.classList.contains('t-rec')) {
+                next.classList.add('sm-v2-hidden-rec');
+            }
+            next = next.nextElementSibling;
+        }
     }
 
-    collapseTopSpacers();
-    window.addEventListener('load', collapseTopSpacers);
+    cleanTildaBlocks();
+    window.addEventListener('load', cleanTildaBlocks);
 
     var scrubSound = new Audio('https://dusteds.github.io/site/post-hover.mp3');
     scrubSound.preload = 'auto';
@@ -63,12 +72,11 @@ document.addEventListener('DOMContentLoaded', function () {
         '<path d="M6.8 1V4.2H10" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter"/>' +
         '</svg>';
 
-    // Новая верхняя панель как у Alex.com
     var headerBar = document.createElement('header');
     headerBar.className = 'sm-v2-header';
     headerBar.innerHTML =
         '<div class="sm-v2-header-left">' +
-        '<a href="https://sashamanik.com/" class="sm-v2-brand">sashamanik.com</a>' +
+        '<a href="https://sashamanik.com/" class="sm-v2-brand">Sashamanik.com</a>' +
         '</div>' +
         '<div class="sm-v2-header-center">' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
@@ -100,14 +108,12 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '</div>';
 
-    // Оверлей INDEX в document.body — блюрит всю страницу включая верхнюю панель
     var indexOverlay = document.createElement('div');
     indexOverlay.className = 'sm-v2-index-overlay';
     indexOverlay.id = 'smV2IndexOverlay';
     indexOverlay.innerHTML = '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
     document.body.appendChild(indexOverlay);
 
-    // Оверлей LIBRARY
     var libraryOverlay = document.createElement('div');
     libraryOverlay.className = 'sm-v2-library-overlay';
     libraryOverlay.id = 'smV2LibraryOverlay';
@@ -119,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
     document.body.appendChild(libraryOverlay);
 
-    // Оверлей INFORMATION
     var infoOverlay = document.createElement('div');
     infoOverlay.className = 'sm-v2-info-overlay';
     infoOverlay.id = 'smV2InfoOverlay';
@@ -132,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive.</p>' +
         '<div class="sm-v2-info-links">' +
         '<a href="https://sashamanik.com/blog">Blog</a>' +
-        '<a href="#" id="smV2InfoToNewsletter">Newsletter</a>' +
         '</div>' +
         '</div>';
     document.body.appendChild(infoOverlay);
@@ -150,7 +154,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var libraryGrid = document.getElementById('smV2LibraryGrid');
     var infoBtn = document.getElementById('smV2InfoBtn');
     var infoClose = document.getElementById('smV2InfoClose');
-    var infoToNewsletter = document.getElementById('smV2InfoToNewsletter');
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
@@ -164,13 +167,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeLibrary() {
         libraryOverlay.classList.remove('is-open');
         libraryBtn.classList.remove('is-active');
-        document.body.style.overflow = '';
     }
 
     function closeInfo() {
         infoOverlay.classList.remove('is-open');
         infoBtn.classList.remove('is-active');
-        document.body.style.overflow = '';
     }
 
     function renderSlide(index, silent) {
@@ -222,117 +223,6 @@ document.addEventListener('DOMContentLoaded', function () {
             libraryGrid.appendChild(card);
         });
     }
-
-    function tuneFooterCopyright() {
-        var allEls = document.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
-        var copyEl = null;
-
-        for (var i = 0; i < allEls.length; i++) {
-            var el = allEls[i];
-            if (el.closest('.sm-header, .sm-v2-header, .sm-v2-info-overlay, .sm-menu-overlay, #sm-block-wrapper, .uc-hidden-form-wrapp')) continue;
-            var txt = (el.textContent || '').trim();
-            if (txt.length > 0 && txt.length < 80 && /sasha\s*manik/i.test(txt)) {
-                var hasMatchingChild = false;
-                for (var c = 0; c < el.children.length; c++) {
-                    if (/sasha\s*manik/i.test(el.children[c].textContent || '')) {
-                        hasMatchingChild = true;
-                        break;
-                    }
-                }
-                if (!hasMatchingChild) {
-                    copyEl = el;
-                    break;
-                }
-            }
-        }
-
-        if (copyEl) {
-            copyEl.classList.add('sm-v2-copyright-text');
-            if (copyEl.parentElement && (copyEl.parentElement.textContent || '').trim().length < 80 && !copyEl.parentElement.querySelector('input')) {
-                copyEl.parentElement.classList.add('sm-v2-copyright-text');
-            }
-        }
-
-        var inputs = document.querySelectorAll('input');
-        var emailInput = null;
-        for (var j = 0; j < inputs.length; j++) {
-            var inp = inputs[j];
-            if (inp.closest('.uc-hidden-form-wrapp') || inp.type === 'hidden') continue;
-            var ph = (inp.placeholder || '').toLowerCase();
-            if (inp.type === 'email' || ph.indexOf('mail') !== -1 || ph.indexOf('newsletter') !== -1 || ph.indexOf('updates') !== -1) {
-                emailInput = inp;
-                break;
-            }
-        }
-
-        if (!emailInput) return;
-
-        var formWrap = emailInput.parentElement;
-        if (formWrap) {
-            var submitEls = formWrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg');
-            submitEls.forEach(function (btn) {
-                btn.classList.add('sm-v2-email-submit');
-            });
-            for (var s = 0; s < formWrap.children.length; s++) {
-                var sib = formWrap.children[s];
-                if (sib !== emailInput && sib.tagName !== 'INPUT') {
-                    sib.classList.add('sm-v2-email-submit');
-                }
-            }
-        }
-
-        if (!copyEl) return;
-
-        var common = copyEl.parentElement;
-        while (common && !common.contains(emailInput)) {
-            common = common.parentElement;
-        }
-        if (!common || common === document.body) return;
-
-        var copyBranch = copyEl;
-        while (copyBranch.parentElement && copyBranch.parentElement !== common) {
-            copyBranch = copyBranch.parentElement;
-        }
-
-        var formBranch = emailInput;
-        while (formBranch.parentElement && formBranch.parentElement !== common) {
-            formBranch = formBranch.parentElement;
-        }
-
-        formBranch.querySelectorAll('button, input[type="submit"], [role="button"]').forEach(function (btn) {
-            btn.classList.add('sm-v2-email-submit');
-        });
-
-        var commonStyle = window.getComputedStyle(common);
-        if (commonStyle.display === 'flex' && commonStyle.flexDirection === 'column') {
-            if (commonStyle.justifyContent === 'space-between' || commonStyle.justifyContent === 'space-around' || commonStyle.justifyContent === 'space-evenly') {
-                common.style.setProperty('justify-content', 'center', 'important');
-            }
-            common.style.setProperty('row-gap', '0px', 'important');
-        }
-
-        var copyBranchStyle = window.getComputedStyle(copyBranch);
-        if (copyBranchStyle.position === 'absolute') {
-            copyBranch.style.setProperty('position', 'relative', 'important');
-            copyBranch.style.setProperty('bottom', 'auto', 'important');
-            copyBranch.style.setProperty('top', 'auto', 'important');
-            copyBranch.style.setProperty('left', 'auto', 'important');
-            copyBranch.style.setProperty('transform', 'none', 'important');
-        }
-
-        copyBranch.style.setProperty('margin-top', '72px', 'important');
-        copyBranch.style.setProperty('padding-top', '0', 'important');
-        if (copyEl !== copyBranch) {
-            copyEl.style.setProperty('margin-top', '0', 'important');
-            copyEl.style.setProperty('padding-top', '0', 'important');
-        }
-
-        formBranch.style.setProperty('margin-bottom', '0', 'important');
-        formBranch.style.setProperty('padding-bottom', '0', 'important');
-    }
-
-    tuneFooterCopyright();
-    window.addEventListener('load', tuneFooterCopyright);
 
     viewport.addEventListener('mousemove', function (e) {
         if (!isDragging) return;
@@ -404,7 +294,6 @@ document.addEventListener('DOMContentLoaded', function () {
         closeInfo();
         var opened = libraryOverlay.classList.toggle('is-open');
         libraryBtn.classList.toggle('is-active', opened);
-        document.body.style.overflow = opened ? 'hidden' : '';
     });
 
     libraryClose.addEventListener('click', closeLibrary);
@@ -415,17 +304,9 @@ document.addEventListener('DOMContentLoaded', function () {
         closeLibrary();
         var opened = infoOverlay.classList.toggle('is-open');
         infoBtn.classList.toggle('is-active', opened);
-        document.body.style.overflow = opened ? 'hidden' : '';
     });
 
     infoClose.addEventListener('click', closeInfo);
-
-    infoToNewsletter.addEventListener('click', function (e) {
-        e.preventDefault();
-        closeInfo();
-        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        smoothScrollTo(maxScroll, 650);
-    });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
@@ -434,89 +315,6 @@ document.addEventListener('DOMContentLoaded', function () {
             closeInfo();
         }
     });
-
-    var wheelAccum = 0;
-    var wheelResetTimer = null;
-    var isSnapping = false;
-    var effortDown = 180;
-    var effortUp = 100;
-
-    function smoothScrollTo(targetY, duration) {
-        isSnapping = true;
-        var startY = window.scrollY;
-        var diff = targetY - startY;
-
-        if (Math.abs(diff) < 2) {
-            window.scrollTo(0, targetY);
-            isSnapping = false;
-            return;
-        }
-
-        var startTime = performance.now();
-
-        function step(now) {
-            var progress = Math.min((now - startTime) / duration, 1);
-            var ease = progress < 0.5
-                ? 4 * progress * progress * progress
-                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-            window.scrollTo(0, Math.round(startY + diff * ease));
-
-            if (progress < 1) {
-                requestAnimationFrame(step);
-            } else {
-                window.scrollTo(0, targetY);
-                setTimeout(function () { isSnapping = false; }, 140);
-            }
-        }
-
-        requestAnimationFrame(step);
-    }
-
-    window.addEventListener('wheel', function (e) {
-        if (
-            libraryOverlay.classList.contains('is-open') ||
-            indexOverlay.classList.contains('is-open') ||
-            infoOverlay.classList.contains('is-open')
-        ) {
-            return;
-        }
-
-        if (isSnapping) {
-            e.preventDefault();
-            return;
-        }
-
-        var atTop = window.scrollY <= 10;
-
-        if (atTop && e.deltaY > 0) {
-            e.preventDefault();
-            if (wheelAccum < 0) wheelAccum = 0;
-            wheelAccum += e.deltaY;
-            clearTimeout(wheelResetTimer);
-            wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
-
-            if (wheelAccum >= effortDown) {
-                wheelAccum = 0;
-                var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-                smoothScrollTo(maxScroll, 650);
-            }
-            return;
-        }
-
-        if (!atTop && e.deltaY < 0) {
-            e.preventDefault();
-            if (wheelAccum > 0) wheelAccum = 0;
-            wheelAccum += e.deltaY;
-            clearTimeout(wheelResetTimer);
-            wheelResetTimer = setTimeout(function () { wheelAccum = 0; }, 280);
-
-            if (wheelAccum <= -effortUp) {
-                wheelAccum = 0;
-                smoothScrollTo(0, 620);
-            }
-        }
-    }, { passive: false });
 
     fetch('/rss-feed-274103449361.xml')
         .then(function (res) { return res.text(); })

@@ -18,18 +18,27 @@
     font-display: swap;
 }
 
-/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ И ВИДЕОФОН === */
+/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ, ВИДЕО И ПОДВАЛ === */
 .sm-header,
 .sm-hamburger,
 .sm-menu-overlay,
 .sm-bg-layer,
 .sm-bg-video,
-.sm-bg-image {
+.sm-bg-image,
+.sm-v2-hidden-rec {
     display: none !important;
 }
 
 html,
-body,
+body {
+    background-color: #000000 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 #allrecords,
 #sm-block-wrapper {
     background-color: #000000 !important;
@@ -50,15 +59,15 @@ body,
     overflow: hidden !important;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ ПО ШИРИНЕ РАМКИ (КАК У АЛЕКСА) === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ ПО ПРОПОРЦИЯМ РЕФЕРЕНСА === */
 .sm-v2-header {
     position: fixed;
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: min(92vw, calc(100vh - 135px), 660px);
+    width: min(92vw, calc(100vh - 110px), 760px);
     z-index: 10000;
-    padding: 20px 24px;
+    padding: 15px 28px 0 28px;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -129,7 +138,7 @@ body .sm-v2-nav-btn,
     flex-shrink: 0;
 }
 
-/* === V2: ПЕРВЫЙ ЭКРАН С КАРТОЧКОЙ === */
+/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ === */
 #posts-container {
     display: none !important;
 }
@@ -165,7 +174,7 @@ body .sm-v2-nav-btn,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 64px 16px 24px 16px;
+    padding: 46px 16px 18px 16px;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -174,9 +183,9 @@ body .sm-v2-nav-btn,
     text-rendering: optimizeLegibility;
 }
 
-/* Единая плотная рамка с паспарту чуть шире */
+/* Крупная рамка с паспарту по пропорциям референса */
 .sm-v2-frame {
-    width: min(92vw, calc(100vh - 135px), 660px);
+    width: min(92vw, calc(100vh - 110px), 760px);
     padding: 11px 11px 0 11px;
     border: 1.5px solid rgba(255, 255, 255, 0.28);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
@@ -253,26 +262,7 @@ body .sm-v2-nav-btn,
     opacity: 0.6;
 }
 
-/* === V2: ПОДВАЛ — КОПИРАЙТ И КУРСОР-РУКА === */
-#allrecords .sm-v2-copyright-text,
-#allrecords .sm-v2-copyright-text *,
-.sm-v2-copyright-text,
-.sm-v2-copyright-text * {
-    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
-    font-size: 13px !important;
-    letter-spacing: 0.06em !important;
-    cursor: pointer !important;
-    -webkit-font-smoothing: antialiased;
-}
-
-#allrecords .sm-v2-email-submit,
-#allrecords .sm-v2-email-submit *,
-.sm-v2-email-submit,
-.sm-v2-email-submit * {
-    cursor: pointer !important;
-}
-
-/* === V2: ПАНЕЛЬ INDEX С БЛЮРОМ НА ВСЮ СТРАНИЦУ === */
+/* === V2: ПАНЕЛЬ INDEX — ЛЁГКИЙ БЛЮР И КРУПНАЯ ПЛАШКА === */
 .sm-v2-index-overlay {
     display: none;
     position: fixed;
@@ -280,11 +270,11 @@ body .sm-v2-nav-btn,
     z-index: 10005 !important;
     align-items: center;
     justify-content: center;
-    padding: 0 4vw;
+    padding: 0 3vw;
     box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.22);
-    backdrop-filter: blur(3.5px);
-    -webkit-backdrop-filter: blur(3.5px);
+    background: rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
 }
 
 .sm-v2-index-overlay.is-open {
@@ -293,8 +283,8 @@ body .sm-v2-nav-btn,
 
 .sm-v2-index-track {
     display: flex;
-    gap: 9px;
-    padding: 9px;
+    gap: 10px;
+    padding: 10px;
     background: #000000;
     width: fit-content;
     max-width: 100%;
@@ -319,8 +309,8 @@ body .sm-v2-nav-btn,
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
-    width: 92px;
-    height: 92px;
+    width: clamp(104px, 7.6vw, 132px);
+    height: clamp(104px, 7.6vw, 132px);
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
@@ -489,7 +479,7 @@ body .sm-v2-info-links a,
         left: 0;
         transform: none;
         width: 100%;
-        padding: 16px 16px;
+        padding: 16px 16px 0 16px;
         grid-template-columns: auto auto;
         row-gap: 10px;
     }
@@ -510,7 +500,7 @@ body .sm-v2-info-links a,
     }
 
     .sm-v2-stage {
-        padding: 96px 16px 24px 16px;
+        padding: 88px 16px 20px 16px;
     }
 
     .sm-v2-frame {
@@ -524,8 +514,8 @@ body .sm-v2-info-links a,
 
     body .sm-v2-thumb-item,
     .sm-v2-thumb-item {
-        width: 72px;
-        height: 72px;
+        width: 82px;
+        height: 82px;
     }
 
     .sm-v2-library-overlay {
