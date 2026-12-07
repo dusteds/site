@@ -75,10 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
     headerBar.className = 'sm-v2-header';
     headerBar.innerHTML =
         '<div class="sm-v2-header-left">' +
-        '<a href="https://sashamanik.com/" class="sm-v2-brand">' +
-        '<span class="sm-v2-label-desktop">Sashamanik.com</span>' +
-        '<span class="sm-v2-label-mobile">Shamanik.com</span>' +
-        '</a>' +
+        '<a href="https://sashamanik.com/" class="sm-v2-brand">Sashamanik.com</a>' +
         '</div>' +
         '<div class="sm-v2-header-center">' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
