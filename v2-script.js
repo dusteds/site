@@ -75,7 +75,10 @@ document.addEventListener('DOMContentLoaded', function () {
     headerBar.className = 'sm-v2-header';
     headerBar.innerHTML =
         '<div class="sm-v2-header-left">' +
-        '<a href="https://sashamanik.com/" class="sm-v2-brand">Sashamanik.com</a>' +
+        '<a href="https://sashamanik.com/" class="sm-v2-brand">' +
+        '<span class="sm-v2-label-desktop">Sashamanik.com</span>' +
+        '<span class="sm-v2-label-mobile">Shamanik.com</span>' +
+        '</a>' +
         '</div>' +
         '<div class="sm-v2-header-center">' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
@@ -87,7 +90,9 @@ document.addEventListener('DOMContentLoaded', function () {
         '</div>' +
         '<div class="sm-v2-header-right">' +
         '<button type="button" class="sm-v2-nav-btn" id="smV2InfoBtn">' +
-        docIconSvg + '<span>Information</span>' +
+        docIconSvg +
+        '<span class="sm-v2-label-desktop">Information</span>' +
+        '<span class="sm-v2-label-mobile">Info</span>' +
         '</button>' +
         '</div>';
     document.body.appendChild(headerBar);
@@ -110,7 +115,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var indexOverlay = document.createElement('div');
     indexOverlay.className = 'sm-v2-index-overlay';
     indexOverlay.id = 'smV2IndexOverlay';
-    indexOverlay.innerHTML = '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
+    indexOverlay.innerHTML =
+        '<div class="sm-v2-index-mobile-bar" id="smV2IndexMobileBar">' +
+        '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">' +
+        '<span>Index</span> <b>[Close...]</b>' +
+        '</button>' +
+        '</div>' +
+        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
     document.body.appendChild(indexOverlay);
 
     var libraryOverlay = document.createElement('div');
@@ -156,6 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var moreEl = document.getElementById('smV2More');
     var indexBtn = document.getElementById('smV2IndexBtn');
     var indexTrack = document.getElementById('smV2IndexTrack');
+    var indexMobileClose = document.getElementById('smV2IndexMobileClose');
     var libraryBtn = document.getElementById('smV2LibraryBtn');
     var libraryClose = document.getElementById('smV2LibraryClose');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
@@ -421,10 +433,18 @@ document.addEventListener('DOMContentLoaded', function () {
         closeInfo();
         var opened = indexOverlay.classList.toggle('is-open');
         indexBtn.classList.toggle('is-active', opened);
+        if (opened) {
+            indexOverlay.scrollTop = 0;
+        }
+    });
+
+    indexMobileClose.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeIndex();
     });
 
     indexOverlay.addEventListener('click', function (e) {
-        if (!indexTrack.contains(e.target)) {
+        if (!indexTrack.contains(e.target) && !indexMobileClose.contains(e.target)) {
             closeIndex();
         }
     });
