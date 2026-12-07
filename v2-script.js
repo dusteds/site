@@ -191,7 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
             el.removeAttribute('onmouseenter');
         });
 
-        // Курсор руки на «2026 Sasha Manik»
+        // Находим строку «2026 Sasha Manik» и ставим курсор руки
+        var copyEl = null;
         var allEls = libraryFooter.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
         for (var i = 0; i < allEls.length; i++) {
             var el = allEls[i];
@@ -206,19 +207,26 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
                 if (!hasMatchingChild) {
+                    copyEl = el;
                     el.classList.add('sm-v2-footer-pointer');
                     if (el.parentElement && (el.parentElement.textContent || '').trim().length < 80 && !el.parentElement.querySelector('input')) {
                         el.parentElement.classList.add('sm-v2-footer-pointer');
                     }
+                    break;
                 }
             }
         }
 
-        // Курсор руки на стрелке / кнопке отправки формы в подвале
+        // Находим поле ввода формы newsletter и ставим курсор руки на стрелку/кнопку
+        var emailInput = null;
         var inputs = libraryFooter.querySelectorAll('input');
         for (var j = 0; j < inputs.length; j++) {
             var inp = inputs[j];
             if (inp.closest('.uc-hidden-form-wrapp') || inp.type === 'hidden') continue;
+            var ph = (inp.placeholder || '').toLowerCase();
+            if (!emailInput && (inp.type === 'email' || ph.indexOf('mail') !== -1 || ph.indexOf('newsletter') !== -1 || ph.indexOf('updates') !== -1 || inp.type === 'text')) {
+                emailInput = inp;
+            }
             var wrap = inp.parentElement;
             if (!wrap) continue;
             wrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg, span').forEach(function (btn) {
@@ -230,6 +238,52 @@ document.addEventListener('DOMContentLoaded', function () {
                     sib.classList.add('sm-v2-footer-pointer');
                 }
             }
+        }
+
+        // Смещаем форму newsletter ниже, ближе к «2026 Sasha Manik»
+        if (!emailInput || !copyEl) return;
+
+        var common = copyEl.parentElement;
+        while (common && !common.contains(emailInput)) {
+            common = common.parentElement;
+        }
+        if (!common || common === document.body) return;
+
+        var copyBranch = copyEl;
+        while (copyBranch.parentElement && copyBranch.parentElement !== common) {
+            copyBranch = copyBranch.parentElement;
+        }
+
+        var formBranch = emailInput;
+        while (formBranch.parentElement && formBranch.parentElement !== common) {
+            formBranch = formBranch.parentElement;
+        }
+
+        var commonStyle = window.getComputedStyle(common);
+        if (commonStyle.display === 'flex' && commonStyle.flexDirection === 'column') {
+            if (commonStyle.justifyContent === 'space-between' || commonStyle.justifyContent === 'space-around' || commonStyle.justifyContent === 'space-evenly') {
+                common.style.setProperty('justify-content', 'flex-end', 'important');
+            }
+            common.style.setProperty('row-gap', '0px', 'important');
+        }
+
+        var copyBranchStyle = window.getComputedStyle(copyBranch);
+        if (copyBranchStyle.position === 'absolute') {
+            copyBranch.style.setProperty('position', 'relative', 'important');
+            copyBranch.style.setProperty('bottom', 'auto', 'important');
+            copyBranch.style.setProperty('top', 'auto', 'important');
+            copyBranch.style.setProperty('left', 'auto', 'important');
+            copyBranch.style.setProperty('transform', 'none', 'important');
+        }
+
+        formBranch.style.setProperty('margin-bottom', '0px', 'important');
+        formBranch.style.setProperty('padding-bottom', '0px', 'important');
+
+        copyBranch.style.setProperty('margin-top', '28px', 'important');
+        copyBranch.style.setProperty('padding-top', '0px', 'important');
+        if (copyEl !== copyBranch) {
+            copyEl.style.setProperty('margin-top', '0px', 'important');
+            copyEl.style.setProperty('padding-top', '0px', 'important');
         }
     }
 
