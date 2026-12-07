@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var projects = [];
     var currentIndex = 0;
     var isDragging = false;
+    var isScrubbing = false;
     var isHoveringViewport = false;
     var startX = 0;
     var lastX = 0;
@@ -46,8 +47,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var virtualPos = 0;
     var lastRenderedVirtual = 0;
     var velocity = 0;
+    var lastDirection = 1;
     var inertiaRaf = null;
-    var scrubStep = 35;
+    var scrubStep = 34;
     var captionTimer = null;
     var autoplayTimer = null;
     var autoplayDelay = 7000;
@@ -173,6 +175,21 @@ document.addEventListener('DOMContentLoaded', function () {
         return num < 10 ? '0' + num : '' + num;
     }
 
+    function hideCaption(dir) {
+        clearTimeout(captionTimer);
+        captionEl.classList.remove('is-instant', 'is-hidden-left', 'is-hidden-right');
+        captionEl.classList.add(dir >= 0 ? 'is-hidden-left' : 'is-hidden-right');
+    }
+
+    function revealCaption(dir) {
+        clearTimeout(captionTimer);
+        captionEl.classList.add('is-instant');
+        captionEl.classList.remove('is-hidden-left', 'is-hidden-right');
+        captionEl.classList.add(dir >= 0 ? 'is-hidden-right' : 'is-hidden-left');
+        void captionEl.offsetWidth;
+        captionEl.classList.remove('is-instant', 'is-hidden-left', 'is-hidden-right');
+    }
+
     function stopInertia() {
         if (inertiaRaf !== null) {
             cancelAnimationFrame(inertiaRaf);
@@ -213,10 +230,11 @@ document.addEventListener('DOMContentLoaded', function () {
         moreEl.href = item.link;
     }
 
-    function renderSlide(index, animate) {
+    function renderSlide(index, animate, dir) {
         if (!projects.length) return;
         var nextIndex = ((index % projects.length) + projects.length) % projects.length;
         var changed = nextIndex !== currentIndex;
+        var slideDir = typeof dir === 'number' ? dir : 1;
 
         currentIndex = nextIndex;
         var item = projects[currentIndex];
@@ -224,14 +242,16 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(captionTimer);
 
         if (animate && changed) {
-            captionEl.classList.add('is-fading');
+            hideCaption(slideDir);
             captionTimer = setTimeout(function () {
                 applySlideContent(item, currentIndex);
-                captionEl.classList.remove('is-fading');
-            }, 35);
+                revealCaption(slideDir);
+            }, 65);
         } else {
-            captionEl.classList.remove('is-fading');
             applySlideContent(item, currentIndex);
+            if (!isScrubbing && inertiaRaf === null) {
+                captionEl.classList.remove('is-instant', 'is-hidden-left', 'is-hidden-right');
+            }
         }
     }
 
@@ -240,18 +260,20 @@ document.addEventListener('DOMContentLoaded', function () {
         if (projects.length < 2) return;
         autoplayTimer = setInterval(function () {
             if (!isDragging && inertiaRaf === null && !isHoveringViewport && !isAnyOverlayOpen()) {
-                renderSlide(currentIndex + 1, true);
+                renderSlide(currentIndex + 1, true, 1);
             }
         }, autoplayDelay);
     }
 
     function startInertia() {
-        if (Math.abs(velocity) < 0.0025) {
+        if (Math.abs(velocity) < 0.002) {
             velocity = 0;
+            revealCaption(lastDirection);
             resetAutoplay();
             return;
         }
-        var maxVel = 0.065;
+
+        var maxVel = 0.075;
         if (velocity > maxVel) velocity = maxVel;
         if (velocity < -maxVel) velocity = -maxVel;
 
@@ -262,19 +284,20 @@ document.addEventListener('DOMContentLoaded', function () {
             prevTime = now;
 
             virtualPos += velocity * dt;
-            velocity *= Math.pow(0.935, dt / 16.67);
+            velocity *= Math.pow(0.94, dt / 16.67);
 
             var targetIdx = Math.round(virtualPos);
             if (targetIdx !== lastRenderedVirtual) {
                 lastRenderedVirtual = targetIdx;
-                renderSlide(targetIdx, false);
+                renderSlide(targetIdx, false, velocity >= 0 ? 1 : -1);
             }
 
-            if (Math.abs(velocity) > 0.0008) {
+            if (Math.abs(velocity) > 0.0012) {
                 inertiaRaf = requestAnimationFrame(step);
             } else {
                 inertiaRaf = null;
                 velocity = 0;
+                revealCaption(lastDirection);
                 resetAutoplay();
             }
         }
@@ -295,7 +318,8 @@ document.addEventListener('DOMContentLoaded', function () {
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
             thumb.addEventListener('click', function () {
                 stopInertia();
-                renderSlide(idx, true);
+                isScrubbing = false;
+                renderSlide(idx, true, 1);
                 resetAutoplay();
                 closeIndex();
             });
@@ -322,6 +346,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.button !== 0) return;
         stopInertia();
         isDragging = true;
+        isScrubbing = false;
         startX = e.clientX;
         lastX = e.clientX;
         lastMoveTime = performance.now();
@@ -336,9 +361,19 @@ document.addEventListener('DOMContentLoaded', function () {
         var dt = Math.max(now - lastMoveTime, 4);
         var slideDelta = dx / scrubStep;
 
+        if (!isScrubbing && Math.abs(e.clientX - startX) >= 5) {
+            isScrubbing = true;
+            lastDirection = dx >= 0 ? 1 : -1;
+            hideCaption(lastDirection);
+        }
+
+        if (dx !== 0) {
+            lastDirection = dx > 0 ? 1 : -1;
+        }
+
         virtualPos += slideDelta;
         var instVel = slideDelta / dt;
-        velocity = velocity * 0.65 + instVel * 0.35;
+        velocity = velocity * 0.62 + instVel * 0.38;
 
         lastX = e.clientX;
         lastMoveTime = now;
@@ -346,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var targetIdx = Math.round(virtualPos);
         if (targetIdx !== lastRenderedVirtual) {
             lastRenderedVirtual = targetIdx;
-            renderSlide(targetIdx, false);
+            renderSlide(targetIdx, false, lastDirection);
         }
     });
 
@@ -354,14 +389,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!isDragging) return;
         isDragging = false;
 
-        if (Math.abs(e.clientX - startX) < 6) {
+        if (!isScrubbing && Math.abs(e.clientX - startX) < 6) {
             var rect = viewport.getBoundingClientRect();
             var clickX = e.clientX - rect.left;
-            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, true);
+            var dir = clickX < rect.width / 2 ? -1 : 1;
+            renderSlide(currentIndex + dir, true, dir);
             resetAutoplay();
             return;
         }
 
+        isScrubbing = false;
         if (performance.now() - lastMoveTime > 80) {
             velocity = 0;
         }
@@ -372,6 +409,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!e.touches.length) return;
         stopInertia();
         isDragging = true;
+        isScrubbing = false;
         startX = e.touches[0].clientX;
         lastX = startX;
         lastMoveTime = performance.now();
@@ -387,9 +425,19 @@ document.addEventListener('DOMContentLoaded', function () {
         var dt = Math.max(now - lastMoveTime, 4);
         var slideDelta = -dx / scrubStep;
 
+        if (!isScrubbing && Math.abs(curX - startX) >= 6) {
+            isScrubbing = true;
+            lastDirection = slideDelta >= 0 ? 1 : -1;
+            hideCaption(lastDirection);
+        }
+
+        if (slideDelta !== 0) {
+            lastDirection = slideDelta > 0 ? 1 : -1;
+        }
+
         virtualPos += slideDelta;
         var instVel = slideDelta / dt;
-        velocity = velocity * 0.65 + instVel * 0.35;
+        velocity = velocity * 0.62 + instVel * 0.38;
 
         lastX = curX;
         lastMoveTime = now;
@@ -397,7 +445,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var targetIdx = Math.round(virtualPos);
         if (targetIdx !== lastRenderedVirtual) {
             lastRenderedVirtual = targetIdx;
-            renderSlide(targetIdx, false);
+            renderSlide(targetIdx, false, lastDirection);
         }
     }, { passive: true });
 
@@ -406,14 +454,16 @@ document.addEventListener('DOMContentLoaded', function () {
         isDragging = false;
         var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
 
-        if (Math.abs(endX - startX) < 8) {
+        if (!isScrubbing && Math.abs(endX - startX) < 8) {
             var rect = viewport.getBoundingClientRect();
             var tapX = endX - rect.left;
-            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, true);
+            var dir = tapX < rect.width / 2 ? -1 : 1;
+            renderSlide(currentIndex + dir, true, dir);
             resetAutoplay();
             return;
         }
 
+        isScrubbing = false;
         if (performance.now() - lastMoveTime > 80) {
             velocity = 0;
         }
@@ -423,6 +473,7 @@ document.addEventListener('DOMContentLoaded', function () {
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         stopInertia();
+        isScrubbing = false;
         closeLibrary();
         closeInfo();
         var opened = indexOverlay.classList.toggle('is-open');
@@ -446,6 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
     libraryBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         stopInertia();
+        isScrubbing = false;
         closeIndex();
         closeInfo();
         var opened = libraryOverlay.classList.toggle('is-open');
@@ -457,6 +509,7 @@ document.addEventListener('DOMContentLoaded', function () {
     infoBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         stopInertia();
+        isScrubbing = false;
         closeIndex();
         closeLibrary();
         var opened = infoOverlay.classList.toggle('is-open');
@@ -512,7 +565,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (projects.length) {
                 buildCollections();
-                renderSlide(0, false);
+                renderSlide(0, false, 1);
                 resetAutoplay();
             }
         })
