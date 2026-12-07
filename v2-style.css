@@ -298,12 +298,13 @@ body .sm-v2-nav-btn,
     display: none;
 }
 
+/* Тёмно-серая подложка (толстая рамка и промежутки между карточками) */
 .sm-v2-index-track {
     display: flex;
     gap: 13px;
     padding: 13px;
-    background: rgba(0, 0, 0, 0.95);
-    border: 0.6px solid rgba(110, 110, 110, 0.45);
+    background: rgba(26, 26, 26, 0.96);
+    border: 0.6px solid rgba(130, 130, 130, 0.38);
     border-radius: 1.5px;
     width: fit-content;
     max-width: 93vw;
@@ -327,28 +328,24 @@ body .sm-v2-nav-btn,
 }
 
 .sm-v2-index-track::-webkit-scrollbar-track {
-    background: #000000;
+    background: #1a1a1a;
 }
 
 .sm-v2-index-track::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.28);
 }
 
-/* Тёмно-серая рамка у карточек Index на десктопе */
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: clamp(104px, 7.2vw, 134px);
     height: clamp(104px, 7.2vw, 134px);
-    border: 1px solid #2c2c2c;
-    box-sizing: border-box;
     cursor: pointer !important;
-    transition: opacity 0.15s ease, border-color 0.15s ease;
+    transition: opacity 0.15s ease;
 }
 
 .sm-v2-thumb-item:hover {
-    opacity: 0.78;
-    border-color: #4a4a4a;
+    opacity: 0.72;
 }
 
 .sm-v2-thumb-item img {
@@ -647,13 +644,13 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Мобильный Index: во всю ширину, стабильные отступы сверху и снизу у плашки */
+    /* Мобильный Index: тёмно-серая подложка на всю ширину (поля и промежутки между карточками) */
     .sm-v2-index-overlay {
         display: block;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         padding: 0 9px 28px 9px;
-        background: rgba(0, 0, 0, 0.93);
+        background: rgba(26, 26, 26, 0.95);
     }
 
     .sm-v2-index-mobile-bar {
@@ -710,7 +707,6 @@ body .sm-v2-info-ok,
         width: 100%;
         height: auto;
         aspect-ratio: 1 / 1;
-        border: none;
     }
 
     /* Мобильный Library: такие же стабильные отступы у плашки Library [Close...] */
