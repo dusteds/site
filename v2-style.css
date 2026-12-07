@@ -52,7 +52,7 @@ body {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 3fr 6fr 3fr;
-    align-items: center;
+    align-items: baseline;
     pointer-events: none;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -67,7 +67,7 @@ body {
 .sm-v2-header-center {
     justify-self: center;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
     pointer-events: auto;
 }
@@ -93,7 +93,7 @@ body .sm-v2-nav-btn,
     line-height: 1.2;
     white-space: nowrap;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 5px;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
@@ -105,20 +105,20 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
+/* Иконки выровнены строго по базовой линии и высоте заглавных букв */
 .sm-v2-icon {
     display: block;
     width: 13px;
-    height: 10px;
+    height: 9px;
     flex-shrink: 0;
-    transform: translateY(-1px);
 }
 
 .sm-v2-doc-icon {
     display: block;
-    width: 10px;
-    height: 12px;
+    width: 9.5px;
+    height: 10.5px;
     flex-shrink: 0;
-    transform: translateY(-0.5px);
+    transform: translateY(0.5px);
 }
 
 /* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — 36% === */
@@ -197,7 +197,7 @@ body .sm-v2-nav-btn,
     pointer-events: none;
 }
 
-/* Подпись с быстрым переключением */
+/* Быстрое переключение подписи */
 .sm-v2-caption {
     padding: 7px 4px 8px 4px;
     text-align: center;
@@ -211,12 +211,12 @@ body .sm-v2-nav-btn,
     overflow: hidden;
     text-overflow: ellipsis;
     opacity: 1;
-    transition: opacity 0.11s ease;
+    transition: opacity 0.07s ease;
 }
 
 .sm-v2-caption.is-fading {
     opacity: 0;
-    transition: opacity 0.06s ease;
+    transition: opacity 0.035s ease;
 }
 
 .sm-v2-count {
@@ -250,7 +250,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX — ЧУТЬ МЕДЛЕННЕЕ И ПЛАВНЕЕ === */
+/* === V2: ПАНЕЛЬ INDEX === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -443,7 +443,7 @@ body .sm-v2-library-card,
     opacity: 0.22;
 }
 
-/* === V2: КРАСНАЯ ПЛАШКА INFORMATION — ЧУТЬ МЕДЛЕННЕЕ И ПЛАВНЕЕ === */
+/* === V2: КРАСНАЯ ПЛАШКА INFORMATION === */
 .sm-v2-info-overlay {
     display: flex;
     position: fixed;
@@ -502,7 +502,7 @@ body .sm-v2-library-card,
 .sm-v2-info-col-title {
     font-weight: 700;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 5px;
     color: #000000;
 }

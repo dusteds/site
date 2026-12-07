@@ -36,43 +36,39 @@ document.addEventListener('DOMContentLoaded', function () {
     cleanTildaBlocks();
     window.addEventListener('load', cleanTildaBlocks);
 
-    var scrubSound = new Audio('https://dusteds.github.io/site/post-hover.mp3');
-    scrubSound.preload = 'auto';
-
-    function playTick() {
-        var clone = scrubSound.cloneNode();
-        clone.volume = 0.35;
-        clone.play().catch(function () { });
-    }
-
     var projects = [];
     var currentIndex = 0;
     var isDragging = false;
     var isHoveringViewport = false;
     var startX = 0;
-    var startIndex = 0;
+    var lastX = 0;
+    var lastMoveTime = 0;
+    var virtualPos = 0;
+    var lastRenderedVirtual = 0;
+    var velocity = 0;
+    var inertiaRaf = null;
     var scrubStep = 35;
     var captionTimer = null;
     var autoplayTimer = null;
     var autoplayDelay = 7000;
 
     var indexIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="3" x2="13" y2="3" stroke="currentColor" stroke-width="1"/>' +
-        '<line x1="0" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="2.7" x2="13" y2="2.7" stroke="currentColor" stroke-width="1"/>' +
+        '<line x1="0" y1="6.3" x2="13" y2="6.3" stroke="currentColor" stroke-width="1"/>' +
         '</svg>';
 
     var libraryIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="1.8" x2="13" y2="1.8" stroke="currentColor" stroke-width="0.95"/>' +
-        '<line x1="0" y1="5" x2="13" y2="5" stroke="currentColor" stroke-width="0.95"/>' +
-        '<line x1="0" y1="8.2" x2="13" y2="8.2" stroke="currentColor" stroke-width="0.95"/>' +
+        '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="0" y1="1.3" x2="13" y2="1.3" stroke="currentColor" stroke-width="0.95"/>' +
+        '<line x1="0" y1="4.5" x2="13" y2="4.5" stroke="currentColor" stroke-width="0.95"/>' +
+        '<line x1="0" y1="7.7" x2="13" y2="7.7" stroke="currentColor" stroke-width="0.95"/>' +
         '</svg>';
 
     var docIconSvg =
-        '<svg class="sm-v2-doc-icon" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M1 1H6.8L10 4.2V12H1V1Z" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/>' +
-        '<path d="M6.8 1V4.2H10" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/>' +
+        '<svg class="sm-v2-doc-icon" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M1 1H6.2L9 3.8V11H1V1Z" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
+        '<path d="M6.2 1V3.8H9" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
         '</svg>';
 
     var headerBar = document.createElement('header');
@@ -171,6 +167,14 @@ document.addEventListener('DOMContentLoaded', function () {
         return num < 10 ? '0' + num : '' + num;
     }
 
+    function stopInertia() {
+        if (inertiaRaf !== null) {
+            cancelAnimationFrame(inertiaRaf);
+            inertiaRaf = null;
+        }
+        velocity = 0;
+    }
+
     function closeIndex() {
         indexOverlay.classList.remove('is-open');
         indexBtn.classList.remove('is-active');
@@ -203,14 +207,11 @@ document.addEventListener('DOMContentLoaded', function () {
         moreEl.href = item.link;
     }
 
-    function renderSlide(index, silent, animate) {
+    function renderSlide(index, animate) {
         if (!projects.length) return;
         var nextIndex = ((index % projects.length) + projects.length) % projects.length;
         var changed = nextIndex !== currentIndex;
 
-        if (changed && !silent) {
-            playTick();
-        }
         currentIndex = nextIndex;
         var item = projects[currentIndex];
 
@@ -221,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
             captionTimer = setTimeout(function () {
                 applySlideContent(item, currentIndex);
                 captionEl.classList.remove('is-fading');
-            }, 60);
+            }, 35);
         } else {
             captionEl.classList.remove('is-fading');
             applySlideContent(item, currentIndex);
@@ -232,10 +233,47 @@ document.addEventListener('DOMContentLoaded', function () {
         clearInterval(autoplayTimer);
         if (projects.length < 2) return;
         autoplayTimer = setInterval(function () {
-            if (!isDragging && !isHoveringViewport && !isAnyOverlayOpen()) {
-                renderSlide(currentIndex + 1, true, true);
+            if (!isDragging && inertiaRaf === null && !isHoveringViewport && !isAnyOverlayOpen()) {
+                renderSlide(currentIndex + 1, true);
             }
         }, autoplayDelay);
+    }
+
+    function startInertia() {
+        if (Math.abs(velocity) < 0.0025) {
+            velocity = 0;
+            resetAutoplay();
+            return;
+        }
+        var maxVel = 0.065;
+        if (velocity > maxVel) velocity = maxVel;
+        if (velocity < -maxVel) velocity = -maxVel;
+
+        var prevTime = performance.now();
+
+        function step(now) {
+            var dt = Math.min(now - prevTime, 50);
+            prevTime = now;
+
+            virtualPos += velocity * dt;
+            velocity *= Math.pow(0.935, dt / 16.67);
+
+            var targetIdx = Math.round(virtualPos);
+            if (targetIdx !== lastRenderedVirtual) {
+                lastRenderedVirtual = targetIdx;
+                renderSlide(targetIdx, false);
+            }
+
+            if (Math.abs(velocity) > 0.0008) {
+                inertiaRaf = requestAnimationFrame(step);
+            } else {
+                inertiaRaf = null;
+                velocity = 0;
+                resetAutoplay();
+            }
+        }
+
+        inertiaRaf = requestAnimationFrame(step);
     }
 
     function buildCollections() {
@@ -249,9 +287,9 @@ document.addEventListener('DOMContentLoaded', function () {
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item';
             thumb.innerHTML = '<img src="' + item.img + '" alt="">';
-            thumb.addEventListener('mouseenter', playTick);
             thumb.addEventListener('click', function () {
-                renderSlide(idx, false, true);
+                stopInertia();
+                renderSlide(idx, true);
                 resetAutoplay();
                 closeIndex();
             });
@@ -262,7 +300,6 @@ document.addEventListener('DOMContentLoaded', function () {
             card.href = item.link;
             card.title = item.title;
             card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '">';
-            card.addEventListener('mouseenter', playTick);
             libraryGrid.appendChild(card);
         });
     }
@@ -275,18 +312,36 @@ document.addEventListener('DOMContentLoaded', function () {
         isHoveringViewport = false;
     });
 
-    viewport.addEventListener('mousemove', function (e) {
-        if (!isDragging) return;
-        var delta = e.clientX - startX;
-        var offset = Math.trunc(delta / scrubStep);
-        renderSlide(startIndex + offset, false, false);
-    });
-
     viewport.addEventListener('mousedown', function (e) {
         if (e.button !== 0) return;
+        stopInertia();
         isDragging = true;
         startX = e.clientX;
-        startIndex = currentIndex;
+        lastX = e.clientX;
+        lastMoveTime = performance.now();
+        virtualPos = currentIndex;
+        lastRenderedVirtual = currentIndex;
+    });
+
+    window.addEventListener('mousemove', function (e) {
+        if (!isDragging) return;
+        var now = performance.now();
+        var dx = e.clientX - lastX;
+        var dt = Math.max(now - lastMoveTime, 4);
+        var slideDelta = dx / scrubStep;
+
+        virtualPos += slideDelta;
+        var instVel = slideDelta / dt;
+        velocity = velocity * 0.65 + instVel * 0.35;
+
+        lastX = e.clientX;
+        lastMoveTime = now;
+
+        var targetIdx = Math.round(virtualPos);
+        if (targetIdx !== lastRenderedVirtual) {
+            lastRenderedVirtual = targetIdx;
+            renderSlide(targetIdx, false);
+        }
     });
 
     window.addEventListener('mouseup', function (e) {
@@ -296,39 +351,72 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(e.clientX - startX) < 6) {
             var rect = viewport.getBoundingClientRect();
             var clickX = e.clientX - rect.left;
-            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false, true);
+            renderSlide(clickX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, true);
+            resetAutoplay();
+            return;
         }
-        resetAutoplay();
+
+        if (performance.now() - lastMoveTime > 80) {
+            velocity = 0;
+        }
+        startInertia();
     });
 
     viewport.addEventListener('touchstart', function (e) {
         if (!e.touches.length) return;
+        stopInertia();
         isDragging = true;
         startX = e.touches[0].clientX;
-        startIndex = currentIndex;
+        lastX = startX;
+        lastMoveTime = performance.now();
+        virtualPos = currentIndex;
+        lastRenderedVirtual = currentIndex;
     }, { passive: true });
 
     viewport.addEventListener('touchmove', function (e) {
         if (!isDragging || !e.touches.length) return;
-        var delta = e.touches[0].clientX - startX;
-        var offset = Math.trunc(delta / scrubStep);
-        renderSlide(startIndex - offset, false, false);
+        var now = performance.now();
+        var curX = e.touches[0].clientX;
+        var dx = curX - lastX;
+        var dt = Math.max(now - lastMoveTime, 4);
+        var slideDelta = -dx / scrubStep;
+
+        virtualPos += slideDelta;
+        var instVel = slideDelta / dt;
+        velocity = velocity * 0.65 + instVel * 0.35;
+
+        lastX = curX;
+        lastMoveTime = now;
+
+        var targetIdx = Math.round(virtualPos);
+        if (targetIdx !== lastRenderedVirtual) {
+            lastRenderedVirtual = targetIdx;
+            renderSlide(targetIdx, false);
+        }
     }, { passive: true });
 
     viewport.addEventListener('touchend', function (e) {
         if (!isDragging) return;
         isDragging = false;
         var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+
         if (Math.abs(endX - startX) < 8) {
             var rect = viewport.getBoundingClientRect();
             var tapX = endX - rect.left;
-            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, false, true);
+            renderSlide(tapX < rect.width / 2 ? currentIndex - 1 : currentIndex + 1, true);
+            resetAutoplay();
+            return;
         }
-        resetAutoplay();
+
+        if (performance.now() - lastMoveTime > 80) {
+            velocity = 0;
+        }
+        startInertia();
     });
 
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
+        stopInertia();
         closeLibrary();
         closeInfo();
         var opened = indexOverlay.classList.toggle('is-open');
@@ -343,6 +431,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     libraryBtn.addEventListener('click', function (e) {
         e.stopPropagation();
+        stopInertia();
         closeIndex();
         closeInfo();
         var opened = libraryOverlay.classList.toggle('is-open');
@@ -353,6 +442,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     infoBtn.addEventListener('click', function (e) {
         e.stopPropagation();
+        stopInertia();
         closeIndex();
         closeLibrary();
         var opened = infoOverlay.classList.toggle('is-open');
@@ -408,7 +498,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (projects.length) {
                 buildCollections();
-                renderSlide(0, true, false);
+                renderSlide(0, false);
                 resetAutoplay();
             }
         })
