@@ -1,3 +1,22 @@
+(function () {
+    // Отключаем старые звуки наведения/кликов (в том числе из подвала и старого скрипта)
+    if (window.HTMLAudioElement && HTMLAudioElement.prototype && HTMLAudioElement.prototype.play) {
+        var origAudioPlay = HTMLAudioElement.prototype.play;
+        HTMLAudioElement.prototype.play = function () {
+            var src = (this.currentSrc || this.src || '').toLowerCase();
+            if (
+                src.indexOf('hover.mp3') !== -1 ||
+                src.indexOf('post-hover.mp3') !== -1 ||
+                src.indexOf('catbox.moe') !== -1 ||
+                (this.closest && this.closest('.sm-v2-library-footer'))
+            ) {
+                return Promise.resolve();
+            }
+            return origAudioPlay.apply(this, arguments);
+        };
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
@@ -162,6 +181,58 @@ document.addEventListener('DOMContentLoaded', function () {
     var infoCard = document.getElementById('smV2InfoCard');
     var infoClose = document.getElementById('smV2InfoClose');
 
+    function tuneLibraryFooter() {
+        // Глушим возможные <audio> внутри подвала и убираем inline-атрибуты наведения со звуком
+        libraryFooter.querySelectorAll('audio').forEach(function (a) {
+            a.muted = true;
+            a.volume = 0;
+        });
+        libraryFooter.querySelectorAll('[onmouseenter]').forEach(function (el) {
+            el.removeAttribute('onmouseenter');
+        });
+
+        // Курсор руки на «2026 Sasha Manik»
+        var allEls = libraryFooter.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
+        for (var i = 0; i < allEls.length; i++) {
+            var el = allEls[i];
+            if (el.closest('.uc-hidden-form-wrapp')) continue;
+            var txt = (el.textContent || '').trim();
+            if (txt.length > 0 && txt.length < 80 && /sasha\s*manik/i.test(txt)) {
+                var hasMatchingChild = false;
+                for (var c = 0; c < el.children.length; c++) {
+                    if (/sasha\s*manik/i.test(el.children[c].textContent || '')) {
+                        hasMatchingChild = true;
+                        break;
+                    }
+                }
+                if (!hasMatchingChild) {
+                    el.classList.add('sm-v2-footer-pointer');
+                    if (el.parentElement && (el.parentElement.textContent || '').trim().length < 80 && !el.parentElement.querySelector('input')) {
+                        el.parentElement.classList.add('sm-v2-footer-pointer');
+                    }
+                }
+            }
+        }
+
+        // Курсор руки на стрелке / кнопке отправки формы в подвале
+        var inputs = libraryFooter.querySelectorAll('input');
+        for (var j = 0; j < inputs.length; j++) {
+            var inp = inputs[j];
+            if (inp.closest('.uc-hidden-form-wrapp') || inp.type === 'hidden') continue;
+            var wrap = inp.parentElement;
+            if (!wrap) continue;
+            wrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg, span').forEach(function (btn) {
+                btn.classList.add('sm-v2-footer-pointer');
+            });
+            for (var s = 0; s < wrap.children.length; s++) {
+                var sib = wrap.children[s];
+                if (sib !== inp && sib.tagName !== 'INPUT') {
+                    sib.classList.add('sm-v2-footer-pointer');
+                }
+            }
+        }
+    }
+
     function cleanTildaBlocks() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -197,6 +268,8 @@ document.addEventListener('DOMContentLoaded', function () {
             rec.classList.remove('sm-v2-hidden-rec');
             libraryFooter.appendChild(rec);
         });
+
+        tuneLibraryFooter();
     }
 
     cleanTildaBlocks();
@@ -606,6 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
         libraryBtn.classList.toggle('is-active', opened);
         if (opened) {
             libraryOverlay.scrollTop = 0;
+            tuneLibraryFooter();
             if (libVideo && window.innerWidth >= 768) {
                 libVideo.play().catch(function () { });
             }
@@ -662,7 +736,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 var plainDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
                 var shortDesc = plainDesc.length > 42 ? plainDesc.substring(0, 42).trim() + '…' : plainDesc;
-                var fullDesc = plainDesc.length > 130 ? plainDesc.substring(0, 130).trim() + '…' : plainDesc;
+                var fullDesc = plainDesc.length > 100 ? plainDesc.substring(0, 100).trim() + '...' : plainDesc;
 
                 var pubDate = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
                 var dateObj = pubDate ? new Date(pubDate) : null;

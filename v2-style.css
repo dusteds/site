@@ -335,13 +335,18 @@ body .sm-v2-nav-btn,
     background: rgba(255, 255, 255, 0.3);
 }
 
-/* Без подсветки при наведении, pointer-events: none на img отключает кнопку Pinterest */
+/* Лёгкое затемнение карточек Index при наведении, pointer-events: none на img отключает кнопку Pinterest */
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: clamp(104px, 7.2vw, 134px);
     height: clamp(104px, 7.2vw, 134px);
     cursor: pointer !important;
+    transition: opacity 0.15s ease;
+}
+
+.sm-v2-thumb-item:hover {
+    opacity: 0.72;
 }
 
 .sm-v2-thumb-item img {
@@ -352,7 +357,7 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + ПОЛУПРОЗРАЧНЫЕ КАРТОЧКИ + ТЕГИ + ПОДВАЛ) === */
+/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + 2 КАРТОЧКИ В РЯД В ПРОПОРЦИЯХ СТАРОЙ ВЕРСИИ + ТЕГИ + ПОДВАЛ) === */
 .sm-v2-library-overlay {
     display: flex;
     flex-direction: column;
@@ -431,9 +436,9 @@ body .sm-v2-thumb-item,
     z-index: 2;
     flex: 1 0 auto;
     width: 100%;
-    max-width: 1260px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 0 28px 72px 28px;
+    padding: 0 28px 84px 28px;
     box-sizing: border-box;
 }
 
@@ -444,7 +449,7 @@ body .sm-v2-thumb-item,
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 22px 0 20px 0;
+    padding: 22px 0 26px 0;
     margin: 0;
     pointer-events: none;
 }
@@ -483,7 +488,7 @@ body .sm-v2-library-close,
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin: 2px auto 32px auto;
+    margin: 2px auto 34px auto;
 }
 
 .sm-v2-library-tags.is-empty {
@@ -520,12 +525,13 @@ body .sm-v2-tag-btn,
     border-color: rgba(255, 255, 255, 0.92);
 }
 
-/* Сетка полупрозрачных карточек */
+/* Сетка строго по 2 карточки в ряд по центру, ширина и пропорции как в старой версии */
 .sm-v2-library-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 28px;
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    justify-content: center;
+    gap: 30px;
+    align-items: stretch;
     width: 100%;
     margin: 0 auto;
 }
@@ -538,45 +544,49 @@ body .sm-v2-library-card,
     overflow: hidden;
     text-decoration: none;
     cursor: pointer !important;
-    background-color: rgba(0, 0, 0, 0.52);
+    background-color: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-sizing: border-box;
     transform: translateY(0);
-    transition: transform 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .sm-v2-library-card:hover {
-    transform: translateY(-7px);
-    background-color: rgba(0, 0, 0, 0.72);
-    box-shadow: 0 0 24px rgba(255, 255, 255, 0.12), 0 18px 36px rgba(0, 0, 0, 0.55);
+    transform: translateY(-10px);
+    background-color: rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.15), 0 0 40px rgba(0, 0, 0, 0.5);
     border-color: rgba(255, 255, 255, 0.3);
 }
 
 .sm-v2-library-card img {
     width: 100%;
-    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     display: block;
     pointer-events: none;
 }
 
+/* Увеличенная нижняя плашка для текста, как в старой версии */
 .sm-v2-lib-card-body {
-    padding: 18px 20px 20px 20px;
+    flex: 1 1 auto;
+    padding: 25px 25px 26px 25px;
+    min-height: 152px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 10px;
 }
 
 .sm-v2-lib-card-title {
-    margin: 0;
-    font-size: 15px;
+    margin: 0 0 14px 0;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.82);
-    transition: color 0.22s ease;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    text-transform: none;
+    color: #bfbfbf;
+    transition: color 0.3s ease;
 }
 
 .sm-v2-library-card:hover .sm-v2-lib-card-title {
@@ -584,30 +594,30 @@ body .sm-v2-library-card,
 }
 
 .sm-v2-lib-card-desc {
-    margin: 0;
-    font-size: 12.6px;
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
-    color: rgba(255, 255, 255, 0.54);
-    transition: color 0.22s ease;
+    margin: 0 0 22px 0;
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0.005em;
+    color: #a0a0a0;
+    transition: color 0.3s ease;
 }
 
 .sm-v2-library-card:hover .sm-v2-lib-card-desc {
-    color: rgba(255, 255, 255, 0.78);
+    color: #d1d5db;
 }
 
 .sm-v2-lib-card-meta {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-top: 2px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: rgba(255, 255, 255, 0.42);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: #777777;
 }
 
 .sm-v2-lib-card-tags {
@@ -617,20 +627,36 @@ body .sm-v2-library-card,
 }
 
 .sm-v2-lib-card-tag {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.5);
 }
 
-/* Подвал Тильды в самом низу архива Library */
+/* Подвал Тильды в самом низу архива Library + правильный курсор */
 .sm-v2-library-footer {
     position: relative;
     z-index: 2;
     width: 100%;
     flex-shrink: 0;
     margin-top: auto;
+    cursor: default !important;
 }
 
 .sm-v2-library-footer:empty {
     display: none;
+}
+
+.sm-v2-library-footer input,
+.sm-v2-library-footer textarea {
+    cursor: text !important;
+}
+
+.sm-v2-library-footer a,
+.sm-v2-library-footer button,
+.sm-v2-library-footer [type="submit"],
+.sm-v2-library-footer [role="button"],
+.sm-v2-library-footer svg,
+.sm-v2-library-footer .sm-v2-footer-pointer,
+.sm-v2-library-footer .sm-v2-footer-pointer * {
+    cursor: pointer !important;
 }
 
 /* === V2: КРАСНАЯ ПЛАШКА INFORMATION === */
@@ -885,6 +911,10 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
+    .sm-v2-thumb-item:hover {
+        opacity: 1;
+    }
+
     /* Мобильный Library */
     .sm-v2-library-inner {
         padding: 0 14px 48px 14px;
@@ -908,7 +938,7 @@ body .sm-v2-info-ok,
 
     .sm-v2-library-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 22px;
     }
 
     .sm-v2-library-card:hover {
@@ -916,7 +946,13 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-lib-card-body {
-        padding: 16px;
+        padding: 22px;
+        min-height: 132px;
+    }
+
+    .sm-v2-lib-card-title {
+        font-size: 20px;
+        color: #9e9e9e;
     }
 
     .sm-v2-info-overlay {
