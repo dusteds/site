@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap');
 
-/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ, ВИДЕО И ПОДВАЛ === */
+/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ И ИСХОДНЫЙ ФОН НА ГЛАВНОЙ === */
 .sm-header,
 .sm-hamburger,
 .sm-menu-overlay,
@@ -352,17 +352,21 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* === V2: ПОЛНОЭКРАННАЯ СЕТКА LIBRARY === */
+/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + ПОЛУПРОЗРАЧНЫЕ КАРТОЧКИ + ТЕГИ + ПОДВАЛ) === */
 .sm-v2-library-overlay {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: fixed;
     inset: 0;
     z-index: 10010 !important;
-    background: #0a0a0a;
+    background: #000000;
     overflow-y: auto;
-    padding: 0 21px 60px 21px;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -376,14 +380,71 @@ body .sm-v2-thumb-item,
     transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0.06s;
 }
 
+/* Фоновый слой: видео на десктопе, фиксированная картинка на мобильном */
+.sm-v2-lib-bg {
+    position: fixed;
+    top: -10vh;
+    left: 0;
+    width: 100%;
+    height: 120vh;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #000000;
+    overflow: hidden;
+}
+
+.sm-v2-lib-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.4);
+    display: none;
+}
+
+.sm-v2-lib-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-image: url('https://i.postimg.cc/hPLHfgGR/Bez-imeni-31.png');
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.3);
+}
+
+@media (min-width: 768px) {
+    .sm-v2-lib-bg {
+        top: 0;
+        height: 100vh;
+    }
+
+    .sm-v2-lib-video {
+        display: block;
+    }
+
+    .sm-v2-lib-image {
+        display: none;
+    }
+}
+
+.sm-v2-library-inner {
+    position: relative;
+    z-index: 2;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 0 28px 72px 28px;
+    box-sizing: border-box;
+}
+
 .sm-v2-library-header {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: 15;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 24px 0 30px 0;
+    padding: 22px 0 20px 0;
     margin: 0;
     pointer-events: none;
 }
@@ -393,7 +454,9 @@ body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
     display: inline-block;
-    background: #131313;
+    background: rgba(19, 19, 19, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 0.7px solid rgba(90, 90, 90, 0.55);
     border-radius: 1.5px;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
@@ -414,47 +477,160 @@ body .sm-v2-library-close,
     border-color: rgba(255, 255, 255, 0.45);
 }
 
+/* Панель тегов из Потоков Тильды */
+.sm-v2-library-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 2px auto 32px auto;
+}
+
+.sm-v2-library-tags.is-empty {
+    display: none;
+}
+
+body .sm-v2-tag-btn,
+.sm-v2-tag-btn {
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1.5px;
+    padding: 4px 10px;
+    color: rgba(255, 255, 255, 0.62);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    cursor: pointer !important;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.sm-v2-tag-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.sm-v2-tag-btn.is-active {
+    background: rgba(255, 255, 255, 0.92);
+    color: #000000;
+    border-color: rgba(255, 255, 255, 0.92);
+}
+
+/* Сетка полупрозрачных карточек */
 .sm-v2-library-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 48px;
-    align-items: center;
-    max-width: 1600px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+    align-items: start;
+    width: 100%;
     margin: 0 auto;
 }
 
 body .sm-v2-library-card,
 .sm-v2-library-card {
     position: relative;
-    display: block;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     text-decoration: none;
     cursor: pointer !important;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     box-sizing: border-box;
+    transform: translateY(0);
+    transition: transform 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.sm-v2-library-card:hover {
+    transform: translateY(-7px);
+    background-color: rgba(0, 0, 0, 0.72);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.12), 0 18px 36px rgba(0, 0, 0, 0.55);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .sm-v2-library-card img {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+    height: auto;
     display: block;
     pointer-events: none;
 }
 
-.sm-v2-library-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #ffffff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease;
+.sm-v2-lib-card-body {
+    padding: 18px 20px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.sm-v2-library-card:hover::after {
-    opacity: 0.22;
+.sm-v2-lib-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.82);
+    transition: color 0.22s ease;
+}
+
+.sm-v2-library-card:hover .sm-v2-lib-card-title {
+    color: #ffffff;
+}
+
+.sm-v2-lib-card-desc {
+    margin: 0;
+    font-size: 12.6px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.54);
+    transition: color 0.22s ease;
+}
+
+.sm-v2-library-card:hover .sm-v2-lib-card-desc {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.sm-v2-lib-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.42);
+}
+
+.sm-v2-lib-card-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sm-v2-lib-card-tag {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* Подвал Тильды в самом низу архива Library */
+.sm-v2-library-footer {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+.sm-v2-library-footer:empty {
+    display: none;
 }
 
 /* === V2: КРАСНАЯ ПЛАШКА INFORMATION === */
@@ -709,14 +885,14 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    /* Мобильный Library: такие же стабильные отступы у плашки Library [Close...] */
-    .sm-v2-library-overlay {
-        padding: 0 10px 44px 10px;
+    /* Мобильный Library */
+    .sm-v2-library-inner {
+        padding: 0 14px 48px 14px;
     }
 
     .sm-v2-library-header {
         top: 0;
-        padding: 18px 0 22px 0;
+        padding: 18px 0 18px 0;
         margin: 0;
     }
 
@@ -725,9 +901,22 @@ body .sm-v2-info-ok,
         font-size: clamp(10.8px, 2.95vw, 11.8px);
     }
 
+    .sm-v2-library-tags {
+        margin-bottom: 22px;
+        gap: 6px;
+    }
+
     .sm-v2-library-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .sm-v2-library-card:hover {
+        transform: none;
+    }
+
+    .sm-v2-lib-card-body {
+        padding: 16px;
     }
 
     .sm-v2-info-overlay {

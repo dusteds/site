@@ -9,41 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.head.appendChild(pinMeta);
     }
 
-    function cleanTildaBlocks() {
-        var wrapper = document.getElementById('sm-block-wrapper');
-        if (!wrapper) return;
-        var currentRec = wrapper.closest('.t-rec');
-        if (!currentRec) return;
-
-        currentRec.style.setProperty('padding-top', '0', 'important');
-        currentRec.style.setProperty('padding-bottom', '0', 'important');
-        currentRec.style.setProperty('margin-top', '0', 'important');
-
-        var prev = currentRec.previousElementSibling;
-        while (prev) {
-            if (prev.classList && prev.classList.contains('t-rec')) {
-                prev.style.setProperty('height', '0', 'important');
-                prev.style.setProperty('min-height', '0', 'important');
-                prev.style.setProperty('padding', '0', 'important');
-                prev.style.setProperty('margin', '0', 'important');
-                prev.style.setProperty('overflow', 'hidden', 'important');
-            }
-            prev = prev.previousElementSibling;
-        }
-
-        var next = currentRec.nextElementSibling;
-        while (next) {
-            if (next.classList && next.classList.contains('t-rec')) {
-                next.classList.add('sm-v2-hidden-rec');
-            }
-            next = next.nextElementSibling;
-        }
-    }
-
-    cleanTildaBlocks();
-    window.addEventListener('load', cleanTildaBlocks);
-
     var projects = [];
+    var activeTag = 'All';
     var currentIndex = 0;
     var isDragging = false;
     var isScrubbing = false;
@@ -59,6 +26,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var captionTimer = null;
     var autoplayTimer = null;
     var autoplayDelay = 7000;
+
+    var existingVideoSource = document.querySelector('.sm-bg-video source');
+    var libVideoSrc = (existingVideoSource && existingVideoSource.getAttribute('src'))
+        ? existingVideoSource.getAttribute('src')
+        : 'https://dusteds.github.io/site/bg-video.mp4';
 
     var indexIconSvg =
         '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -131,10 +103,20 @@ document.addEventListener('DOMContentLoaded', function () {
     libraryOverlay.className = 'sm-v2-library-overlay';
     libraryOverlay.id = 'smV2LibraryOverlay';
     libraryOverlay.innerHTML =
+        '<div class="sm-v2-lib-bg">' +
+        '<div class="sm-v2-lib-image"></div>' +
+        '<video class="sm-v2-lib-video" id="smV2LibVideo" loop muted playsinline preload="metadata">' +
+        '<source src="' + libVideoSrc + '" type="video/mp4">' +
+        '</video>' +
+        '</div>' +
+        '<div class="sm-v2-library-inner">' +
         '<div class="sm-v2-library-header">' +
         '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;[Close...]</button>' +
         '</div>' +
-        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>';
+        '<div class="sm-v2-library-tags is-empty" id="smV2LibraryTags"></div>' +
+        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
+        '</div>' +
+        '<div class="sm-v2-library-footer" id="smV2LibraryFooter"></div>';
     document.body.appendChild(libraryOverlay);
 
     var infoOverlay = document.createElement('div');
@@ -172,13 +154,64 @@ document.addEventListener('DOMContentLoaded', function () {
     var indexMobileClose = document.getElementById('smV2IndexMobileClose');
     var libraryBtn = document.getElementById('smV2LibraryBtn');
     var libraryClose = document.getElementById('smV2LibraryClose');
+    var libraryTags = document.getElementById('smV2LibraryTags');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
+    var libraryFooter = document.getElementById('smV2LibraryFooter');
+    var libVideo = document.getElementById('smV2LibVideo');
     var infoBtn = document.getElementById('smV2InfoBtn');
     var infoCard = document.getElementById('smV2InfoCard');
     var infoClose = document.getElementById('smV2InfoClose');
 
+    function cleanTildaBlocks() {
+        var wrapper = document.getElementById('sm-block-wrapper');
+        if (!wrapper) return;
+        var currentRec = wrapper.closest('.t-rec');
+        if (!currentRec) return;
+
+        currentRec.style.setProperty('padding-top', '0', 'important');
+        currentRec.style.setProperty('padding-bottom', '0', 'important');
+        currentRec.style.setProperty('margin-top', '0', 'important');
+
+        var prev = currentRec.previousElementSibling;
+        while (prev) {
+            if (prev.classList && prev.classList.contains('t-rec')) {
+                prev.style.setProperty('height', '0', 'important');
+                prev.style.setProperty('min-height', '0', 'important');
+                prev.style.setProperty('padding', '0', 'important');
+                prev.style.setProperty('margin', '0', 'important');
+                prev.style.setProperty('overflow', 'hidden', 'important');
+            }
+            prev = prev.previousElementSibling;
+        }
+
+        // Переносим подвал Тильды (блоки после галереи) внутрь Library
+        var nextBlocks = [];
+        var next = currentRec.nextElementSibling;
+        while (next) {
+            if (next.classList && next.classList.contains('t-rec')) {
+                nextBlocks.push(next);
+            }
+            next = next.nextElementSibling;
+        }
+        nextBlocks.forEach(function (rec) {
+            rec.classList.remove('sm-v2-hidden-rec');
+            libraryFooter.appendChild(rec);
+        });
+    }
+
+    cleanTildaBlocks();
+    window.addEventListener('load', cleanTildaBlocks);
+
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
     function hideCaption() {
@@ -207,6 +240,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeLibrary() {
         libraryOverlay.classList.remove('is-open');
         libraryBtn.classList.remove('is-active');
+        if (libVideo && !libVideo.paused) {
+            libVideo.pause();
+        }
     }
 
     function closeInfo() {
@@ -305,9 +341,89 @@ document.addEventListener('DOMContentLoaded', function () {
         inertiaRaf = requestAnimationFrame(step);
     }
 
+    function renderLibraryCards() {
+        libraryGrid.innerHTML = '';
+
+        var filtered = activeTag === 'All'
+            ? projects
+            : projects.filter(function (item) {
+                return item.tags.indexOf(activeTag) !== -1;
+            });
+
+        filtered.forEach(function (item) {
+            var card = document.createElement('a');
+            card.className = 'sm-v2-library-card';
+            card.href = item.link;
+
+            var tagsHtml = item.tags.length
+                ? '<span class="sm-v2-lib-card-tags">' +
+                item.tags.map(function (t) {
+                    return '<span class="sm-v2-lib-card-tag">#' + escapeHtml(t) + '</span>';
+                }).join('') +
+                '</span>'
+                : '';
+
+            var descHtml = item.fullDesc
+                ? '<p class="sm-v2-lib-card-desc">' + escapeHtml(item.fullDesc) + '</p>'
+                : '';
+
+            var metaHtml = (item.date || tagsHtml)
+                ? '<div class="sm-v2-lib-card-meta">' +
+                '<span>' + escapeHtml(item.date) + '</span>' +
+                tagsHtml +
+                '</div>'
+                : '';
+
+            card.innerHTML =
+                '<img src="' + escapeHtml(item.img) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
+                '<div class="sm-v2-lib-card-body">' +
+                '<h3 class="sm-v2-lib-card-title">' + escapeHtml(item.title) + '</h3>' +
+                descHtml +
+                metaHtml +
+                '</div>';
+
+            libraryGrid.appendChild(card);
+        });
+    }
+
+    function buildLibraryTags() {
+        var uniqueTags = [];
+        projects.forEach(function (item) {
+            item.tags.forEach(function (t) {
+                if (uniqueTags.indexOf(t) === -1) {
+                    uniqueTags.push(t);
+                }
+            });
+        });
+
+        libraryTags.innerHTML = '';
+        if (!uniqueTags.length) {
+            libraryTags.classList.add('is-empty');
+            return;
+        }
+
+        libraryTags.classList.remove('is-empty');
+        var allOptions = ['All'].concat(uniqueTags);
+
+        allOptions.forEach(function (tag) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sm-v2-tag-btn' + (tag === activeTag ? ' is-active' : '');
+            btn.textContent = tag;
+            btn.addEventListener('click', function () {
+                activeTag = tag;
+                var btns = libraryTags.querySelectorAll('.sm-v2-tag-btn');
+                btns.forEach(function (b) {
+                    b.classList.toggle('is-active', b.textContent === activeTag);
+                });
+                renderLibraryCards();
+            });
+            libraryTags.appendChild(btn);
+        });
+    }
+
     function buildCollections() {
         indexTrack.innerHTML = '';
-        libraryGrid.innerHTML = '';
 
         projects.forEach(function (item, idx) {
             var preload = new Image();
@@ -315,7 +431,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item';
-            thumb.innerHTML = '<img src="' + item.img + '" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">';
+            thumb.innerHTML = '<img src="' + escapeHtml(item.img) + '" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">';
             thumb.addEventListener('click', function () {
                 stopInertia();
                 isScrubbing = false;
@@ -324,14 +440,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 closeIndex();
             });
             indexTrack.appendChild(thumb);
-
-            var card = document.createElement('a');
-            card.className = 'sm-v2-library-card';
-            card.href = item.link;
-            card.title = item.title;
-            card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '" draggable="false" nopin="nopin" data-pin-nopin="true">';
-            libraryGrid.appendChild(card);
         });
+
+        buildLibraryTags();
+        renderLibraryCards();
     }
 
     viewport.addEventListener('mouseenter', function () {
@@ -492,6 +604,14 @@ document.addEventListener('DOMContentLoaded', function () {
         closeInfo();
         var opened = libraryOverlay.classList.toggle('is-open');
         libraryBtn.classList.toggle('is-active', opened);
+        if (opened) {
+            libraryOverlay.scrollTop = 0;
+            if (libVideo && window.innerWidth >= 768) {
+                libVideo.play().catch(function () { });
+            }
+        } else if (libVideo && !libVideo.paused) {
+            libVideo.pause();
+        }
     });
 
     libraryClose.addEventListener('click', closeLibrary);
@@ -540,16 +660,35 @@ document.addEventListener('DOMContentLoaded', function () {
                     img = match ? match[1] : '';
                 }
 
-                var cleanDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
-                if (cleanDesc.length > 42) {
-                    cleanDesc = cleanDesc.substring(0, 42).trim() + '…';
-                }
+                var plainDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
+                var shortDesc = plainDesc.length > 42 ? plainDesc.substring(0, 42).trim() + '…' : plainDesc;
+                var fullDesc = plainDesc.length > 130 ? plainDesc.substring(0, 130).trim() + '…' : plainDesc;
+
                 var pubDate = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
-                var year = pubDate ? new Date(pubDate).getFullYear() : '';
-                var desc = cleanDesc && year ? cleanDesc + ', ' + year : (cleanDesc || year);
+                var dateObj = pubDate ? new Date(pubDate) : null;
+                var year = (dateObj && !isNaN(dateObj)) ? dateObj.getFullYear() : '';
+                var dateStr = (dateObj && !isNaN(dateObj)) ? dateObj.toLocaleDateString('ru-RU') : '';
+                var desc = shortDesc && year ? shortDesc + ', ' + year : (shortDesc || year);
+
+                var tags = [];
+                var catNodes = item.querySelectorAll('category');
+                catNodes.forEach(function (cat) {
+                    var val = cat.textContent ? cat.textContent.trim() : '';
+                    if (val && val.toLowerCase() !== 'main' && val.toLowerCase() !== 'featured' && tags.indexOf(val) === -1) {
+                        tags.push(val);
+                    }
+                });
 
                 if (img) {
-                    projects.push({ title: title, desc: desc, img: img, link: link });
+                    projects.push({
+                        title: title,
+                        desc: desc,
+                        fullDesc: fullDesc,
+                        date: dateStr,
+                        tags: tags,
+                        img: img,
+                        link: link
+                    });
                 }
             });
 
