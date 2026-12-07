@@ -357,7 +357,7 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + 2 КАРТОЧКИ В РЯД В ПРОПОРЦИЯХ СТАРОЙ ВЕРСИИ + ТЕГИ + ПОДВАЛ) === */
+/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + 2 КАРТОЧКИ В РЯД + ТЕГИ + РОДНОЙ ПОДВАЛ ТИЛЬДЫ) === */
 .sm-v2-library-overlay {
     display: flex;
     flex-direction: column;
@@ -369,9 +369,6 @@ body .sm-v2-thumb-item,
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
-    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -431,6 +428,7 @@ body .sm-v2-thumb-item,
     }
 }
 
+/* Шрифт Instrument Sans задаём только здесь, чтобы не перебивать шрифт формы и подвала Тильды */
 .sm-v2-library-inner {
     position: relative;
     z-index: 2;
@@ -440,6 +438,9 @@ body .sm-v2-thumb-item,
     margin: 0 auto;
     padding: 0 28px 84px 28px;
     box-sizing: border-box;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 .sm-v2-library-header {
@@ -482,12 +483,12 @@ body .sm-v2-library-close,
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* Панель тегов из Потоков Тильды — увеличенный отступ до карточек */
+/* Панель тегов — плотная огранка как у плашек Close, активный тег выделяется жирностью */
 .sm-v2-library-tags {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
     margin: 2px auto 64px auto;
 }
 
@@ -497,32 +498,34 @@ body .sm-v2-library-close,
 
 body .sm-v2-tag-btn,
 .sm-v2-tag-btn {
-    background: rgba(0, 0, 0, 0.52);
+    background: rgba(19, 19, 19, 0.88);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 0.7px solid rgba(90, 90, 90, 0.55);
     border-radius: 1.5px;
-    padding: 4px 10px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    padding: 1.5px 5px;
     color: rgba(255, 255, 255, 0.62);
     font-family: inherit;
     font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
     cursor: pointer !important;
-    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .sm-v2-tag-btn:hover {
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.35);
+    background: #202020;
+    border-color: rgba(255, 255, 255, 0.45);
 }
 
 .sm-v2-tag-btn.is-active {
-    background: rgba(255, 255, 255, 0.92);
-    color: #000000;
-    border-color: rgba(255, 255, 255, 0.92);
+    background: rgba(19, 19, 19, 0.88);
+    color: #ffffff;
+    font-weight: 700;
+    border-color: rgba(255, 255, 255, 0.45);
 }
 
 /* Сетка строго по 2 карточки в ряд по центру, ширина и пропорции как в старой версии */
@@ -595,7 +598,7 @@ body .sm-v2-library-card,
 }
 
 .sm-v2-lib-card-desc {
-    margin: 0 0 22px 0;
+    margin: 0 0 20px 0;
     font-size: 14.5px;
     font-weight: 400;
     line-height: 1.55;
@@ -612,10 +615,10 @@ body .sm-v2-library-card,
     margin-top: auto;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 400;
     letter-spacing: 0.01em;
     color: #777777;
@@ -624,7 +627,7 @@ body .sm-v2-library-card,
 .sm-v2-lib-card-tags {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
 }
 
 .sm-v2-lib-card-tag {
@@ -868,6 +871,7 @@ body .sm-v2-info-ok,
         pointer-events: none;
     }
 
+    /* Размер шрифта плашек Close и тегов строго такой же, как в шапке главной */
     body .sm-v2-index-mobile-close,
     .sm-v2-index-mobile-close {
         pointer-events: auto;
@@ -879,7 +883,7 @@ body .sm-v2-info-ok,
         padding: 1.5px 5px;
         color: rgba(255, 255, 255, 0.62);
         font-family: inherit;
-        font-size: clamp(10.8px, 2.95vw, 11.8px);
+        font-size: clamp(10.8px, 2.95vw, 12px);
         font-weight: 500;
         line-height: 1.25;
         letter-spacing: 0.01em;
@@ -929,8 +933,10 @@ body .sm-v2-info-ok,
     }
 
     body .sm-v2-library-close,
-    .sm-v2-library-close {
-        font-size: clamp(10.8px, 2.95vw, 11.8px);
+    .sm-v2-library-close,
+    body .sm-v2-tag-btn,
+    .sm-v2-tag-btn {
+        font-size: clamp(10.8px, 2.95vw, 12px);
     }
 
     .sm-v2-library-tags {
@@ -949,7 +955,7 @@ body .sm-v2-info-ok,
 
     .sm-v2-lib-card-body {
         padding: 22px;
-        min-height: 132px;
+        min-height: 124px;
     }
 
     .sm-v2-lib-card-title {

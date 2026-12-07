@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // Смещаем форму newsletter ниже, ближе к «2026 Sasha Manik»
+        // Выравниваем форму newsletter и задаём увеличенный отступ до «2026 Sasha Manik»
         if (!emailInput || !copyEl) return;
 
         var common = copyEl.parentElement;
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formBranch.style.setProperty('margin-bottom', '0px', 'important');
         formBranch.style.setProperty('padding-bottom', '0px', 'important');
 
-        copyBranch.style.setProperty('margin-top', '28px', 'important');
+        copyBranch.style.setProperty('margin-top', '64px', 'important');
         copyBranch.style.setProperty('padding-top', '0px', 'important');
         if (copyEl !== copyBranch) {
             copyEl.style.setProperty('margin-top', '0px', 'important');
@@ -494,11 +494,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 ? '<p class="sm-v2-lib-card-desc">' + escapeHtml(item.fullDesc) + '</p>'
                 : '';
 
-            var metaHtml = (item.date || tagsHtml)
-                ? '<div class="sm-v2-lib-card-meta">' +
-                '<span>' + escapeHtml(item.date) + '</span>' +
-                tagsHtml +
-                '</div>'
+            var metaHtml = tagsHtml
+                ? '<div class="sm-v2-lib-card-meta">' + tagsHtml + '</div>'
                 : '';
 
             card.innerHTML =
