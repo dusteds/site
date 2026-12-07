@@ -204,7 +204,7 @@ body .sm-v2-nav-btn,
     pointer-events: none;
 }
 
-/* Подпись как в Cargo: opacity + лёгкий translateX при переключении и скраббинге */
+/* Подпись: чистое исчезновение и проявление на месте (opacity) */
 .sm-v2-caption {
     display: flex;
     align-items: baseline;
@@ -221,25 +221,12 @@ body .sm-v2-nav-btn,
     white-space: nowrap;
     overflow: hidden;
     opacity: 1;
-    transform: translateX(0);
-    will-change: opacity, transform;
-    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.12s ease-in-out;
 }
 
-.sm-v2-caption.is-hidden-left {
+.sm-v2-caption.is-hidden {
     opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.07s ease, transform 0.07s ease;
-}
-
-.sm-v2-caption.is-hidden-right {
-    opacity: 0;
-    transform: translateX(8px);
-    transition: opacity 0.07s ease, transform 0.07s ease;
-}
-
-.sm-v2-caption.is-instant {
-    transition: none !important;
+    transition: opacity 0.06s ease-in-out;
 }
 
 .sm-v2-count {
@@ -347,17 +334,21 @@ body .sm-v2-nav-btn,
     background: rgba(255, 255, 255, 0.3);
 }
 
+/* Тёмно-серая рамка у карточек Index на десктопе */
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: clamp(104px, 7.2vw, 134px);
     height: clamp(104px, 7.2vw, 134px);
+    border: 1px solid #2c2c2c;
+    box-sizing: border-box;
     cursor: pointer !important;
-    transition: opacity 0.15s ease;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .sm-v2-thumb-item:hover {
-    opacity: 0.72;
+    opacity: 0.78;
+    border-color: #4a4a4a;
 }
 
 .sm-v2-thumb-item img {
@@ -719,6 +710,7 @@ body .sm-v2-info-ok,
         width: 100%;
         height: auto;
         aspect-ratio: 1 / 1;
+        border: none;
     }
 
     /* Мобильный Library: такие же стабильные отступы у плашки Library [Close...] */
