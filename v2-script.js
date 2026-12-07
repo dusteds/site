@@ -2,6 +2,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
+    if (!document.querySelector('meta[name="pinterest"]')) {
+        var pinMeta = document.createElement('meta');
+        pinMeta.name = 'pinterest';
+        pinMeta.content = 'nopin';
+        document.head.appendChild(pinMeta);
+    }
+
     function cleanTildaBlocks() {
         var wrapper = document.getElementById('sm-block-wrapper');
         if (!wrapper) return;
@@ -99,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-stage">' +
         '<div class="sm-v2-frame">' +
         '<div class="sm-v2-viewport" id="smV2Viewport">' +
-        '<img id="smV2MainImg" src="" alt="" draggable="false">' +
+        '<img id="smV2MainImg" src="" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">' +
         '</div>' +
         '<div class="sm-v2-caption" id="smV2Caption">' +
         '<span class="sm-v2-count" id="smV2Count">00 of 00</span>' +
@@ -308,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item';
-            thumb.innerHTML = '<img src="' + item.img + '" alt="">';
+            thumb.innerHTML = '<img src="' + item.img + '" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">';
             thumb.addEventListener('click', function () {
                 stopInertia();
                 isScrubbing = false;
@@ -322,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
             card.className = 'sm-v2-library-card';
             card.href = item.link;
             card.title = item.title;
-            card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '">';
+            card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '" draggable="false" nopin="nopin" data-pin-nopin="true">';
             libraryGrid.appendChild(card);
         });
     }

@@ -335,17 +335,13 @@ body .sm-v2-nav-btn,
     background: rgba(255, 255, 255, 0.3);
 }
 
+/* Без подсветки при наведении, pointer-events: none на img отключает кнопку Pinterest */
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
     width: clamp(104px, 7.2vw, 134px);
     height: clamp(104px, 7.2vw, 134px);
     cursor: pointer !important;
-    transition: opacity 0.15s ease;
-}
-
-.sm-v2-thumb-item:hover {
-    opacity: 0.72;
 }
 
 .sm-v2-thumb-item img {
@@ -353,6 +349,7 @@ body .sm-v2-thumb-item,
     height: 100%;
     object-fit: cover;
     display: block;
+    pointer-events: none;
 }
 
 /* === V2: ПОЛНОЭКРАННАЯ СЕТКА LIBRARY === */
@@ -443,6 +440,7 @@ body .sm-v2-library-card,
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
+    pointer-events: none;
 }
 
 .sm-v2-library-card::after {
@@ -644,13 +642,15 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Мобильный Index: чёрная подложка rgba(0,0,0,0.93) на всю ширину */
+    /* Мобильный Index: плотная чёрная подложка на всю ширину */
     .sm-v2-index-overlay {
         display: block;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         padding: 0 10px 28px 10px;
-        background: rgba(0, 0, 0, 0.93);
+        background: rgba(0, 0, 0, 0.96) !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .sm-v2-index-mobile-bar {
