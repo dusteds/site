@@ -1,22 +1,4 @@
-@font-face {
-    font-family: 'Monument Grotesk';
-    src: url('https://dusteds.github.io/site/monument-regular.woff2') format('woff2'),
-        url('https://dusteds.github.io/site/monument-regular.otf') format('opentype'),
-        url('https://dusteds.github.io/site/monument-regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Monument Grotesk';
-    src: url('https://dusteds.github.io/site/monument-bold.woff2') format('woff2'),
-        url('https://dusteds.github.io/site/monument-bold.otf') format('opentype'),
-        url('https://dusteds.github.io/site/monument-bold.ttf') format('truetype');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap');
 
 /* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ, ВИДЕО И ПОДВАЛ === */
 .sm-header,
@@ -72,7 +54,7 @@ body {
     grid-template-columns: 3fr 6fr 3fr;
     align-items: center;
     pointer-events: none;
-    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -106,7 +88,7 @@ body .sm-v2-nav-btn,
     text-decoration: none;
     font-family: inherit;
     font-size: 12.6px;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0.01em;
     line-height: 1.2;
     white-space: nowrap;
@@ -179,7 +161,7 @@ body .sm-v2-nav-btn,
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
-    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -221,6 +203,7 @@ body .sm-v2-nav-btn,
     text-align: center;
     font-family: inherit;
     font-size: 12.6px;
+    font-weight: 500;
     line-height: 1.2;
     letter-spacing: 0.01em;
     color: rgba(255, 255, 255, 0.48);
@@ -250,7 +233,7 @@ body .sm-v2-nav-btn,
 
 .sm-v2-desc {
     color: rgba(255, 255, 255, 0.48);
-    font-weight: 400;
+    font-weight: 500;
 }
 
 #sm-block-wrapper a.sm-v2-more,
@@ -359,7 +342,7 @@ body .sm-v2-thumb-item,
     overflow-y: auto;
     padding: 26px 21px 60px 21px;
     box-sizing: border-box;
-    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -394,6 +377,7 @@ body .sm-v2-thumb-item,
     border-right: none;
     padding: 3px 6px 3px 8px;
     font-size: 12.6px;
+    font-weight: 500;
     letter-spacing: 0.01em;
     color: rgba(255, 255, 255, 0.55);
 }
@@ -472,7 +456,7 @@ body .sm-v2-library-card,
     background: rgba(28, 12, 12, 0.26);
     backdrop-filter: blur(1px);
     -webkit-backdrop-filter: blur(1px);
-    font-family: 'Monument Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     opacity: 0;
     visibility: hidden;
@@ -500,6 +484,7 @@ body .sm-v2-library-card,
     gap: 16px;
     align-items: start;
     font-size: 12.6px;
+    font-weight: 500;
     line-height: 1.28;
     letter-spacing: 0.01em;
     opacity: 0;
@@ -564,7 +549,7 @@ body .sm-v2-info-ok,
     color: #000000;
     font-family: inherit;
     font-size: 13.5px;
-    font-weight: 400;
+    font-weight: 500;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
