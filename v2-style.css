@@ -267,7 +267,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX === */
+/* === V2: ПАНЕЛЬ INDEX (ТОЧНО ПО РЕФЕРЕНСУ) === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -298,13 +298,13 @@ body .sm-v2-nav-btn,
     display: none;
 }
 
-/* Тёмно-серая подложка (толстая рамка и промежутки между карточками) */
+/* Чёрная подложка rgba(0,0,0,0.93) + тонкая чёткая рамка 1px solid #545454 */
 .sm-v2-index-track {
     display: flex;
-    gap: 13px;
-    padding: 13px;
-    background: rgba(26, 26, 26, 0.96);
-    border: 0.6px solid rgba(130, 130, 130, 0.38);
+    gap: 10px;
+    padding: 9px;
+    background: rgba(0, 0, 0, 0.93);
+    border: 1px solid #545454;
     border-radius: 1.5px;
     width: fit-content;
     max-width: 93vw;
@@ -328,11 +328,11 @@ body .sm-v2-nav-btn,
 }
 
 .sm-v2-index-track::-webkit-scrollbar-track {
-    background: #1a1a1a;
+    background: #000000;
 }
 
 .sm-v2-index-track::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.3);
 }
 
 body .sm-v2-thumb-item,
@@ -644,13 +644,13 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Мобильный Index: тёмно-серая подложка на всю ширину (поля и промежутки между карточками) */
+    /* Мобильный Index: чёрная подложка rgba(0,0,0,0.93) на всю ширину */
     .sm-v2-index-overlay {
         display: block;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding: 0 9px 28px 9px;
-        background: rgba(26, 26, 26, 0.95);
+        padding: 0 10px 28px 10px;
+        background: rgba(0, 0, 0, 0.93);
     }
 
     .sm-v2-index-mobile-bar {
@@ -692,7 +692,7 @@ body .sm-v2-info-ok,
     .sm-v2-index-track {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 11px;
+        gap: 12px;
         padding: 0;
         width: 100%;
         max-width: 100%;
@@ -711,7 +711,7 @@ body .sm-v2-info-ok,
 
     /* Мобильный Library: такие же стабильные отступы у плашки Library [Close...] */
     .sm-v2-library-overlay {
-        padding: 0 9px 44px 9px;
+        padding: 0 10px 44px 10px;
     }
 
     .sm-v2-library-header {
