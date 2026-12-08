@@ -93,10 +93,12 @@ document.addEventListener('DOMContentLoaded', function () {
     indexOverlay.className = 'sm-v2-index-overlay';
     indexOverlay.id = 'smV2IndexOverlay';
     indexOverlay.innerHTML =
+        '<div class="sm-v2-index-sheet" id="smV2IndexSheet">' +
         '<div class="sm-v2-index-mobile-bar" id="smV2IndexMobileBar">' +
         '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">Index&nbsp;&nbsp;[Close...]</button>' +
         '</div>' +
-        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>';
+        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
+        '</div>';
     document.body.appendChild(indexOverlay);
 
     var libraryOverlay = document.createElement('div');
@@ -109,6 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<source src="' + libVideoSrc + '" type="video/mp4">' +
         '</video>' +
         '</div>' +
+        '<div class="sm-v2-library-scroll-body" id="smV2LibraryScrollBody">' +
         '<div class="sm-v2-library-inner">' +
         '<div class="sm-v2-library-header">' +
         '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;[Close...]</button>' +
@@ -116,7 +119,8 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-library-tags is-empty" id="smV2LibraryTags"></div>' +
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
         '</div>' +
-        '<div class="sm-v2-library-footer" id="smV2LibraryFooter"></div>';
+        '<div class="sm-v2-library-footer" id="smV2LibraryFooter"></div>' +
+        '</div>';
     document.body.appendChild(libraryOverlay);
 
     var infoOverlay = document.createElement('div');
@@ -150,9 +154,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var descEl = document.getElementById('smV2Desc');
     var moreEl = document.getElementById('smV2More');
     var indexBtn = document.getElementById('smV2IndexBtn');
+    var indexSheet = document.getElementById('smV2IndexSheet');
     var indexTrack = document.getElementById('smV2IndexTrack');
     var indexMobileClose = document.getElementById('smV2IndexMobileClose');
     var libraryBtn = document.getElementById('smV2LibraryBtn');
+    var libraryScrollBody = document.getElementById('smV2LibraryScrollBody');
     var libraryClose = document.getElementById('smV2LibraryClose');
     var libraryTags = document.getElementById('smV2LibraryTags');
     var libraryGrid = document.getElementById('smV2LibraryGrid');
@@ -162,7 +168,81 @@ document.addEventListener('DOMContentLoaded', function () {
     var infoCard = document.getElementById('smV2InfoCard');
     var infoClose = document.getElementById('smV2InfoClose');
 
-    // Глушим старые ховер-звуки и настраиваем курсоры и отступы в подвале Library
+    function isAnyOverlayOpen() {
+        return (
+            indexOverlay.classList.contains('is-open') ||
+            libraryOverlay.classList.contains('is-open') ||
+            infoOverlay.classList.contains('is-open')
+        );
+    }
+
+    function syncScrollLock() {
+        var locked = isAnyOverlayOpen();
+        document.documentElement.classList.toggle('sm-v2-lock-scroll', locked);
+        document.body.classList.toggle('sm-v2-lock-scroll', locked);
+    }
+
+    // Упругое потягивание вверх/вниз внутри оверлеев без перезагрузки страницы
+    function attachElasticPull(overlayEl, targetEl) {
+        if (!overlayEl || !targetEl) return;
+        var touchStartY = 0;
+        var pullY = 0;
+        var isPulling = false;
+        var resetTimer = null;
+
+        overlayEl.addEventListener('touchstart', function (e) {
+            if (!e.touches.length) return;
+            clearTimeout(resetTimer);
+            touchStartY = e.touches[0].clientY;
+            pullY = 0;
+            isPulling = false;
+            targetEl.style.transition = 'none';
+        }, { passive: true });
+
+        overlayEl.addEventListener('touchmove', function (e) {
+            if (!e.touches.length) return;
+            var curY = e.touches[0].clientY;
+            var dy = curY - touchStartY;
+            var atTop = overlayEl.scrollTop <= 0;
+            var atBottom = overlayEl.scrollTop + overlayEl.clientHeight >= overlayEl.scrollHeight - 1;
+
+            if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+                e.preventDefault();
+                isPulling = true;
+                var damped = Math.sign(dy) * Math.min(Math.pow(Math.abs(dy), 0.82) * 1.15, 130);
+                pullY = damped;
+                targetEl.style.transform = 'translate3d(0, ' + damped.toFixed(1) + 'px, 0)';
+            } else if (isPulling) {
+                isPulling = false;
+                pullY = 0;
+                targetEl.style.transform = '';
+            }
+        }, { passive: false });
+
+        function releasePull() {
+            if (!isPulling && pullY === 0) {
+                targetEl.style.transition = '';
+                return;
+            }
+            isPulling = false;
+            pullY = 0;
+            targetEl.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+            targetEl.style.transform = 'translate3d(0, 0, 0)';
+            resetTimer = setTimeout(function () {
+                targetEl.style.transition = '';
+                targetEl.style.transform = '';
+            }, 380);
+        }
+
+        overlayEl.addEventListener('touchend', releasePull, { passive: true });
+        overlayEl.addEventListener('touchcancel', releasePull, { passive: true });
+    }
+
+    attachElasticPull(indexOverlay, indexSheet);
+    attachElasticPull(infoOverlay, infoCard);
+    attachElasticPull(libraryOverlay, libraryScrollBody);
+
+    // Глушим ховер-звуки, ставим Oswald 700 на форму и выравниваем отступы подвала
     function tuneLibraryFooter() {
         if (!libraryFooter) return;
 
@@ -175,13 +255,18 @@ document.addEventListener('DOMContentLoaded', function () {
             try { a.pause(); } catch (e) { }
         });
 
-        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover], [onclick]').forEach(function (el) {
+        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover]').forEach(function (el) {
             ['onmouseenter', 'onmouseover'].forEach(function (attr) {
                 var val = el.getAttribute(attr);
                 if (val && /sound|audio|play/i.test(val)) {
                     el.removeAttribute(attr);
                 }
             });
+        });
+
+        libraryFooter.querySelectorAll('input, textarea, button, .t-submit').forEach(function (el) {
+            el.style.setProperty('font-family', "'Oswald', sans-serif", 'important');
+            el.style.setProperty('font-weight', '700', 'important');
         });
 
         libraryFooter.querySelectorAll('button, a, [role="button"], .sm-submit-btn, .sm-arrow-btn, .sm-footer-arrow').forEach(function (el) {
@@ -191,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
         libraryFooter.querySelectorAll('*').forEach(function (el) {
             if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
                 el.style.setProperty('cursor', 'pointer', 'important');
-                el.style.setProperty('margin-top', '64px', 'important');
+                el.style.setProperty('margin-top', '56px', 'important');
             }
         });
     }
@@ -270,6 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeIndex() {
         indexOverlay.classList.remove('is-open');
         indexBtn.classList.remove('is-active');
+        syncScrollLock();
     }
 
     function closeLibrary() {
@@ -278,19 +364,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (libVideo && !libVideo.paused) {
             libVideo.pause();
         }
+        syncScrollLock();
     }
 
     function closeInfo() {
         infoOverlay.classList.remove('is-open');
         infoBtn.classList.remove('is-active');
-    }
-
-    function isAnyOverlayOpen() {
-        return (
-            indexOverlay.classList.contains('is-open') ||
-            libraryOverlay.classList.contains('is-open') ||
-            infoOverlay.classList.contains('is-open')
-        );
+        syncScrollLock();
     }
 
     function applySlideContent(item, idx) {
@@ -611,6 +691,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (opened) {
             indexOverlay.scrollTop = 0;
         }
+        syncScrollLock();
     });
 
     indexMobileClose.addEventListener('click', function (e) {
@@ -619,7 +700,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     indexOverlay.addEventListener('click', function (e) {
-        if (!indexTrack.contains(e.target) && !indexMobileClose.contains(e.target)) {
+        if (!indexSheet.contains(e.target)) {
             closeIndex();
         }
     });
@@ -641,6 +722,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (libVideo && !libVideo.paused) {
             libVideo.pause();
         }
+        syncScrollLock();
     });
 
     libraryClose.addEventListener('click', closeLibrary);
@@ -653,6 +735,10 @@ document.addEventListener('DOMContentLoaded', function () {
         closeLibrary();
         var opened = infoOverlay.classList.toggle('is-open');
         infoBtn.classList.toggle('is-active', opened);
+        if (opened) {
+            infoOverlay.scrollTop = 0;
+        }
+        syncScrollLock();
     });
 
     infoClose.addEventListener('click', closeInfo);
