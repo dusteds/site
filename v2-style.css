@@ -16,7 +16,7 @@
 
 html,
 body {
-    background-color: #121212 !important;
+    background-color: #0a0a0a !important;
     height: 100vh !important;
     height: 100dvh !important;
     overflow: hidden !important;
@@ -34,7 +34,7 @@ body.sm-v2-lock-scroll {
 
 #allrecords,
 #sm-block-wrapper {
-    background-color: #121212 !important;
+    background-color: #0a0a0a !important;
 }
 
 .t-rec:has(#sm-block-wrapper) {
@@ -175,8 +175,8 @@ body .sm-v2-nav-btn,
 .sm-v2-frame {
     width: min(36vw, calc(100vh - 96px), 92vw);
     padding: 7px 7px 0 7px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0f0f0f;
     box-sizing: border-box;
 }
 
@@ -190,7 +190,7 @@ body .sm-v2-nav-btn,
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: #121212;
+    background: #080808;
     overflow: hidden;
     touch-action: pan-y;
 }
