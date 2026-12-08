@@ -433,7 +433,7 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* Плашка закрытия 1 в 1 по коду Алекса (.overlay-close-btn) */
+/* Плашка закрытия — точные компактные пропорции Алекса */
 body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
@@ -442,12 +442,12 @@ body .sm-v2-library-close,
     border: 0.7px solid rgba(64, 64, 64, 0.63);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 2px 5px;
+    padding: 1.5px 4.5px;
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 12.6px;
+    font-size: 11.5px;
     font-weight: 440;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0.004em;
     cursor: pointer !important;
     transition: opacity 0.15s ease, color 0.15s ease;
@@ -478,12 +478,12 @@ body .sm-v2-tag-btn,
     border: 0.7px solid rgba(64, 64, 64, 0.63);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 2px 5px;
+    padding: 1.5px 4.5px;
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 11.5px;
     font-weight: 440;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0.01em;
     cursor: pointer !important;
     transition: color 0.15s ease, border-color 0.15s ease;
@@ -923,7 +923,7 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Плавающий мобильный Index */
+    /* Плавающий мобильный Index — узкие поля и глубокий чёрный rgba(0,0,0,0.93) как у Алекса */
     .sm-v2-index-overlay {
         display: flex;
         flex-direction: column;
@@ -932,7 +932,7 @@ body .sm-v2-info-ok,
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
-        padding: 14px 3.5% 24px 3.5%;
+        padding: 6px 1.2% 20px 1.2%;
         background: rgba(28, 12, 12, 0.16);
         backdrop-filter: blur(1.1px);
         -webkit-backdrop-filter: blur(1.1px);
@@ -945,9 +945,9 @@ body .sm-v2-info-ok,
         max-width: 100%;
         margin: 0;
         background: rgba(0, 0, 0, 0.93);
-        border: 1px solid rgba(84, 84, 84, 0.21);
-        border-radius: 2px;
-        padding: 12px 12px 22px 12px;
+        border: 0.7px solid rgba(84, 84, 84, 0.18);
+        border-radius: 1.5px;
+        padding: 10px 8px 20px 8px;
         box-sizing: border-box;
     }
 
@@ -955,16 +955,16 @@ body .sm-v2-info-ok,
         display: flex;
         justify-content: center;
         position: sticky;
-        top: 12px;
+        top: 10px;
         z-index: 10;
         width: 100%;
-        padding: 4px 0 22px 0;
+        padding: 2px 0 14px 0;
         margin: 0;
         background: transparent;
         pointer-events: none;
     }
 
-    /* Точная копия .overlay-close-btn Алекса на мобильном */
+    /* Точный компактный размер плашки Index [Close...] и Library [Close...] как у Алекса */
     body .sm-v2-index-mobile-close,
     .sm-v2-index-mobile-close,
     body .sm-v2-library-close,
@@ -975,12 +975,12 @@ body .sm-v2-info-ok,
         border: 0.7px solid rgba(64, 64, 64, 0.63);
         border-radius: 1.5px;
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-        padding: 2px 5px;
+        padding: 1.5px 4.5px;
         color: rgb(152, 148, 148);
         font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        font-size: 13.5px;
+        font-size: 11px;
         font-weight: 440;
-        line-height: 1.2;
+        line-height: 1.15;
         letter-spacing: 0.004em;
         cursor: pointer !important;
         transition: opacity 0.15s ease;
@@ -994,7 +994,7 @@ body .sm-v2-info-ok,
     .sm-v2-index-track {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        gap: 9px;
         padding: 0;
         width: 100%;
         max-width: 100%;
@@ -1018,17 +1018,18 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-inner {
-        padding: 16px 14px 36px 14px;
+        padding: 14px 14px 36px 14px;
     }
 
     .sm-v2-library-header {
-        top: 12px;
-        margin-bottom: 18px;
+        top: 10px;
+        margin-bottom: 16px;
     }
 
     body .sm-v2-tag-btn,
     .sm-v2-tag-btn {
-        font-size: 12px;
+        font-size: 11px;
+        padding: 1.5px 4.5px;
     }
 
     .sm-v2-library-tags {
@@ -1049,21 +1050,28 @@ body .sm-v2-info-ok,
         color: #8f8f8f;
     }
 
+    /* Мобильный подвал: форма по центру не на всю ширину + больший зазор до копирайта */
     .custom-footer {
-        padding: 56px 18px 44px 18px;
+        padding: 56px 18px 48px 18px;
+    }
+
+    .subscribe-form {
+        width: 78%;
+        max-width: 280px;
+        margin: 0 auto;
     }
 
     .custom-email-input {
-        font-size: clamp(14px, 4.1vw, 18px);
+        font-size: clamp(13px, 3.6vw, 15.5px);
     }
 
     .custom-submit-button {
-        font-size: 26px;
-        padding: 4px 0 4px 12px;
+        font-size: 23px;
+        padding: 2px 0 2px 8px;
     }
 
     .copyright {
-        margin-top: 56px;
+        margin-top: 88px;
     }
 
     .sm-v2-info-overlay {

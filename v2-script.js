@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function () {
     indexOverlay.innerHTML =
         '<div class="sm-v2-index-sheet" id="smV2IndexSheet">' +
         '<div class="sm-v2-index-mobile-bar" id="smV2IndexMobileBar">' +
-        '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">Index&nbsp;&nbsp;&nbsp;[Close...]</button>' +
+        '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">Index&nbsp;&nbsp;[Close...]</button>' +
         '</div>' +
         '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
         '</div>';
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="sm-v2-library-scroll-body" id="smV2LibraryScrollBody">' +
         '<div class="sm-v2-library-inner">' +
         '<div class="sm-v2-library-header">' +
-        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;&nbsp;[Close...]</button>' +
+        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;[Close...]</button>' +
         '</div>' +
         '<div class="sm-v2-library-tags is-empty" id="smV2LibraryTags"></div>' +
         '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
