@@ -53,7 +53,7 @@ body.sm-v2-lock-scroll {
     display: none;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ВЫСОТА КАК У АЛЕКСА (13px) === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ВЫШЕ К ВЕРХНЕМУ КРАЮ === */
 .sm-v2-header {
     position: fixed !important;
     top: 0 !important;
@@ -61,7 +61,7 @@ body.sm-v2-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 13px 0 0 0 !important;
+    padding: 6px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -104,7 +104,7 @@ body .sm-v2-nav-btn,
     font-size: 12.6px;
     font-weight: 420;
     letter-spacing: 0.01em;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
     display: inline-flex;
     align-items: baseline;
@@ -372,7 +372,7 @@ body .sm-v2-thumb-item,
     display: block;
 }
 
-/* === V2: ПОЛНОЭКРАННАЯ LIBRARY (ВИДЕОФОН + 2 КОЛОНКИ + ПОДВАЛ) === */
+/* === V2: ПОЛНОЭКРАННАЯ LIBRARY (ВИДЕОФОН НА ДЕСКТОПЕ + 2 КОЛОНКИ + ПОДВАЛ) === */
 .sm-v2-library-overlay {
     display: block;
     position: fixed;
@@ -413,18 +413,6 @@ body .sm-v2-thumb-item,
     height: 100%;
     object-fit: cover;
     opacity: 0.58;
-}
-
-/* Подгружаем фоновую картинку на мобильном только при открытии Library */
-.sm-v2-lib-image {
-    display: none;
-    position: absolute;
-    top: -10vh;
-    left: 0;
-    width: 100%;
-    height: 120vh;
-    background: #050505 url('https://dusteds.github.io/site/bg-mobile.jpg') center center / cover no-repeat;
-    opacity: 0.55;
 }
 
 .sm-v2-library-scroll-body {
@@ -626,7 +614,7 @@ body .sm-v2-library-card,
     position: relative;
     z-index: 2;
     width: 100%;
-    padding: 88px 0 42px 0;
+    padding: 88px 0 46px 0;
     box-sizing: border-box;
 }
 
@@ -650,21 +638,30 @@ body .sm-v2-library-card,
     letter-spacing: 0.04em !important;
 }
 
-/* Копирайт 2026 SASHA MANIK: шрифт как в Library [Close...] + лёгкий блюр */
+/* Копирайт: строчный Instrument Sans Medium, светлее, лёгкий блюр, +50% зазора на десктопе */
 .sm-v2-copyright-blur {
     display: inline-block !important;
-    margin-top: 84px !important;
+    margin-top: 126px !important;
     padding-top: 0 !important;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
     font-weight: 500 !important;
+    text-transform: lowercase !important;
     letter-spacing: 0.02em !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    opacity: 1 !important;
     filter: blur(0.65px) !important;
     -webkit-filter: blur(0.65px) !important;
     cursor: pointer !important;
-    transition: filter 0.2s ease, opacity 0.2s ease;
+    transition: filter 0.2s ease, color 0.2s ease;
 }
 
 .sm-v2-copyright-blur:hover {
+    color: rgba(255, 255, 255, 0.92) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
     filter: blur(0.25px) !important;
     -webkit-filter: blur(0.25px) !important;
 }
@@ -817,12 +814,12 @@ body .sm-v2-info-ok,
         display: inline;
     }
 
-    /* Мобильная шапка: высота как у Алекса (15px сверху) */
+    /* Мобильная шапка: выше к верхнему краю (8px) */
     .sm-v2-header {
         left: 0 !important;
         transform: none !important;
         width: 100% !important;
-        padding: 15px 14px 0 14px !important;
+        padding: 8px 14px 0 14px !important;
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -852,7 +849,7 @@ body .sm-v2-info-ok,
         height: 10px;
     }
 
-    /* Карточка скраббера чуть выше на мобильном, как у Алекса */
+    /* Карточка скраббера чуть выше на мобильном */
     .sm-v2-stage {
         padding: 0 14px 52px 14px;
     }
@@ -965,13 +962,9 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    /* Мобильная Library — картинка грузится только при открытии */
+    /* Мобильная Library — чистый чёрный фон без старой картинки */
     .sm-v2-lib-video {
         display: none;
-    }
-
-    .sm-v2-library-overlay.is-open .sm-v2-lib-image {
-        display: block;
     }
 
     .sm-v2-library-inner {
@@ -1009,7 +1002,7 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-footer {
-        padding: 64px 0 36px 0;
+        padding: 56px 0 44px 0;
     }
 
     .sm-v2-library-footer input,
@@ -1017,8 +1010,10 @@ body .sm-v2-info-ok,
         font-size: clamp(13px, 3.8vw, 17px) !important;
     }
 
+    /* На мобильном без лишнего зазора — копирайт сразу виден под формой */
     .sm-v2-copyright-blur {
-        margin-top: 72px !important;
+        margin-top: 20px !important;
+        font-size: 12px !important;
     }
 
     .sm-v2-info-overlay {

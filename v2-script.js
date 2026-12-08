@@ -117,7 +117,6 @@ document.addEventListener('DOMContentLoaded', function () {
     libraryOverlay.id = 'smV2LibraryOverlay';
     libraryOverlay.innerHTML =
         '<div class="sm-v2-lib-bg">' +
-        '<div class="sm-v2-lib-image"></div>' +
         '<video class="sm-v2-lib-video" id="smV2LibVideo" loop muted playsinline preload="metadata">' +
         '<source src="' + libVideoSrc + '" type="video/mp4">' +
         '</video>' +
@@ -253,17 +252,43 @@ document.addEventListener('DOMContentLoaded', function () {
     attachElasticPull(infoOverlay, infoCard);
     attachElasticPull(libraryOverlay, libraryScrollBody);
 
-    function syncNewsletterPlaceholder() {
+    // Фиксируем плейсхолдер NEWSLETTER без мигания UPDATES на мобильном при resize
+    function lockNewsletterPlaceholder() {
         if (!libraryFooter) return;
+        var protoDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'placeholder');
         libraryFooter.querySelectorAll('input[type="email"], input[type="text"], input:not([type])').forEach(function (inp) {
             if (inp.closest('.uc-hidden-form-wrapp')) return;
-            if (inp.placeholder && !/thank\s*you/i.test(inp.placeholder)) {
+            if (!inp.dataset.smPlaceholderLocked) {
+                inp.dataset.smPlaceholderLocked = '1';
+                if (protoDesc && protoDesc.set && protoDesc.get) {
+                    var origSetAttr = inp.setAttribute.bind(inp);
+                    inp.setAttribute = function (name, val) {
+                        if (String(name).toLowerCase() === 'placeholder' && /updates/i.test(String(val))) {
+                            val = 'YOUR E-MAIL FOR NEWSLETTER';
+                        }
+                        return origSetAttr(name, val);
+                    };
+                    Object.defineProperty(inp, 'placeholder', {
+                        configurable: true,
+                        get: function () {
+                            return protoDesc.get.call(this);
+                        },
+                        set: function (val) {
+                            if (/updates/i.test(String(val))) {
+                                val = 'YOUR E-MAIL FOR NEWSLETTER';
+                            }
+                            protoDesc.set.call(this, val);
+                        }
+                    });
+                }
+            }
+            if (!/thank\s*you/i.test(inp.placeholder || '')) {
                 inp.placeholder = 'YOUR E-MAIL FOR NEWSLETTER';
             }
         });
     }
 
-    // Настройка подвала внутри Library: Oswald 700 на форме, зазор + Instrument Sans с лёгким блюром на копирайте
+    // Настройка подвала внутри Library
     function tuneLibraryFooter() {
         if (!libraryFooter) return;
 
@@ -290,13 +315,13 @@ document.addEventListener('DOMContentLoaded', function () {
             el.style.setProperty('font-weight', '700', 'important');
         });
 
-        syncNewsletterPlaceholder();
+        lockNewsletterPlaceholder();
 
         libraryFooter.querySelectorAll('button, a, [role="button"], .sm-submit-btn, .sm-arrow-btn, .sm-footer-arrow').forEach(function (el) {
             el.style.setProperty('cursor', 'pointer', 'important');
         });
 
-        // Сбрасываем лишний нижний зазор у обёртки формы, чтобы дистанция задавалась ровно копирайтом
+        // Убираем лишний нижний зазор у обёртки формы
         libraryFooter.querySelectorAll('input').forEach(function (inp) {
             if (inp.closest('.uc-hidden-form-wrapp')) return;
             var p = inp.parentElement;
@@ -308,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Копирайт 2026 SASHA MANIK: больше воздуха сверху + Instrument Sans + лёгкий блюр
+        // Копирайт 2026 sasha manik: строчный Instrument Sans Medium, светлый, слегка заблюренный
         libraryFooter.querySelectorAll('*').forEach(function (el) {
             if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
                 el.classList.add('sm-v2-copyright-blur');
@@ -316,6 +341,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     el.parentElement.style.setProperty('margin-top', '0px', 'important');
                     el.parentElement.style.setProperty('padding-top', '0px', 'important');
                     el.parentElement.style.setProperty('min-height', '0px', 'important');
+                    el.parentElement.style.setProperty('position', 'relative', 'important');
+                    el.parentElement.style.setProperty('bottom', 'auto', 'important');
                 }
             }
         });
@@ -363,9 +390,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('load', function () {
         cleanTildaBlocks();
         setTimeout(tuneLibraryFooter, 250);
-    });
-    window.addEventListener('resize', function () {
-        setTimeout(syncNewsletterPlaceholder, 60);
     });
 
     function pad(num) {
