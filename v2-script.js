@@ -2,17 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
-    // Глушим любые звуковые эффекты (Audio) из старого script.js, не затрагивая <video>
-    if (window.HTMLAudioElement && HTMLAudioElement.prototype) {
-        HTMLAudioElement.prototype.play = function () {
-            try {
-                this.muted = true;
-                this.volume = 0;
-            } catch (e) { }
-            return Promise.resolve();
-        };
-    }
-
     if (!document.querySelector('meta[name="pinterest"]')) {
         var pinMeta = document.createElement('meta');
         pinMeta.name = 'pinterest';
@@ -38,10 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var autoplayTimer = null;
     var autoplayDelay = 7000;
 
-    var existingVideoSource = document.querySelector('.sm-bg-video source');
-    var libVideoSrc = (existingVideoSource && existingVideoSource.getAttribute('src'))
-        ? existingVideoSource.getAttribute('src')
-        : 'https://dusteds.github.io/site/bg-video.mp4';
+    var libVideoSrc = 'https://dusteds.github.io/site/bg-video.mp4';
 
     var indexIconSvg =
         '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -252,98 +238,58 @@ document.addEventListener('DOMContentLoaded', function () {
     attachElasticPull(infoOverlay, infoCard);
     attachElasticPull(libraryOverlay, libraryScrollBody);
 
-    // Фиксируем плейсхолдер NEWSLETTER без мигания UPDATES на мобильном при resize
-    function lockNewsletterPlaceholder() {
-        if (!libraryFooter) return;
-        var protoDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'placeholder');
-        libraryFooter.querySelectorAll('input[type="email"], input[type="text"], input:not([type])').forEach(function (inp) {
-            if (inp.closest('.uc-hidden-form-wrapp')) return;
-            if (!inp.dataset.smPlaceholderLocked) {
-                inp.dataset.smPlaceholderLocked = '1';
-                if (protoDesc && protoDesc.set && protoDesc.get) {
-                    var origSetAttr = inp.setAttribute.bind(inp);
-                    inp.setAttribute = function (name, val) {
-                        if (String(name).toLowerCase() === 'placeholder' && /updates/i.test(String(val))) {
-                            val = 'YOUR E-MAIL FOR NEWSLETTER';
-                        }
-                        return origSetAttr(name, val);
-                    };
-                    Object.defineProperty(inp, 'placeholder', {
-                        configurable: true,
-                        get: function () {
-                            return protoDesc.get.call(this);
-                        },
-                        set: function (val) {
-                            if (/updates/i.test(String(val))) {
-                                val = 'YOUR E-MAIL FOR NEWSLETTER';
-                            }
-                            protoDesc.set.call(this, val);
-                        }
-                    });
+    // Собственная логика отправки формы подписки в скрытый блок Тильды (.uc-hidden-form-wrapp)
+    function initFooterForm() {
+        var formWrap = document.querySelector('.subscribe-form');
+        var emailInput = document.querySelector('.custom-email-input');
+        var submitBtn = document.querySelector('.custom-submit-button');
+        if (!emailInput || !submitBtn || emailInput.dataset.smV2Bound) return;
+
+        emailInput.dataset.smV2Bound = '1';
+        var defaultPlaceholder = 'YOUR E-MAIL FOR NEWSLETTER';
+        emailInput.placeholder = defaultPlaceholder;
+
+        function submitNewsletter() {
+            var val = (emailInput.value || '').trim();
+            var isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+            if (!isValid) {
+                if (formWrap) {
+                    formWrap.classList.add('is-error');
+                    setTimeout(function () { formWrap.classList.remove('is-error'); }, 1200);
+                }
+                emailInput.focus();
+                return;
+            }
+
+            var hiddenWrap = document.querySelector('.uc-hidden-form-wrapp');
+            if (hiddenWrap) {
+                var tildaInput = hiddenWrap.querySelector('input[type="email"], input[name="Email"], input[name="email"], input.t-input');
+                var tildaSubmit = hiddenWrap.querySelector('.t-submit, button[type="submit"], input[type="submit"]');
+                if (tildaInput && tildaSubmit) {
+                    tildaInput.value = val;
+                    tildaInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    tildaInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    tildaSubmit.click();
                 }
             }
-            if (!/thank\s*you/i.test(inp.placeholder || '')) {
-                inp.placeholder = 'YOUR E-MAIL FOR NEWSLETTER';
-            }
-        });
-    }
 
-    // Настройка подвала внутри Library
-    function tuneLibraryFooter() {
-        if (!libraryFooter) return;
+            emailInput.value = '';
+            emailInput.placeholder = 'THANK YOU!';
+            setTimeout(function () {
+                emailInput.placeholder = defaultPlaceholder;
+            }, 3500);
+        }
 
-        window.playPostSound = function () { };
-        window.playHoverSound = function () { };
-
-        libraryFooter.querySelectorAll('audio').forEach(function (a) {
-            a.muted = true;
-            a.volume = 0;
-            try { a.pause(); } catch (e) { }
+        submitBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            submitNewsletter();
         });
 
-        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover], [onclick]').forEach(function (el) {
-            ['onmouseenter', 'onmouseover'].forEach(function (attr) {
-                var val = el.getAttribute(attr);
-                if (val && /sound|audio|play/i.test(val)) {
-                    el.removeAttribute(attr);
-                }
-            });
-        });
-
-        libraryFooter.querySelectorAll('input, textarea, button, .t-submit').forEach(function (el) {
-            el.style.setProperty('font-family', "'Oswald', sans-serif", 'important');
-            el.style.setProperty('font-weight', '700', 'important');
-        });
-
-        lockNewsletterPlaceholder();
-
-        libraryFooter.querySelectorAll('button, a, [role="button"], .sm-submit-btn, .sm-arrow-btn, .sm-footer-arrow').forEach(function (el) {
-            el.style.setProperty('cursor', 'pointer', 'important');
-        });
-
-        // Убираем лишний нижний зазор у обёртки формы
-        libraryFooter.querySelectorAll('input').forEach(function (inp) {
-            if (inp.closest('.uc-hidden-form-wrapp')) return;
-            var p = inp.parentElement;
-            for (var i = 0; i < 3 && p && p !== libraryFooter; i++) {
-                p.style.setProperty('margin-bottom', '0px', 'important');
-                p.style.setProperty('padding-bottom', '0px', 'important');
-                p.style.setProperty('min-height', '0px', 'important');
-                p = p.parentElement;
-            }
-        });
-
-        // Копирайт 2026 sasha manik: строчный Instrument Sans Medium, светлый, слегка заблюренный
-        libraryFooter.querySelectorAll('*').forEach(function (el) {
-            if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
-                el.classList.add('sm-v2-copyright-blur');
-                if (el.parentElement && el.parentElement !== libraryFooter) {
-                    el.parentElement.style.setProperty('margin-top', '0px', 'important');
-                    el.parentElement.style.setProperty('padding-top', '0px', 'important');
-                    el.parentElement.style.setProperty('min-height', '0px', 'important');
-                    el.parentElement.style.setProperty('position', 'relative', 'important');
-                    el.parentElement.style.setProperty('bottom', 'auto', 'important');
-                }
+        emailInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitNewsletter();
             }
         });
     }
@@ -370,10 +316,11 @@ document.addEventListener('DOMContentLoaded', function () {
             prev = prev.previousElementSibling;
         }
 
+        // Переносим в Library только видимый подвал, оставляя скрытую форму Тильды на месте
         var nextBlocks = [];
         var next = currentRec.nextElementSibling;
         while (next) {
-            if (next.classList && next.classList.contains('t-rec')) {
+            if (next.classList && next.classList.contains('t-rec') && !next.classList.contains('uc-hidden-form-wrapp')) {
                 nextBlocks.push(next);
             }
             next = next.nextElementSibling;
@@ -383,14 +330,11 @@ document.addEventListener('DOMContentLoaded', function () {
             libraryFooter.appendChild(rec);
         });
 
-        tuneLibraryFooter();
+        initFooterForm();
     }
 
     cleanTildaBlocks();
-    window.addEventListener('load', function () {
-        cleanTildaBlocks();
-        setTimeout(tuneLibraryFooter, 250);
-    });
+    window.addEventListener('load', cleanTildaBlocks);
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
@@ -785,7 +729,7 @@ document.addEventListener('DOMContentLoaded', function () {
         libraryBtn.classList.toggle('is-active', opened);
         if (opened) {
             libraryOverlay.scrollTop = 0;
-            tuneLibraryFooter();
+            initFooterForm();
             if (libVideo && window.innerWidth >= 768) {
                 libVideo.play().catch(function () { });
             }
