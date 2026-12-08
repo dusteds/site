@@ -433,7 +433,7 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* Плашка закрытия — точные пропорции Алекса (десктоп) */
+/* Плашка закрытия — точные пропорции Алекса (десктоп), подсветка при наведении как у тегов */
 body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
@@ -450,11 +450,12 @@ body .sm-v2-library-close,
     line-height: 1.22;
     letter-spacing: 0.004em;
     cursor: pointer !important;
-    transition: opacity 0.15s ease, color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .sm-v2-library-close:hover {
-    opacity: 0.65;
+    color: #ffffff;
+    border-color: rgba(140, 140, 140, 0.65);
 }
 
 /* Панель тегов */
@@ -898,8 +899,9 @@ body .sm-v2-info-ok,
         height: 10px;
     }
 
+    /* Строго по вертикальному центру как у Алекса (чуть ниже, чем было) */
     .sm-v2-stage {
-        padding: 0 14px 52px 14px;
+        padding: 0 14px;
     }
 
     .sm-v2-frame {
@@ -923,7 +925,7 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Плавающий мобильный Index — узкие поля и глубокий чёрный rgba(0,0,0,0.93) */
+    /* Плавающий мобильный Index */
     .sm-v2-index-overlay {
         display: flex;
         flex-direction: column;
@@ -983,12 +985,13 @@ body .sm-v2-info-ok,
         line-height: 1.12;
         letter-spacing: 0.004em;
         cursor: pointer !important;
-        transition: opacity 0.15s ease;
+        transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .sm-v2-index-mobile-close:hover,
     .sm-v2-library-close:hover {
-        opacity: 0.65;
+        color: #ffffff;
+        border-color: rgba(140, 140, 140, 0.65);
     }
 
     .sm-v2-index-track {
@@ -1012,18 +1015,18 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    /* Мобильная Library — чистый чёрный фон */
+    /* Мобильная Library — чистый чёрный фон, кнопка [Close...] чуть ниже от верха */
     .sm-v2-lib-video {
         display: none;
     }
 
     .sm-v2-library-inner {
-        padding: 14px 14px 36px 14px;
+        padding: 24px 14px 36px 14px;
     }
 
     .sm-v2-library-header {
-        top: 10px;
-        margin-bottom: 16px;
+        top: 18px;
+        margin-bottom: 18px;
     }
 
     body .sm-v2-tag-btn,
@@ -1050,7 +1053,7 @@ body .sm-v2-info-ok,
         color: #8f8f8f;
     }
 
-    /* Мобильный подвал: форма по центру не на всю ширину + зазор до копирайта */
+    /* Мобильный подвал */
     .custom-footer {
         padding: 56px 18px 48px 18px;
     }
@@ -1072,6 +1075,10 @@ body .sm-v2-info-ok,
 
     .copyright {
         margin-top: 88px;
+    }
+
+    .copyright span {
+        font-size: 10px;
     }
 
     .sm-v2-info-overlay {
