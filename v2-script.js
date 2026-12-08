@@ -1,22 +1,3 @@
-(function () {
-    // Отключаем старые звуки наведения/кликов (в том числе из подвала и старого скрипта)
-    if (window.HTMLAudioElement && HTMLAudioElement.prototype && HTMLAudioElement.prototype.play) {
-        var origAudioPlay = HTMLAudioElement.prototype.play;
-        HTMLAudioElement.prototype.play = function () {
-            var src = (this.currentSrc || this.src || '').toLowerCase();
-            if (
-                src.indexOf('hover.mp3') !== -1 ||
-                src.indexOf('post-hover.mp3') !== -1 ||
-                src.indexOf('catbox.moe') !== -1 ||
-                (this.closest && this.closest('.sm-v2-library-footer'))
-            ) {
-                return Promise.resolve();
-            }
-            return origAudioPlay.apply(this, arguments);
-        };
-    }
-})();
-
 document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
@@ -181,110 +162,38 @@ document.addEventListener('DOMContentLoaded', function () {
     var infoCard = document.getElementById('smV2InfoCard');
     var infoClose = document.getElementById('smV2InfoClose');
 
+    // Глушим старые ховер-звуки и настраиваем курсоры и отступы в подвале Library
     function tuneLibraryFooter() {
-        // Глушим возможные <audio> внутри подвала и убираем inline-атрибуты наведения со звуком
+        if (!libraryFooter) return;
+
+        window.playPostSound = function () { };
+        window.playHoverSound = function () { };
+
         libraryFooter.querySelectorAll('audio').forEach(function (a) {
             a.muted = true;
             a.volume = 0;
-        });
-        libraryFooter.querySelectorAll('[onmouseenter]').forEach(function (el) {
-            el.removeAttribute('onmouseenter');
+            try { a.pause(); } catch (e) { }
         });
 
-        // Находим строку «2026 Sasha Manik» и ставим курсор руки
-        var copyEl = null;
-        var allEls = libraryFooter.querySelectorAll('div, p, span, a, footer, small, h1, h2, h3, h4, h5, h6');
-        for (var i = 0; i < allEls.length; i++) {
-            var el = allEls[i];
-            if (el.closest('.uc-hidden-form-wrapp')) continue;
-            var txt = (el.textContent || '').trim();
-            if (txt.length > 0 && txt.length < 80 && /sasha\s*manik/i.test(txt)) {
-                var hasMatchingChild = false;
-                for (var c = 0; c < el.children.length; c++) {
-                    if (/sasha\s*manik/i.test(el.children[c].textContent || '')) {
-                        hasMatchingChild = true;
-                        break;
-                    }
+        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover], [onclick]').forEach(function (el) {
+            ['onmouseenter', 'onmouseover'].forEach(function (attr) {
+                var val = el.getAttribute(attr);
+                if (val && /sound|audio|play/i.test(val)) {
+                    el.removeAttribute(attr);
                 }
-                if (!hasMatchingChild) {
-                    copyEl = el;
-                    el.classList.add('sm-v2-footer-pointer');
-                    if (el.parentElement && (el.parentElement.textContent || '').trim().length < 80 && !el.parentElement.querySelector('input')) {
-                        el.parentElement.classList.add('sm-v2-footer-pointer');
-                    }
-                    break;
-                }
-            }
-        }
-
-        // Находим поле ввода формы newsletter и ставим курсор руки на стрелку/кнопку
-        var emailInput = null;
-        var inputs = libraryFooter.querySelectorAll('input');
-        for (var j = 0; j < inputs.length; j++) {
-            var inp = inputs[j];
-            if (inp.closest('.uc-hidden-form-wrapp') || inp.type === 'hidden') continue;
-            var ph = (inp.placeholder || '').toLowerCase();
-            if (!emailInput && (inp.type === 'email' || ph.indexOf('mail') !== -1 || ph.indexOf('newsletter') !== -1 || ph.indexOf('updates') !== -1 || inp.type === 'text')) {
-                emailInput = inp;
-            }
-            var wrap = inp.parentElement;
-            if (!wrap) continue;
-            wrap.querySelectorAll('button, input[type="submit"], a, [role="button"], svg, span').forEach(function (btn) {
-                btn.classList.add('sm-v2-footer-pointer');
             });
-            for (var s = 0; s < wrap.children.length; s++) {
-                var sib = wrap.children[s];
-                if (sib !== inp && sib.tagName !== 'INPUT') {
-                    sib.classList.add('sm-v2-footer-pointer');
-                }
+        });
+
+        libraryFooter.querySelectorAll('button, a, [role="button"], .sm-submit-btn, .sm-arrow-btn, .sm-footer-arrow').forEach(function (el) {
+            el.style.setProperty('cursor', 'pointer', 'important');
+        });
+
+        libraryFooter.querySelectorAll('*').forEach(function (el) {
+            if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
+                el.style.setProperty('cursor', 'pointer', 'important');
+                el.style.setProperty('margin-top', '64px', 'important');
             }
-        }
-
-        // Выравниваем форму newsletter и задаём увеличенный отступ до «2026 Sasha Manik»
-        if (!emailInput || !copyEl) return;
-
-        var common = copyEl.parentElement;
-        while (common && !common.contains(emailInput)) {
-            common = common.parentElement;
-        }
-        if (!common || common === document.body) return;
-
-        var copyBranch = copyEl;
-        while (copyBranch.parentElement && copyBranch.parentElement !== common) {
-            copyBranch = copyBranch.parentElement;
-        }
-
-        var formBranch = emailInput;
-        while (formBranch.parentElement && formBranch.parentElement !== common) {
-            formBranch = formBranch.parentElement;
-        }
-
-        var commonStyle = window.getComputedStyle(common);
-        if (commonStyle.display === 'flex' && commonStyle.flexDirection === 'column') {
-            if (commonStyle.justifyContent === 'space-between' || commonStyle.justifyContent === 'space-around' || commonStyle.justifyContent === 'space-evenly') {
-                common.style.setProperty('justify-content', 'flex-end', 'important');
-            }
-            common.style.setProperty('row-gap', '0px', 'important');
-        }
-
-        var copyBranchStyle = window.getComputedStyle(copyBranch);
-        if (copyBranchStyle.position === 'absolute') {
-            copyBranch.style.setProperty('position', 'relative', 'important');
-            copyBranch.style.setProperty('bottom', 'auto', 'important');
-            copyBranch.style.setProperty('top', 'auto', 'important');
-            copyBranch.style.setProperty('left', 'auto', 'important');
-            copyBranch.style.setProperty('transform', 'none', 'important');
-        }
-
-        formBranch.style.setProperty('margin-bottom', '0px', 'important');
-        formBranch.style.setProperty('padding-bottom', '0px', 'important');
-
-        copyBranch.style.setProperty('margin-top', '64px', 'important');
-        copyBranch.style.setProperty('padding-top', '0px', 'important');
-        if (copyEl !== copyBranch) {
-            copyEl.style.setProperty('margin-top', '0px', 'important');
-            copyEl.style.setProperty('padding-top', '0px', 'important');
-        }
+        });
     }
 
     function cleanTildaBlocks() {
@@ -309,7 +218,6 @@ document.addEventListener('DOMContentLoaded', function () {
             prev = prev.previousElementSibling;
         }
 
-        // Переносим подвал Тильды (блоки после галереи) внутрь Library
         var nextBlocks = [];
         var next = currentRec.nextElementSibling;
         while (next) {
@@ -483,19 +391,15 @@ document.addEventListener('DOMContentLoaded', function () {
             card.href = item.link;
 
             var tagsHtml = item.tags.length
-                ? '<span class="sm-v2-lib-card-tags">' +
+                ? '<div class="sm-v2-lib-card-meta"><span class="sm-v2-lib-card-tags">' +
                 item.tags.map(function (t) {
                     return '<span class="sm-v2-lib-card-tag">#' + escapeHtml(t) + '</span>';
                 }).join('') +
-                '</span>'
+                '</span></div>'
                 : '';
 
             var descHtml = item.fullDesc
                 ? '<p class="sm-v2-lib-card-desc">' + escapeHtml(item.fullDesc) + '</p>'
-                : '';
-
-            var metaHtml = tagsHtml
-                ? '<div class="sm-v2-lib-card-meta">' + tagsHtml + '</div>'
                 : '';
 
             card.innerHTML =
@@ -503,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<div class="sm-v2-lib-card-body">' +
                 '<h3 class="sm-v2-lib-card-title">' + escapeHtml(item.title) + '</h3>' +
                 descHtml +
-                metaHtml +
+                tagsHtml +
                 '</div>';
 
             libraryGrid.appendChild(card);
@@ -787,12 +691,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 var plainDesc = rawDesc.replace(/<[^>]*>/g, '').trim();
                 var shortDesc = plainDesc.length > 42 ? plainDesc.substring(0, 42).trim() + '…' : plainDesc;
-                var fullDesc = plainDesc.length > 100 ? plainDesc.substring(0, 100).trim() + '...' : plainDesc;
+                var fullDesc = plainDesc.length > 130 ? plainDesc.substring(0, 130).trim() + '…' : plainDesc;
 
                 var pubDate = item.querySelector('pubDate') ? item.querySelector('pubDate').textContent : '';
                 var dateObj = pubDate ? new Date(pubDate) : null;
                 var year = (dateObj && !isNaN(dateObj)) ? dateObj.getFullYear() : '';
-                var dateStr = (dateObj && !isNaN(dateObj)) ? dateObj.toLocaleDateString('ru-RU') : '';
                 var desc = shortDesc && year ? shortDesc + ', ' + year : (shortDesc || year);
 
                 var tags = [];
@@ -809,7 +712,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         title: title,
                         desc: desc,
                         fullDesc: fullDesc,
-                        date: dateStr,
                         tags: tags,
                         img: img,
                         link: link
@@ -818,8 +720,11 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (projects.length) {
+                var randomStart = Math.floor(Math.random() * projects.length);
+                virtualPos = randomStart;
+                lastRenderedVirtual = randomStart;
                 buildCollections();
-                renderSlide(0, false);
+                renderSlide(randomStart, false);
                 resetAutoplay();
             }
         })

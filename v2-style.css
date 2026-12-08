@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Oswald:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Oswald:wght@500;600;700&display=swap');
 
-/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ И ИСХОДНЫЙ ФОН НА ГЛАВНОЙ === */
+/* === V2: СКРЫВАЕМ СТАРОЕ ЛОГО, ГАМБУРГЕР, МЕНЮ, ВИДЕО И СЛУЖЕБНЫЕ БЛОКИ === */
 .sm-header,
 .sm-hamburger,
 .sm-menu-overlay,
@@ -40,12 +40,11 @@ body {
     overflow: hidden !important;
 }
 
-/* Переключатель подписей десктоп / мобильный */
 .sm-v2-label-mobile {
     display: none;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ВПЛОТНУЮ К ВЕРХНЕМУ КРАЮ === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33% === */
 .sm-v2-header {
     position: fixed;
     top: 0;
@@ -53,7 +52,7 @@ body {
     transform: translateX(-50%);
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw);
     z-index: 10000;
-    padding: 6px 0 0 0;
+    padding: 9px 0 0 0;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 3fr 6fr 3fr;
@@ -110,7 +109,6 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* Иконки выровнены строго по базовой линии и высоте заглавных букв */
 .sm-v2-icon {
     display: block;
     width: 13px;
@@ -126,7 +124,7 @@ body .sm-v2-nav-btn,
     transform: translateY(0.5px);
 }
 
-/* === V2: ОДИН ЭКРАН С КАРТОЧКОЙ — 36% === */
+/* === V2: ГЛАВНАЯ С КАРТОЧКОЙ — 36% === */
 #posts-container {
     display: none !important;
 }
@@ -204,7 +202,6 @@ body .sm-v2-nav-btn,
     pointer-events: none;
 }
 
-/* Подпись: чистое исчезновение и проявление на месте (opacity) */
 .sm-v2-caption {
     display: flex;
     align-items: baseline;
@@ -221,12 +218,12 @@ body .sm-v2-nav-btn,
     white-space: nowrap;
     overflow: hidden;
     opacity: 1;
-    transition: opacity 0.12s ease-in-out;
+    transition: opacity 0.1s ease;
 }
 
 .sm-v2-caption.is-hidden {
     opacity: 0;
-    transition: opacity 0.06s ease-in-out;
+    transition: opacity 0.04s ease;
 }
 
 .sm-v2-count {
@@ -267,7 +264,7 @@ body .sm-v2-nav-btn,
     opacity: 0.4;
 }
 
-/* === V2: ПАНЕЛЬ INDEX (ТОЧНО ПО РЕФЕРЕНСУ) === */
+/* === V2: ПАНЕЛЬ INDEX (ДЕСКТОП) === */
 .sm-v2-index-overlay {
     display: flex;
     position: fixed;
@@ -278,8 +275,8 @@ body .sm-v2-nav-btn,
     padding: 0 3.5vw 35px 3.5vw;
     box-sizing: border-box;
     background: rgba(28, 12, 12, 0.19);
-    backdrop-filter: blur(1.3px);
-    -webkit-backdrop-filter: blur(1.3px);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     opacity: 0;
     visibility: hidden;
@@ -298,14 +295,13 @@ body .sm-v2-nav-btn,
     display: none;
 }
 
-/* Чёрная подложка rgba(0,0,0,0.93) + тонкая чёткая рамка 1px solid #545454 */
 .sm-v2-index-track {
     display: flex;
-    gap: 10px;
-    padding: 9px;
-    background: rgba(0, 0, 0, 0.93);
-    border: 1px solid #545454;
-    border-radius: 1.5px;
+    gap: 12px;
+    padding: 13px;
+    background: rgba(0, 0, 0, 0.94);
+    border: 1px solid rgba(84, 84, 84, 0.24);
+    border-radius: 2px;
     width: fit-content;
     max-width: 93vw;
     overflow-x: auto;
@@ -335,7 +331,6 @@ body .sm-v2-nav-btn,
     background: rgba(255, 255, 255, 0.3);
 }
 
-/* Лёгкое затемнение карточек Index при наведении, pointer-events: none на img отключает кнопку Pinterest */
 body .sm-v2-thumb-item,
 .sm-v2-thumb-item {
     flex: 0 0 auto;
@@ -354,20 +349,18 @@ body .sm-v2-thumb-item,
     height: 100%;
     object-fit: cover;
     display: block;
-    pointer-events: none;
 }
 
-/* === V2: АРХИВ LIBRARY (ВИДЕОФОН + 2 КАРТОЧКИ В РЯД + ТЕГИ + РОДНОЙ ПОДВАЛ ТИЛЬДЫ) === */
+/* === V2: ПОЛНОЭКРАННАЯ LIBRARY (ВИДЕОФОН + 2 КОЛОНКИ + ПОДВАЛ) === */
 .sm-v2-library-overlay {
-    display: flex;
-    flex-direction: column;
+    display: block;
     position: fixed;
     inset: 0;
     z-index: 10010 !important;
     background: #000000;
     overflow-y: auto;
-    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+    padding: 0;
     box-sizing: border-box;
     opacity: 0;
     visibility: hidden;
@@ -382,87 +375,61 @@ body .sm-v2-thumb-item,
     transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0.06s;
 }
 
-/* Фоновый слой: видео на десктопе, фиксированная картинка на мобильном */
 .sm-v2-lib-bg {
     position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #000000;
+}
+
+.sm-v2-lib-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.58;
+}
+
+.sm-v2-lib-image {
+    display: none;
+    position: absolute;
     top: -10vh;
     left: 0;
     width: 100%;
     height: 120vh;
-    z-index: 0;
-    pointer-events: none;
-    background-color: #000000;
-    overflow: hidden;
+    background: #050505 url('https://dusteds.github.io/site/bg-mobile.jpg') center center / cover no-repeat;
+    opacity: 0.55;
 }
 
-.sm-v2-lib-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: brightness(0.4);
-    display: none;
-}
-
-.sm-v2-lib-image {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background-image: url('https://i.postimg.cc/hPLHfgGR/Bez-imeni-31.png');
-    background-size: cover;
-    background-position: center;
-    filter: brightness(0.3);
-}
-
-@media (min-width: 768px) {
-    .sm-v2-lib-bg {
-        top: 0;
-        height: 100vh;
-    }
-
-    .sm-v2-lib-video {
-        display: block;
-    }
-
-    .sm-v2-lib-image {
-        display: none;
-    }
-}
-
-/* Шрифт Instrument Sans задаём только здесь, чтобы не перебивать шрифт формы и подвала Тильды */
+/* Шрифт Instrument Sans задан только на контент Library, чтобы не перебивать шрифты подвала */
 .sm-v2-library-inner {
     position: relative;
     z-index: 2;
-    flex: 1 0 auto;
-    width: 100%;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 28px 84px 28px;
+    padding: 26px 24px 64px 24px;
     box-sizing: border-box;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
 }
 
 .sm-v2-library-header {
     position: sticky;
-    top: 0;
-    z-index: 15;
+    top: 14px;
+    z-index: 10;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 22px 0 26px 0;
-    margin: 0;
+    margin-bottom: 22px;
     pointer-events: none;
 }
 
-/* Компактная единая плашка закрытия, подсвечивается целиком при наведении */
 body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
     display: inline-block;
-    background: rgba(19, 19, 19, 0.88);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: #131313;
     border: 0.7px solid rgba(90, 90, 90, 0.55);
     border-radius: 1.5px;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
@@ -483,13 +450,15 @@ body .sm-v2-library-close,
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* Панель тегов — плотная огранка как у плашек Close, активный тег выделяется жирностью */
+/* Панель тегов — узкие плашки как у [Close...], активный тег просто жирный */
 .sm-v2-library-tags {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 7px;
-    margin: 2px auto 64px auto;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 64px auto;
+    max-width: 830px;
 }
 
 .sm-v2-library-tags.is-empty {
@@ -498,21 +467,18 @@ body .sm-v2-library-close,
 
 body .sm-v2-tag-btn,
 .sm-v2-tag-btn {
-    background: rgba(19, 19, 19, 0.88);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: #131313;
     border: 0.7px solid rgba(90, 90, 90, 0.55);
     border-radius: 1.5px;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
     padding: 1.5px 5px;
     color: rgba(255, 255, 255, 0.62);
     font-family: inherit;
     font-size: 11.5px;
     font-weight: 400;
-    letter-spacing: 0.01em;
     line-height: 1.25;
+    letter-spacing: 0.01em;
     cursor: pointer !important;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .sm-v2-tag-btn:hover {
@@ -522,20 +488,20 @@ body .sm-v2-tag-btn,
 }
 
 .sm-v2-tag-btn.is-active {
-    background: rgba(19, 19, 19, 0.88);
+    background: #131313;
     color: #ffffff;
     font-weight: 700;
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* Сетка строго по 2 карточки в ряд по центру, ширина и пропорции как в старой версии */
+/* 2 карточки в ряд по центру (пропорции старой версии) */
 .sm-v2-library-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
     justify-content: center;
     gap: 30px;
     align-items: stretch;
-    width: 100%;
+    max-width: 830px;
     margin: 0 auto;
 }
 
@@ -547,20 +513,19 @@ body .sm-v2-library-card,
     overflow: hidden;
     text-decoration: none;
     cursor: pointer !important;
-    background-color: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.52);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
     box-sizing: border-box;
-    transform: translateY(0);
-    transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .sm-v2-library-card:hover {
-    transform: translateY(-10px);
-    background-color: rgba(0, 0, 0, 0.7);
-    box-shadow: 0 0 25px rgba(255, 255, 255, 0.15), 0 0 40px rgba(0, 0, 0, 0.5);
-    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.08);
 }
 
 .sm-v2-library-card img {
@@ -568,100 +533,64 @@ body .sm-v2-library-card,
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    pointer-events: none;
 }
 
-/* Увеличенная нижняя плашка для текста + шрифт Oswald как в старой версии */
 .sm-v2-lib-card-body {
-    flex: 1 1 auto;
-    padding: 25px 25px 26px 25px;
-    min-height: 152px;
-    box-sizing: border-box;
+    padding: 26px;
     display: flex;
     flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
 }
 
 .sm-v2-lib-card-title {
-    font-family: 'Oswald', sans-serif;
-    margin: 0 0 15px 0;
+    margin: 0;
+    font-family: 'Oswald', 'Instrument Sans', sans-serif;
     font-size: 24px;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.01em;
-    text-transform: none;
-    color: #bfbfbf;
-    transition: color 0.3s ease;
-}
-
-.sm-v2-library-card:hover .sm-v2-lib-card-title {
-    color: #ffffff;
+    line-height: 1.18;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.94);
 }
 
 .sm-v2-lib-card-desc {
-    margin: 0 0 20px 0;
-    font-size: 14.5px;
+    margin: 0;
+    font-size: 13.5px;
     font-weight: 400;
-    line-height: 1.55;
-    letter-spacing: 0.005em;
-    color: #a0a0a0;
-    transition: color 0.3s ease;
-}
-
-.sm-v2-library-card:hover .sm-v2-lib-card-desc {
-    color: #d1d5db;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.68);
 }
 
 .sm-v2-lib-card-meta {
     margin-top: auto;
+    padding-top: 8px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-start;
     align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    color: #777777;
+    gap: 6px;
 }
 
 .sm-v2-lib-card-tags {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sm-v2-lib-card-tag {
-    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.48);
+    letter-spacing: 0.02em;
 }
 
-/* Подвал Тильды в самом низу архива Library + правильный курсор */
+/* Подвал внутри Library */
 .sm-v2-library-footer {
     position: relative;
     z-index: 2;
     width: 100%;
-    flex-shrink: 0;
-    margin-top: auto;
-    padding-top: 40px;
-    cursor: default !important;
 }
 
-.sm-v2-library-footer:empty {
-    display: none;
-}
-
-.sm-v2-library-footer input,
-.sm-v2-library-footer textarea {
-    cursor: text !important;
-}
-
-.sm-v2-library-footer a,
-.sm-v2-library-footer button,
-.sm-v2-library-footer [type="submit"],
-.sm-v2-library-footer [role="button"],
-.sm-v2-library-footer svg,
-.sm-v2-library-footer .sm-v2-footer-pointer,
-.sm-v2-library-footer .sm-v2-footer-pointer * {
-    cursor: pointer !important;
+.sm-v2-library-footer .t-rec {
+    background: transparent !important;
 }
 
 /* === V2: КРАСНАЯ ПЛАШКА INFORMATION === */
@@ -781,6 +710,17 @@ body .sm-v2-info-ok,
 
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
 @media (max-width: 767px) {
+
+    /* Разблокируем родной pull-to-refresh мобильного браузера */
+    html,
+    body {
+        height: auto !important;
+        min-height: 100dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior-y: auto !important;
+    }
+
     .sm-v2-label-desktop {
         display: none;
     }
@@ -789,12 +729,11 @@ body .sm-v2-info-ok,
         display: inline;
     }
 
-    /* Шапка ближе к верхнему краю */
     .sm-v2-header {
         left: 0;
         transform: none;
         width: 100%;
-        padding: 8px 14px 0 14px;
+        padding: 13px 14px 0 14px;
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -824,16 +763,15 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-stage {
-        padding: 36px 15px 16px 15px;
+        padding: 44px 14px 16px 14px;
     }
 
     .sm-v2-frame {
         width: 100%;
         max-width: 100%;
-        padding: 6px 6px 0 6px;
+        padding: 7px 7px 0 7px;
     }
 
-    /* Строго 1 строка на мобильном — размер карточки не меняется */
     .sm-v2-caption {
         white-space: nowrap;
         font-size: clamp(10.4px, 2.85vw, 11.8px);
@@ -849,15 +787,18 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Мобильный Index: плотная чёрная подложка на всю ширину */
+    /* Плавающий мобильный Index поверх заблюренной главной */
     .sm-v2-index-overlay {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding: 0 10px 28px 10px;
-        background: rgba(0, 0, 0, 0.96) !important;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        padding: 18px 3.5% 18vh 3.5%;
+        background: rgba(28, 12, 12, 0.19);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
     }
 
     .sm-v2-index-mobile-bar {
@@ -866,12 +807,17 @@ body .sm-v2-info-ok,
         position: sticky;
         top: 0;
         z-index: 10;
-        padding: 18px 0 22px 0;
+        width: 100%;
+        box-sizing: border-box;
+        background: rgba(0, 0, 0, 0.93);
+        border: 1px solid rgba(84, 84, 84, 0.21);
+        border-bottom: none;
+        border-radius: 2px 2px 0 0;
+        padding: 14px 12px 10px 12px;
         margin: 0;
         pointer-events: none;
     }
 
-    /* Размер шрифта плашек Close и тегов строго такой же, как в шапке главной */
     body .sm-v2-index-mobile-close,
     .sm-v2-index-mobile-close {
         pointer-events: auto;
@@ -901,13 +847,15 @@ body .sm-v2-info-ok,
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
-        padding: 0;
+        padding: 6px 12px 22px 12px;
         width: 100%;
         max-width: 100%;
+        box-sizing: border-box;
         overflow: visible;
-        background: transparent;
-        border: none;
-        border-radius: 0;
+        background: rgba(0, 0, 0, 0.93);
+        border: 1px solid rgba(84, 84, 84, 0.21);
+        border-top: none;
+        border-radius: 0 0 2px 2px;
     }
 
     body .sm-v2-thumb-item,
@@ -917,19 +865,22 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    .sm-v2-thumb-item:hover {
-        opacity: 1;
+    /* Мобильная Library — 1 колонка */
+    .sm-v2-lib-video {
+        display: none;
     }
 
-    /* Мобильный Library */
+    .sm-v2-lib-image {
+        display: block;
+    }
+
     .sm-v2-library-inner {
-        padding: 0 14px 48px 14px;
+        padding: 16px 14px 48px 14px;
     }
 
     .sm-v2-library-header {
-        top: 0;
-        padding: 18px 0 18px 0;
-        margin: 0;
+        top: 10px;
+        margin-bottom: 16px;
     }
 
     body .sm-v2-library-close,
@@ -941,7 +892,6 @@ body .sm-v2-info-ok,
 
     .sm-v2-library-tags {
         margin-bottom: 40px;
-        gap: 6px;
     }
 
     .sm-v2-library-grid {
@@ -949,18 +899,12 @@ body .sm-v2-info-ok,
         gap: 22px;
     }
 
-    .sm-v2-library-card:hover {
-        transform: none;
-    }
-
     .sm-v2-lib-card-body {
-        padding: 22px;
-        min-height: 124px;
+        padding: 20px;
     }
 
     .sm-v2-lib-card-title {
         font-size: 22px;
-        color: #8f8f8f;
     }
 
     .sm-v2-info-overlay {
