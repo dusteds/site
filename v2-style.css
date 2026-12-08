@@ -56,7 +56,7 @@ body.sm-v2-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 6px 0 0 0 !important;
+    padding: 10px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -433,32 +433,31 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
+/* Плашка закрытия 1 в 1 по коду Алекса (.overlay-close-btn) */
 body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
     display: inline-block;
     background: #131313;
-    border: 0.7px solid rgba(90, 90, 90, 0.55);
+    border: 0.7px solid rgba(64, 64, 64, 0.63);
     border-radius: 1.5px;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
-    padding: 1.5px 5px;
-    color: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+    padding: 2px 5px;
+    color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 11.5px;
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: 0.01em;
+    font-size: 12.6px;
+    font-weight: 440;
+    line-height: 1.2;
+    letter-spacing: 0.004em;
     cursor: pointer !important;
-    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .sm-v2-library-close:hover {
-    color: #ffffff;
-    background: #202020;
-    border-color: rgba(255, 255, 255, 0.45);
+    opacity: 0.65;
 }
 
-/* Панель тегов — Instrument Sans 500 (700 для активного) */
+/* Панель тегов */
 .sm-v2-library-tags {
     display: flex;
     flex-wrap: wrap;
@@ -476,30 +475,30 @@ body .sm-v2-library-close,
 body .sm-v2-tag-btn,
 .sm-v2-tag-btn {
     background: #131313;
-    border: 0.7px solid rgba(90, 90, 90, 0.55);
+    border: 0.7px solid rgba(64, 64, 64, 0.63);
     border-radius: 1.5px;
-    padding: 1.5px 5px;
-    color: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+    padding: 2px 5px;
+    color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 11.5px;
-    font-weight: 500;
-    line-height: 1.25;
+    font-weight: 440;
+    line-height: 1.2;
     letter-spacing: 0.01em;
     cursor: pointer !important;
-    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .sm-v2-tag-btn:hover {
     color: #ffffff;
-    background: #202020;
-    border-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(140, 140, 140, 0.65);
 }
 
 .sm-v2-tag-btn.is-active {
     background: #131313;
     color: #ffffff;
     font-weight: 700;
-    border-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(140, 140, 140, 0.65);
 }
 
 /* 2 карточки в ряд по центру */
@@ -681,7 +680,7 @@ body .sm-v2-library-card,
     padding: 4px 0 4px 10px;
     color: rgba(255, 255, 255, 0.78);
     font-family: 'Oswald', sans-serif;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1;
     cursor: pointer !important;
@@ -703,9 +702,9 @@ body .sm-v2-library-card,
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12px;
     font-weight: 500;
-    text-transform: lowercase;
+    text-transform: none;
     letter-spacing: 0.02em;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.52);
     filter: blur(0.65px);
     -webkit-filter: blur(0.65px);
     cursor: pointer !important;
@@ -713,7 +712,7 @@ body .sm-v2-library-card,
 }
 
 .copyright span:hover {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.78);
     filter: blur(0.25px);
     -webkit-filter: blur(0.25px);
 }
@@ -956,38 +955,40 @@ body .sm-v2-info-ok,
         display: flex;
         justify-content: center;
         position: sticky;
-        top: 8px;
+        top: 12px;
         z-index: 10;
         width: 100%;
-        padding: 2px 0 14px 0;
+        padding: 4px 0 22px 0;
         margin: 0;
         background: transparent;
         pointer-events: none;
     }
 
+    /* Точная копия .overlay-close-btn Алекса на мобильном */
     body .sm-v2-index-mobile-close,
-    .sm-v2-index-mobile-close {
+    .sm-v2-index-mobile-close,
+    body .sm-v2-library-close,
+    .sm-v2-library-close {
         pointer-events: auto;
         display: inline-block;
         background: #131313;
-        border: 0.7px solid rgba(90, 90, 90, 0.55);
+        border: 0.7px solid rgba(64, 64, 64, 0.63);
         border-radius: 1.5px;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
-        padding: 1.5px 5px;
-        color: rgba(255, 255, 255, 0.62);
-        font-family: inherit;
-        font-size: clamp(10.8px, 2.95vw, 12px);
-        font-weight: 500;
-        line-height: 1.25;
-        letter-spacing: 0.01em;
+        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+        padding: 2px 5px;
+        color: rgb(152, 148, 148);
+        font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 13.5px;
+        font-weight: 440;
+        line-height: 1.2;
+        letter-spacing: 0.004em;
         cursor: pointer !important;
-        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        transition: opacity 0.15s ease;
     }
 
-    .sm-v2-index-mobile-close:hover {
-        color: #ffffff;
-        background: #202020;
-        border-color: rgba(255, 255, 255, 0.45);
+    .sm-v2-index-mobile-close:hover,
+    .sm-v2-library-close:hover {
+        opacity: 0.65;
     }
 
     .sm-v2-index-track {
@@ -1021,15 +1022,13 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-header {
-        top: 10px;
-        margin-bottom: 16px;
+        top: 12px;
+        margin-bottom: 18px;
     }
 
-    body .sm-v2-library-close,
-    .sm-v2-library-close,
     body .sm-v2-tag-btn,
     .sm-v2-tag-btn {
-        font-size: clamp(10.8px, 2.95vw, 12px);
+        font-size: 12px;
     }
 
     .sm-v2-library-tags {
@@ -1059,11 +1058,12 @@ body .sm-v2-info-ok,
     }
 
     .custom-submit-button {
-        font-size: clamp(16px, 4.5vw, 20px);
+        font-size: 26px;
+        padding: 4px 0 4px 12px;
     }
 
     .copyright {
-        margin-top: 24px;
+        margin-top: 56px;
     }
 
     .sm-v2-info-overlay {
