@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if ((atTop && dy > 0) || (atBottom && dy < 0)) {
                 e.preventDefault();
                 isPulling = true;
-                var damped = Math.sign(dy) * Math.min(Math.pow(Math.abs(dy), 0.82) * 1.15, 130);
+                var damped = Math.sign(dy) * Math.min(Math.pow(Math.abs(dy), 0.72) * 0.55, 58);
                 pullY = damped;
                 targetEl.style.transform = 'translate3d(0, ' + damped.toFixed(1) + 'px, 0)';
             } else if (isPulling) {

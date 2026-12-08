@@ -433,21 +433,21 @@ body .sm-v2-thumb-item,
     pointer-events: none;
 }
 
-/* Плашка закрытия — точные компактные пропорции Алекса */
+/* Плашка закрытия — точные пропорции Алекса (десктоп) */
 body .sm-v2-library-close,
 .sm-v2-library-close {
     pointer-events: auto;
     display: inline-block;
     background: #131313;
-    border: 0.7px solid rgba(64, 64, 64, 0.63);
-    border-radius: 1.5px;
-    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 1.5px 4.5px;
+    border: 0.5px solid rgba(90, 90, 90, 0.48);
+    border-radius: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    padding: 0 5px;
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 11.5px;
+    font-size: 13px;
     font-weight: 440;
-    line-height: 1.15;
+    line-height: 1.22;
     letter-spacing: 0.004em;
     cursor: pointer !important;
     transition: opacity 0.15s ease, color 0.15s ease;
@@ -475,15 +475,15 @@ body .sm-v2-library-close,
 body .sm-v2-tag-btn,
 .sm-v2-tag-btn {
     background: #131313;
-    border: 0.7px solid rgba(64, 64, 64, 0.63);
-    border-radius: 1.5px;
-    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 1.5px 4.5px;
+    border: 0.5px solid rgba(90, 90, 90, 0.48);
+    border-radius: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    padding: 0 5px;
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 11.5px;
     font-weight: 440;
-    line-height: 1.15;
+    line-height: 1.22;
     letter-spacing: 0.01em;
     cursor: pointer !important;
     transition: color 0.15s ease, border-color 0.15s ease;
@@ -923,7 +923,7 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Плавающий мобильный Index — узкие поля и глубокий чёрный rgba(0,0,0,0.93) как у Алекса */
+    /* Плавающий мобильный Index — узкие поля и глубокий чёрный rgba(0,0,0,0.93) */
     .sm-v2-index-overlay {
         display: flex;
         flex-direction: column;
@@ -964,7 +964,7 @@ body .sm-v2-info-ok,
         pointer-events: none;
     }
 
-    /* Точный компактный размер плашки Index [Close...] и Library [Close...] как у Алекса */
+    /* Компактные плашки Index [Close...] и Library [Close...] на мобильном */
     body .sm-v2-index-mobile-close,
     .sm-v2-index-mobile-close,
     body .sm-v2-library-close,
@@ -972,15 +972,15 @@ body .sm-v2-info-ok,
         pointer-events: auto;
         display: inline-block;
         background: #131313;
-        border: 0.7px solid rgba(64, 64, 64, 0.63);
-        border-radius: 1.5px;
-        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-        padding: 1.5px 4.5px;
+        border: 0.5px solid rgba(72, 72, 72, 0.45);
+        border-radius: 1px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+        padding: 0.5px 3.5px;
         color: rgb(152, 148, 148);
         font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
         font-size: 11px;
         font-weight: 440;
-        line-height: 1.15;
+        line-height: 1.12;
         letter-spacing: 0.004em;
         cursor: pointer !important;
         transition: opacity 0.15s ease;
@@ -1029,7 +1029,7 @@ body .sm-v2-info-ok,
     body .sm-v2-tag-btn,
     .sm-v2-tag-btn {
         font-size: 11px;
-        padding: 1.5px 4.5px;
+        padding: 0.5px 3.5px;
     }
 
     .sm-v2-library-tags {
@@ -1050,7 +1050,7 @@ body .sm-v2-info-ok,
         color: #8f8f8f;
     }
 
-    /* Мобильный подвал: форма по центру не на всю ширину + больший зазор до копирайта */
+    /* Мобильный подвал: форма по центру не на всю ширину + зазор до копирайта */
     .custom-footer {
         padding: 56px 18px 48px 18px;
     }
