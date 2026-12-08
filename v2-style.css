@@ -53,15 +53,16 @@ body.sm-v2-lock-scroll {
     display: none;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ВЫСОТА КАК У АЛЕКСА (1.0rem) === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ПРИЖАТА К ВЕРХНЕМУ КРАЮ === */
 .sm-v2-header {
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(33vw, calc((100vh - 96px) * 0.916), 92vw);
-    z-index: 10000;
-    padding: 14px 0 0 0;
+    position: fixed !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
+    z-index: 10000 !important;
+    padding: 7px 0 0 0 !important;
+    margin: 0 !important;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 3fr 6fr 3fr;
@@ -141,7 +142,9 @@ body .sm-v2-nav-btn,
 #sm-block-wrapper {
     height: 100vh !important;
     height: 100dvh !important;
-    min-height: 100vh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
     margin: 0 !important;
     padding: 0 !important;
 }
@@ -475,7 +478,7 @@ body .sm-v2-library-close,
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* Панель тегов — тот же Instrument Sans 500, что и в шапке/плашке [Close...] */
+/* Панель тегов — Instrument Sans 500 (700 для активного) */
 .sm-v2-library-tags {
     display: flex;
     flex-wrap: wrap;
@@ -617,17 +620,23 @@ body .sm-v2-library-card,
     letter-spacing: 0.02em;
 }
 
-/* Подвал внутри Library: форма ниже и тем же Oswald 700, что заголовки карточек */
+/* Подвал внутри Library: форма ниже, плотнее к копирайту, Oswald 700 */
 .sm-v2-library-footer {
     position: relative;
     z-index: 2;
     width: 100%;
-    padding-top: 72px;
+    padding: 88px 0 36px 0;
     box-sizing: border-box;
 }
 
-.sm-v2-library-footer .t-rec {
+.sm-v2-library-footer .t-rec,
+.sm-v2-library-footer footer,
+.sm-v2-library-footer [class*="footer"] {
     background: transparent !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
 }
 
 .sm-v2-library-footer input,
@@ -761,14 +770,23 @@ body .sm-v2-info-ok,
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
 @media (max-width: 767px) {
 
-    /* На главной разрешаем родной pull-to-refresh мобильного браузера */
+    /* Главная: ровно 1 экран 100dvh без скролла, но с работающим pull-to-refresh */
     html:not(.sm-v2-lock-scroll),
     body:not(.sm-v2-lock-scroll) {
-        height: auto !important;
-        min-height: 100dvh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
         overflow-x: hidden !important;
         overflow-y: auto !important;
         overscroll-behavior-y: auto !important;
+    }
+
+    #allrecords,
+    #sm-block-wrapper,
+    .sm-v2-stage {
+        height: 100dvh !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
     }
 
     .sm-v2-label-desktop {
@@ -779,12 +797,12 @@ body .sm-v2-info-ok,
         display: inline;
     }
 
-    /* Мобильная шапка: отступы как у Алекса (0.5rem + 0.6rem ≈ 16px) */
+    /* Мобильная шапка: прижата выше к верхнему краю */
     .sm-v2-header {
-        left: 0;
-        transform: none;
-        width: 100%;
-        padding: 16px 16px 0 16px;
+        left: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        padding: 8px 14px 0 14px !important;
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -814,7 +832,7 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-stage {
-        padding: 48px 14px 16px 14px;
+        padding: 36px 14px 16px 14px;
     }
 
     .sm-v2-frame {
@@ -838,7 +856,7 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Плавающий мобильный Index поверх заблюренной главной (единая карточка) */
+    /* Плавающий мобильный Index: начинается сверху, лёгкий блюр 1.1px */
     .sm-v2-index-overlay {
         display: flex;
         flex-direction: column;
@@ -847,10 +865,10 @@ body .sm-v2-info-ok,
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
-        padding: 20px 3.5% 24px 3.5%;
-        background: rgba(28, 12, 12, 0.19);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        padding: 14px 3.5% 24px 3.5%;
+        background: rgba(28, 12, 12, 0.16);
+        backdrop-filter: blur(1.1px);
+        -webkit-backdrop-filter: blur(1.1px);
     }
 
     .sm-v2-index-sheet {
@@ -858,7 +876,7 @@ body .sm-v2-info-ok,
         flex-direction: column;
         width: 100%;
         max-width: 100%;
-        margin: auto 0;
+        margin: 0;
         background: rgba(0, 0, 0, 0.93);
         border: 1px solid rgba(84, 84, 84, 0.21);
         border-radius: 2px;
@@ -870,7 +888,7 @@ body .sm-v2-info-ok,
         display: flex;
         justify-content: center;
         position: sticky;
-        top: 10px;
+        top: 8px;
         z-index: 10;
         width: 100%;
         padding: 2px 0 14px 0;
@@ -935,7 +953,7 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-inner {
-        padding: 16px 14px 40px 14px;
+        padding: 16px 14px 36px 14px;
     }
 
     .sm-v2-library-header {
@@ -969,7 +987,12 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-footer {
-        padding-top: 52px;
+        padding: 64px 0 28px 0;
+    }
+
+    .sm-v2-library-footer input,
+    .sm-v2-library-footer input::placeholder {
+        font-size: clamp(13px, 3.8vw, 17px) !important;
     }
 
     .sm-v2-info-overlay {

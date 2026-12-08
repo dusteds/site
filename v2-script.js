@@ -2,6 +2,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('sm-v2-gallery');
     if (!root) return;
 
+    // Глушим любые звуковые эффекты (Audio) из старого script.js, не затрагивая <video>
+    if (window.HTMLAudioElement && HTMLAudioElement.prototype) {
+        HTMLAudioElement.prototype.play = function () {
+            try {
+                this.muted = true;
+                this.volume = 0;
+            } catch (e) { }
+            return Promise.resolve();
+        };
+    }
+
     if (!document.querySelector('meta[name="pinterest"]')) {
         var pinMeta = document.createElement('meta');
         pinMeta.name = 'pinterest';
@@ -242,7 +253,17 @@ document.addEventListener('DOMContentLoaded', function () {
     attachElasticPull(infoOverlay, infoCard);
     attachElasticPull(libraryOverlay, libraryScrollBody);
 
-    // Глушим ховер-звуки, ставим Oswald 700 на форму и выравниваем отступы подвала
+    function syncNewsletterPlaceholder() {
+        if (!libraryFooter) return;
+        libraryFooter.querySelectorAll('input[type="email"], input[type="text"], input:not([type])').forEach(function (inp) {
+            if (inp.closest('.uc-hidden-form-wrapp')) return;
+            if (inp.placeholder && !/thank\s*you/i.test(inp.placeholder)) {
+                inp.placeholder = 'YOUR E-MAIL FOR NEWSLETTER';
+            }
+        });
+    }
+
+    // Настройка подвала внутри Library: Oswald 700, единый текст, плотнее к копирайту, без звуков
     function tuneLibraryFooter() {
         if (!libraryFooter) return;
 
@@ -255,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try { a.pause(); } catch (e) { }
         });
 
-        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover]').forEach(function (el) {
+        libraryFooter.querySelectorAll('[onmouseenter], [onmouseover], [onclick]').forEach(function (el) {
             ['onmouseenter', 'onmouseover'].forEach(function (attr) {
                 var val = el.getAttribute(attr);
                 if (val && /sound|audio|play/i.test(val)) {
@@ -269,14 +290,35 @@ document.addEventListener('DOMContentLoaded', function () {
             el.style.setProperty('font-weight', '700', 'important');
         });
 
+        syncNewsletterPlaceholder();
+
         libraryFooter.querySelectorAll('button, a, [role="button"], .sm-submit-btn, .sm-arrow-btn, .sm-footer-arrow').forEach(function (el) {
             el.style.setProperty('cursor', 'pointer', 'important');
         });
 
+        // Убираем лишний нижний зазор у обёртки формы
+        libraryFooter.querySelectorAll('input').forEach(function (inp) {
+            if (inp.closest('.uc-hidden-form-wrapp')) return;
+            var p = inp.parentElement;
+            for (var i = 0; i < 3 && p && p !== libraryFooter; i++) {
+                p.style.setProperty('margin-bottom', '0px', 'important');
+                p.style.setProperty('padding-bottom', '0px', 'important');
+                p.style.setProperty('min-height', '0px', 'important');
+                p = p.parentElement;
+            }
+        });
+
+        // Подтягиваем копирайт 2026 SASHA MANIK ближе к форме
         libraryFooter.querySelectorAll('*').forEach(function (el) {
             if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
                 el.style.setProperty('cursor', 'pointer', 'important');
-                el.style.setProperty('margin-top', '56px', 'important');
+                el.style.setProperty('margin-top', '28px', 'important');
+                el.style.setProperty('padding-top', '0px', 'important');
+                if (el.parentElement && el.parentElement !== libraryFooter) {
+                    el.parentElement.style.setProperty('margin-top', '28px', 'important');
+                    el.parentElement.style.setProperty('padding-top', '0px', 'important');
+                    el.parentElement.style.setProperty('min-height', '0px', 'important');
+                }
             }
         });
     }
@@ -320,7 +362,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     cleanTildaBlocks();
-    window.addEventListener('load', cleanTildaBlocks);
+    window.addEventListener('load', function () {
+        cleanTildaBlocks();
+        setTimeout(tuneLibraryFooter, 250);
+    });
+    window.addEventListener('resize', function () {
+        setTimeout(syncNewsletterPlaceholder, 60);
+    });
 
     function pad(num) {
         return num < 10 ? '0' + num : '' + num;
