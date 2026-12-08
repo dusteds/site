@@ -53,7 +53,7 @@ body.sm-v2-lock-scroll {
     display: none;
 }
 
-/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ПРИЖАТА К ВЕРХНЕМУ КРАЮ === */
+/* === V2: ВЕРХНЯЯ ПАНЕЛЬ — 33%, ВЫСОТА КАК У АЛЕКСА (13px) === */
 .sm-v2-header {
     position: fixed !important;
     top: 0 !important;
@@ -61,7 +61,7 @@ body.sm-v2-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 7px 0 0 0 !important;
+    padding: 13px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -102,7 +102,7 @@ body .sm-v2-nav-btn,
     text-decoration: none;
     font-family: inherit;
     font-size: 12.6px;
-    font-weight: 500;
+    font-weight: 420;
     letter-spacing: 0.01em;
     line-height: 1.2;
     white-space: nowrap;
@@ -223,7 +223,7 @@ body .sm-v2-nav-btn,
     text-align: center;
     font-family: inherit;
     font-size: 12.6px;
-    font-weight: 500;
+    font-weight: 420;
     line-height: 1.2;
     letter-spacing: 0.01em;
     color: rgba(255, 255, 255, 0.48);
@@ -248,7 +248,7 @@ body .sm-v2-nav-btn,
 .sm-v2-title {
     flex-shrink: 0;
     color: rgba(255, 255, 255, 0.85);
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
 }
 
@@ -258,14 +258,14 @@ body .sm-v2-nav-btn,
     text-overflow: ellipsis;
     white-space: nowrap;
     color: rgba(255, 255, 255, 0.48);
-    font-weight: 500;
+    font-weight: 420;
 }
 
 #sm-block-wrapper a.sm-v2-more,
 .sm-v2-more {
     flex-shrink: 0;
     color: rgba(255, 255, 255, 0.9);
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     margin-left: 7px;
     cursor: pointer !important;
@@ -415,6 +415,7 @@ body .sm-v2-thumb-item,
     opacity: 0.58;
 }
 
+/* Подгружаем фоновую картинку на мобильном только при открытии Library */
 .sm-v2-lib-image {
     display: none;
     position: absolute;
@@ -522,7 +523,7 @@ body .sm-v2-tag-btn,
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-/* 2 карточки в ряд по центру (пропорции и цвета старой версии) */
+/* 2 карточки в ряд по центру */
 .sm-v2-library-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
@@ -620,12 +621,12 @@ body .sm-v2-library-card,
     letter-spacing: 0.02em;
 }
 
-/* Подвал внутри Library: форма ниже, плотнее к копирайту, Oswald 700 */
+/* Подвал внутри Library */
 .sm-v2-library-footer {
     position: relative;
     z-index: 2;
     width: 100%;
-    padding: 88px 0 36px 0;
+    padding: 88px 0 42px 0;
     box-sizing: border-box;
 }
 
@@ -647,6 +648,25 @@ body .sm-v2-library-card,
     font-family: 'Oswald', sans-serif !important;
     font-weight: 700 !important;
     letter-spacing: 0.04em !important;
+}
+
+/* Копирайт 2026 SASHA MANIK: шрифт как в Library [Close...] + лёгкий блюр */
+.sm-v2-copyright-blur {
+    display: inline-block !important;
+    margin-top: 84px !important;
+    padding-top: 0 !important;
+    font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em !important;
+    filter: blur(0.65px) !important;
+    -webkit-filter: blur(0.65px) !important;
+    cursor: pointer !important;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.sm-v2-copyright-blur:hover {
+    filter: blur(0.25px) !important;
+    -webkit-filter: blur(0.25px) !important;
 }
 
 /* === V2: КРАСНАЯ ПЛАШКА INFORMATION === */
@@ -797,12 +817,12 @@ body .sm-v2-info-ok,
         display: inline;
     }
 
-    /* Мобильная шапка: прижата выше к верхнему краю */
+    /* Мобильная шапка: высота как у Алекса (15px сверху) */
     .sm-v2-header {
         left: 0 !important;
         transform: none !important;
         width: 100% !important;
-        padding: 8px 14px 0 14px !important;
+        padding: 15px 14px 0 14px !important;
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -814,6 +834,7 @@ body .sm-v2-info-ok,
     .sm-v2-brand,
     .sm-v2-nav-btn {
         font-size: clamp(10.8px, 2.95vw, 12px);
+        font-weight: 420;
         gap: 4px;
     }
 
@@ -831,8 +852,9 @@ body .sm-v2-info-ok,
         height: 10px;
     }
 
+    /* Карточка скраббера чуть выше на мобильном, как у Алекса */
     .sm-v2-stage {
-        padding: 36px 14px 16px 14px;
+        padding: 0 14px 52px 14px;
     }
 
     .sm-v2-frame {
@@ -943,12 +965,12 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    /* Мобильная Library — 1 колонка */
+    /* Мобильная Library — картинка грузится только при открытии */
     .sm-v2-lib-video {
         display: none;
     }
 
-    .sm-v2-lib-image {
+    .sm-v2-library-overlay.is-open .sm-v2-lib-image {
         display: block;
     }
 
@@ -987,12 +1009,16 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-footer {
-        padding: 64px 0 28px 0;
+        padding: 64px 0 36px 0;
     }
 
     .sm-v2-library-footer input,
     .sm-v2-library-footer input::placeholder {
         font-size: clamp(13px, 3.8vw, 17px) !important;
+    }
+
+    .sm-v2-copyright-blur {
+        margin-top: 72px !important;
     }
 
     .sm-v2-info-overlay {

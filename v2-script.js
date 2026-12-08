@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Настройка подвала внутри Library: Oswald 700, единый текст, плотнее к копирайту, без звуков
+    // Настройка подвала внутри Library: Oswald 700 на форме, зазор + Instrument Sans с лёгким блюром на копирайте
     function tuneLibraryFooter() {
         if (!libraryFooter) return;
 
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
             el.style.setProperty('cursor', 'pointer', 'important');
         });
 
-        // Убираем лишний нижний зазор у обёртки формы
+        // Сбрасываем лишний нижний зазор у обёртки формы, чтобы дистанция задавалась ровно копирайтом
         libraryFooter.querySelectorAll('input').forEach(function (inp) {
             if (inp.closest('.uc-hidden-form-wrapp')) return;
             var p = inp.parentElement;
@@ -308,14 +308,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Подтягиваем копирайт 2026 SASHA MANIK ближе к форме
+        // Копирайт 2026 SASHA MANIK: больше воздуха сверху + Instrument Sans + лёгкий блюр
         libraryFooter.querySelectorAll('*').forEach(function (el) {
             if (el.children.length === 0 && el.textContent && /sasha\s*manik/i.test(el.textContent)) {
-                el.style.setProperty('cursor', 'pointer', 'important');
-                el.style.setProperty('margin-top', '28px', 'important');
-                el.style.setProperty('padding-top', '0px', 'important');
+                el.classList.add('sm-v2-copyright-blur');
                 if (el.parentElement && el.parentElement !== libraryFooter) {
-                    el.parentElement.style.setProperty('margin-top', '28px', 'important');
+                    el.parentElement.style.setProperty('margin-top', '0px', 'important');
                     el.parentElement.style.setProperty('padding-top', '0px', 'important');
                     el.parentElement.style.setProperty('min-height', '0px', 'important');
                 }
