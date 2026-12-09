@@ -1,0 +1,60 @@
+{
+  "root-angel": {
+    "title": "Root Angel",
+    "year": "2026",
+    "tags": [
+      "Sound"
+    ],
+    "infoTheme": {
+      "bg": "#000000",
+      "text": "rgba(255, 255, 255, 0.78)",
+      "border": "rgba(89, 89, 89, 0.36)"
+    },
+    "info": {
+      "en": {
+        "text": "Root Angel is an ambient & experimental sound release exploring organic textures, sub-harmonic resonance, and archival tape synthesis.",
+        "credits": "Written, produced & mixed by Sasha Manik.\nVisual direction & archive, 2026."
+      },
+      "ru": {
+        "text": "Root Angel — эмбиент и экспериментальный звуковой релиз, исследующий органические фактуры, субгармонический резонанс и архивный плёночный синтез.",
+        "credits": "Музыка, продакшн и сведение: Sasha Manik.\nВизуальная концепция и архив, 2026."
+      },
+      "links": [
+        {
+          "label": "Spotify",
+          "url": "https://open.spotify.com/"
+        },
+        {
+          "label": "Apple Music",
+          "url": "https://music.apple.com/"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/"
+        },
+        {
+          "label": "SoundCloud",
+          "url": "https://soundcloud.com/"
+        }
+      ]
+    },
+    "items": [
+      {
+        "type": "image",
+        "src": "https://picsum.photos/seed/root-angel-01/1200/1200",
+        "title": "Cover Artwork"
+      },
+      {
+        "type": "embed",
+        "src": "https://open.spotify.com/embed/track/1GbAxWTwwUhExOUPwXgHk7?utm_source=generator&theme=0",
+        "title": "Audio Preview",
+        "poster": "https://picsum.photos/seed/root-angel-02/1200/1200"
+      },
+      {
+        "type": "image",
+        "src": "https://picsum.photos/seed/root-angel-03/1200/1200",
+        "title": "Visual Study"
+      }
+    ]
+  }
+}
