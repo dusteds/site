@@ -210,7 +210,7 @@ body .sm-v2-nav-btn,
     align-items: baseline;
     justify-content: center;
     flex-wrap: nowrap;
-    padding: 7px 4px 8px 4px;
+    padding: 6px 4px;
     text-align: center;
     font-family: inherit;
     font-size: 12.6px;
@@ -839,6 +839,14 @@ body .sm-v2-info-ok,
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
 @media (max-width: 767px) {
 
+    html,
+    body,
+    .sm-v2-index-overlay,
+    .sm-v2-library-overlay,
+    .sm-v2-info-overlay {
+        touch-action: pan-y;
+    }
+
     html:not(.sm-v2-lock-scroll),
     body:not(.sm-v2-lock-scroll) {
         height: 100dvh !important;
@@ -912,8 +920,8 @@ body .sm-v2-info-ok,
 
     .sm-v2-caption {
         white-space: nowrap;
-        font-size: clamp(10.4px, 2.85vw, 11.8px);
-        padding: 7px 2px 8px 2px;
+        font-size: clamp(10.8px, 2.95vw, 12px);
+        padding: 6px 2px;
     }
 
     .sm-v2-count {
@@ -925,7 +933,7 @@ body .sm-v2-info-ok,
         margin-left: 5px;
     }
 
-    /* Плавающий мобильный Index */
+    /* Мобильный Index на всю ширину экрана */
     .sm-v2-index-overlay {
         display: flex;
         flex-direction: column;
@@ -934,7 +942,7 @@ body .sm-v2-info-ok,
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
-        padding: 6px 1.2% 20px 1.2%;
+        padding: 0;
         background: rgba(28, 12, 12, 0.16);
         backdrop-filter: blur(1.1px);
         -webkit-backdrop-filter: blur(1.1px);
@@ -943,12 +951,16 @@ body .sm-v2-info-ok,
     .sm-v2-index-sheet {
         display: flex;
         flex-direction: column;
+        justify-content: flex-start;
         width: 100%;
+        min-height: 100%;
         max-width: 100%;
         margin: 0;
         background: rgba(0, 0, 0, 0.93);
         border: 0.7px solid rgba(84, 84, 84, 0.18);
-        border-radius: 1.5px;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
         padding: 10px 8px 20px 8px;
         box-sizing: border-box;
     }

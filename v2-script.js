@@ -9,6 +9,31 @@ document.addEventListener('DOMContentLoaded', function () {
         document.head.appendChild(pinMeta);
     }
 
+    var viewportContent = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+    var viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (viewportMeta) {
+        viewportMeta.setAttribute('content', viewportContent);
+    } else {
+        viewportMeta = document.createElement('meta');
+        viewportMeta.name = 'viewport';
+        viewportMeta.content = viewportContent;
+        document.head.appendChild(viewportMeta);
+    }
+
+    document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturechange', function (e) {
+        e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+
     var projects = [];
     var activeTag = 'All';
     var currentIndex = 0;
