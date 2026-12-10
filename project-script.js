@@ -146,7 +146,7 @@
             '<div class="sm-proj-frame" id="smProjFrame">' +
             '<div class="sm-proj-viewport" id="smProjViewport">' +
             '<div class="sm-proj-status" id="smProjStatus">LOADING...</div>' +
-            '<img class="sm-proj-media" id="smProjMainImg" src="" alt="" draggable="false" nopin="nopin" data-pin-nopin="true" hidden>' +
+            '<img class="sm-proj-media" id="smProjMainImg" alt="" draggable="false" nopin="nopin" data-pin-nopin="true" hidden>' +
             '<video class="sm-proj-media" id="smProjMainVideo" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video>' +
             '<div class="sm-proj-embed-wrap" id="smProjEmbedWrap" hidden></div>' +
             '</div>' +
@@ -372,7 +372,7 @@
                 el.classList.add('is-aspect-9-16');
             } else {
                 var ratio = parsed.w / parsed.h;
-                el.style.width = 'min(100%, calc((100dvh - 168px) * ' + ratio.toFixed(4) + '))';
+                el.style.width = 'min(100%, calc((100dvh - 164px) * ' + ratio.toFixed(4) + '))';
                 el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
             }
         }
