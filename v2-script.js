@@ -174,7 +174,6 @@
         document.body.appendChild(infoOverlay);
 
         var viewport = document.getElementById('smV2Viewport');
-        var brandLink = headerBar.querySelector('.sm-v2-brand');
         var mainImg = document.getElementById('smV2MainImg');
         var captionEl = document.getElementById('smV2Caption');
         var countEl = document.getElementById('smV2Count');
@@ -1101,28 +1100,6 @@
         }
         startInertia();
     });
-
-    if (brandLink) {
-        brandLink.addEventListener('click', function (e) {
-            e.preventDefault();
-            closeIndex();
-            closeLibrary();
-            closeInfo();
-            stopInertia();
-            isScrubbing = false;
-            if (!projects.length) return;
-            var nextRandom = 0;
-            if (projects.length > 1) {
-                do {
-                    nextRandom = Math.floor(Math.random() * projects.length);
-                } while (nextRandom === currentIndex);
-            }
-            virtualPos = nextRandom;
-            lastRenderedVirtual = nextRandom;
-            renderSlide(nextRandom, true);
-            resetAutoplay();
-        });
-    }
 
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();

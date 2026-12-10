@@ -94,7 +94,7 @@ body .sm-proj-nav-btn,
     border: none;
     padding: 0;
     margin: 0;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.7);
     text-decoration: none;
     font-family: inherit;
     font-size: 12.6px;
@@ -268,8 +268,8 @@ body .sm-proj-nav-btn,
 /* === НИЗ: ФИКСИРОВАННАЯ КНОПКА INFO === */
 .sm-proj-bottom-bar {
     position: fixed !important;
-    bottom: 3rem !important;
-    bottom: calc(3rem + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: 36px !important;
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 10015 !important;
@@ -284,24 +284,24 @@ body .sm-proj-info-btn,
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: #131313;
-    border: 0.7px solid rgba(64, 64, 64, 0.63);
+    border: 1px solid rgba(72, 72, 72, 0.65);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 3px 6px 3px 4px;
+    padding: 2px 5px 2px 3.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
-    line-height: 0.85;
+    line-height: 0.78;
     letter-spacing: 0.01em;
     cursor: pointer !important;
     transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .sm-proj-info-btn .sm-proj-doc-icon {
-    height: 0.95em;
+    height: 0.92em;
     width: auto;
     transform: none;
 }
@@ -762,18 +762,18 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-bottom-bar {
-        bottom: 2.5rem !important;
-        bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: 30px !important;
+        bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body .sm-proj-info-btn,
     .sm-proj-info-btn {
-        font-size: 14.5px;
-        line-height: 0.85;
-        padding: 3px 6px 3px 4px;
-        gap: 6px;
+        font-size: 13.5px;
+        line-height: 0.78;
+        padding: 2px 5px 2px 3.5px;
+        gap: 5px;
         border-radius: 1.5px;
-        border: 0.7px solid rgba(64, 64, 64, 0.63);
+        border: 1px solid rgba(72, 72, 72, 0.65);
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
     }
 
@@ -783,7 +783,7 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-info-btn .sm-proj-doc-icon {
-        height: 0.95em;
+        height: 0.92em;
         width: auto;
     }
 
