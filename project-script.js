@@ -165,11 +165,14 @@
         gridOverlay.className = 'sm-proj-grid-overlay';
         gridOverlay.id = 'smProjGridOverlay';
         gridOverlay.innerHTML =
+            '<div class="sm-proj-grid-header">' +
+            '<div class="sm-proj-grid-pill">' +
+            '<span class="sm-proj-grid-title" id="smProjGridTitle">All ' + escapeHtml(initialTitle) + '</span>' +
+            '<button type="button" class="sm-proj-grid-close" id="smProjGridClose">[Close...]</button>' +
+            '</div>' +
+            '</div>' +
             '<div class="sm-proj-grid-scroll-body" id="smProjGridScrollBody">' +
             '<div class="sm-proj-grid-inner">' +
-            '<div class="sm-proj-grid-header">' +
-            '<button type="button" class="sm-proj-grid-close" id="smProjGridClose">View All&nbsp;&nbsp;[Close...]</button>' +
-            '</div>' +
             '<div class="sm-proj-grid" id="smProjGrid"></div>' +
             '</div>' +
             '</div>';
@@ -208,6 +211,7 @@
         var embedWrap = document.getElementById('smProjEmbedWrap');
         var infoBtn = document.getElementById('smProjInfoBtn');
         var gridScrollBody = document.getElementById('smProjGridScrollBody');
+        var gridTitleEl = document.getElementById('smProjGridTitle');
         var gridClose = document.getElementById('smProjGridClose');
         var gridEl = document.getElementById('smProjGrid');
         var infoCard = document.getElementById('smProjInfoCard');
@@ -234,7 +238,9 @@
         var inertiaRaf = null;
         var scrubStep = 34;
         var activeEmbedIndex = -1;
-        var gridButtons = [];
+        var gridEntries = [];
+        var gridJustifyRaf = null;
+        var lastGridBreakKey = '';
 
         function isAnyOverlayOpen() {
             return (
@@ -318,6 +324,10 @@
         function closeViewAll() {
             gridOverlay.classList.remove('is-open');
             viewAllBtn.classList.remove('is-active');
+            gridEntries.forEach(function (entry) {
+                var vid = entry.card.querySelector('video');
+                if (vid && !vid.paused) vid.pause();
+            });
             syncScrollLock();
         }
 
@@ -367,18 +377,115 @@
             }
         }
 
-        function applyGridAspect(el, aspectStr) {
-            var parsed = parseAspectRatio(aspectStr);
-            if (!parsed) return;
+        function clampGridRatio(r) {
+            if (!isFinite(r) || r <= 0) return 1;
+            return Math.max(0.2, Math.min(5, r));
+        }
 
-            el.classList.add('has-aspect');
-            if (Math.abs(parsed.w - 16) < 0.01 && Math.abs(parsed.h - 9) < 0.01) {
-                el.classList.add('is-aspect-16-9');
-            } else if (Math.abs(parsed.w - 9) < 0.01 && Math.abs(parsed.h - 16) < 0.01) {
-                el.classList.add('is-aspect-9-16');
-            } else {
-                el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
+        function layoutViewAllJustified() {
+            gridJustifyRaf = null;
+            if (!gridEntries.length) {
+                gridEl.innerHTML = '';
+                lastGridBreakKey = '';
+                return;
             }
+
+            var isMobile = window.innerWidth < 768;
+            var gap = 6;
+            var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+            var targetH = isMobile
+                ? Math.max(140, Math.round(vh * 0.31))
+                : Math.max(200, Math.round(vh * 0.41));
+            var fallbackWidth = Math.max(window.innerWidth - 12, 240);
+            var containerWidth = gridEl.clientWidth || fallbackWidth;
+
+            var rows = [];
+            var currentRow = [];
+            var sumRatios = 0;
+
+            for (var i = 0; i < gridEntries.length; i++) {
+                var entry = gridEntries[i];
+                var projectedWidth = (sumRatios + entry.ratio) * targetH + currentRow.length * gap;
+
+                if (currentRow.length > 0 && projectedWidth > containerWidth) {
+                    var hBefore = (containerWidth - (currentRow.length - 1) * gap) / sumRatios;
+                    var hWith = (containerWidth - currentRow.length * gap) / (sumRatios + entry.ratio);
+
+                    if (Math.abs(hWith - targetH) < Math.abs(hBefore - targetH) && hWith >= targetH * 0.65) {
+                        currentRow.push(entry);
+                        sumRatios += entry.ratio;
+                        rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
+                        currentRow = [];
+                        sumRatios = 0;
+                    } else {
+                        rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
+                        currentRow = [entry];
+                        sumRatios = entry.ratio;
+                    }
+                } else {
+                    currentRow.push(entry);
+                    sumRatios += entry.ratio;
+                }
+            }
+
+            if (currentRow.length > 0) {
+                var naturalWidth = sumRatios * targetH + (currentRow.length - 1) * gap;
+                rows.push({
+                    items: currentRow,
+                    sumRatios: sumRatios,
+                    full: naturalWidth >= containerWidth * 0.78
+                });
+            }
+
+            var breakKey = rows.map(function (r) { return r.items.length; }).join(',') + ':' + (isMobile ? 'm' : 'd');
+            var needsReparent = breakKey !== lastGridBreakKey || gridEl.children.length !== rows.length;
+
+            if (needsReparent) {
+                lastGridBreakKey = breakKey;
+                gridEl.innerHTML = '';
+            }
+
+            for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+                var rowData = rows[rIdx];
+                var rowCount = rowData.items.length;
+                var availableWidth = Math.max(1, containerWidth - (rowCount - 1) * gap);
+                var rawRowH = availableWidth / rowData.sumRatios;
+                var rowHeight = rowData.full
+                    ? (rowCount === 1 ? Math.min(targetH * 1.45, rawRowH) : rawRowH)
+                    : Math.min(targetH, rawRowH);
+                var isExactFlush = rowData.full && (rowCount > 1 || rawRowH <= targetH * 1.45);
+                var roundedH = Math.max(40, Math.round(rowHeight));
+
+                var rowEl = needsReparent ? document.createElement('div') : gridEl.children[rIdx];
+                if (needsReparent) {
+                    rowEl.className = 'sm-proj-grid-row';
+                }
+
+                var usedW = 0;
+                for (var j = 0; j < rowCount; j++) {
+                    var itemEntry = rowData.items[j];
+                    var itemW = (isExactFlush && j === rowCount - 1)
+                        ? Math.max(1, availableWidth - usedW)
+                        : Math.max(1, Math.round(itemEntry.ratio * rowHeight));
+                    usedW += itemW;
+
+                    itemEntry.card.style.width = itemW + 'px';
+                    itemEntry.card.style.height = roundedH + 'px';
+
+                    if (needsReparent) {
+                        rowEl.appendChild(itemEntry.card);
+                    }
+                }
+
+                if (needsReparent) {
+                    gridEl.appendChild(rowEl);
+                }
+            }
+        }
+
+        function scheduleGridJustify() {
+            if (gridJustifyRaf !== null) return;
+            gridJustifyRaf = requestAnimationFrame(layoutViewAllJustified);
         }
 
         function showEmbedSlide(idx, item) {
@@ -423,12 +530,6 @@
             }
         }
 
-        function updateGridHighlight(activeIdx) {
-            gridButtons.forEach(function (btn, idx) {
-                btn.classList.toggle('is-current', idx === activeIdx);
-            });
-        }
-
         function applySlideContent(item, idx) {
             var type = String(item.type || 'image').toLowerCase();
             var src = sanitizeUrl(item.src || item.url || item.img);
@@ -471,8 +572,6 @@
                 mainImg.alt = item.title || (projectData && projectData.title) || '';
                 mainImg.hidden = false;
             }
-
-            updateGridHighlight(idx);
         }
 
         function renderSlide(index) {
@@ -528,9 +627,10 @@
 
         function buildGrid() {
             gridEl.innerHTML = '';
-            gridButtons = [];
+            gridEntries = [];
+            lastGridBreakKey = '';
 
-            items.forEach(function (item, idx) {
+            items.forEach(function (item) {
                 var type = String(item.type || 'image').toLowerCase();
                 var src = sanitizeUrl(item.src || item.url || item.img);
                 var poster = item.poster ? sanitizeUrl(item.poster) : '';
@@ -544,65 +644,106 @@
                 }
 
                 var card = document.createElement('div');
-                card.setAttribute('role', 'button');
-                card.setAttribute('tabindex', '0');
-                card.setAttribute('aria-label', item.title || ('Slide ' + (idx + 1)));
-                card.className = 'sm-proj-grid-item' + (idx === currentIndex ? ' is-current' : '');
+                card.className = 'sm-proj-grid-item';
 
                 var thumb = document.createElement('div');
                 thumb.className = 'sm-proj-grid-thumb';
 
+                var parsedAspect = parseAspectRatio(item.aspect);
+                var entry = {
+                    card: card,
+                    ratio: parsedAspect ? clampGridRatio(parsedAspect.w / parsedAspect.h) : (type === 'embed' ? 16 / 9 : 1)
+                };
+
                 if (type === 'image') {
-                    thumb.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">';
+                    var imgEl = document.createElement('img');
+                    imgEl.src = src;
+                    imgEl.alt = item.title || '';
+                    imgEl.draggable = false;
+                    imgEl.setAttribute('nopin', 'nopin');
+                    imgEl.setAttribute('data-pin-nopin', 'true');
+                    if (imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                        entry.ratio = clampGridRatio(imgEl.naturalWidth / imgEl.naturalHeight);
+                    } else {
+                        imgEl.addEventListener('load', function () {
+                            if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                                entry.ratio = clampGridRatio(imgEl.naturalWidth / imgEl.naturalHeight);
+                                scheduleGridJustify();
+                            }
+                        });
+                    }
+                    thumb.appendChild(imgEl);
                 } else if (type === 'video') {
-                    if (poster) {
-                        thumb.innerHTML =
-                            '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
-                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
+                    var videoEl = document.createElement('video');
+                    videoEl.src = src;
+                    if (poster) videoEl.poster = poster;
+                    videoEl.autoplay = true;
+                    videoEl.loop = true;
+                    videoEl.muted = true;
+                    videoEl.playsInline = true;
+                    videoEl.setAttribute('autoplay', '');
+                    videoEl.setAttribute('loop', '');
+                    videoEl.setAttribute('muted', '');
+                    videoEl.setAttribute('playsinline', '');
+                    videoEl.setAttribute('webkit-playsinline', '');
+                    videoEl.preload = 'metadata';
+                    if (videoEl.readyState >= 1 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                        entry.ratio = clampGridRatio(videoEl.videoWidth / videoEl.videoHeight);
                     } else {
-                        thumb.innerHTML =
-                            '<video src="' + escapeHtml(src) + '#t=0.1" muted playsinline webkit-playsinline preload="metadata"></video>' +
-                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
+                        videoEl.addEventListener('loadedmetadata', function () {
+                            if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                                entry.ratio = clampGridRatio(videoEl.videoWidth / videoEl.videoHeight);
+                                scheduleGridJustify();
+                            }
+                        });
                     }
+                    thumb.appendChild(videoEl);
+
+                    var videoBadge = document.createElement('span');
+                    videoBadge.className = 'sm-proj-grid-badge';
+                    videoBadge.setAttribute('aria-hidden', 'true');
+                    videoBadge.innerHTML = playIconSvg;
+                    thumb.appendChild(videoBadge);
                 } else {
-                    if (item.aspect) {
-                        applyGridAspect(thumb, item.aspect);
-                    }
                     if (poster) {
-                        thumb.innerHTML =
-                            '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
-                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
+                        var posterEl = document.createElement('img');
+                        posterEl.src = poster;
+                        posterEl.alt = item.title || '';
+                        posterEl.draggable = false;
+                        posterEl.setAttribute('nopin', 'nopin');
+                        posterEl.setAttribute('data-pin-nopin', 'true');
+                        if (!parsedAspect) {
+                            if (posterEl.complete && posterEl.naturalWidth > 0 && posterEl.naturalHeight > 0) {
+                                entry.ratio = clampGridRatio(posterEl.naturalWidth / posterEl.naturalHeight);
+                            } else {
+                                posterEl.addEventListener('load', function () {
+                                    if (posterEl.naturalWidth > 0 && posterEl.naturalHeight > 0) {
+                                        entry.ratio = clampGridRatio(posterEl.naturalWidth / posterEl.naturalHeight);
+                                        scheduleGridJustify();
+                                    }
+                                });
+                            }
+                        }
+                        thumb.appendChild(posterEl);
+
+                        var embedBadge = document.createElement('span');
+                        embedBadge.className = 'sm-proj-grid-badge';
+                        embedBadge.setAttribute('aria-hidden', 'true');
+                        embedBadge.innerHTML = playIconSvg;
+                        thumb.appendChild(embedBadge);
                     } else {
-                        thumb.innerHTML =
-                            '<div class="sm-proj-grid-placeholder">' +
-                            playIconSvg +
-                            '<span>' + escapeHtml(item.title || 'Embed') + '</span>' +
-                            '</div>';
+                        var placeholder = document.createElement('div');
+                        placeholder.className = 'sm-proj-grid-placeholder';
+                        placeholder.innerHTML = playIconSvg + '<span>' + escapeHtml(item.title || 'Embed') + '</span>';
+                        thumb.appendChild(placeholder);
                     }
                 }
 
                 card.appendChild(thumb);
-
-                function selectGridItem() {
-                    stopInertia();
-                    isScrubbing = false;
-                    virtualPos = idx;
-                    lastRenderedVirtual = idx;
-                    renderSlide(idx);
-                    closeViewAll();
-                }
-
-                card.addEventListener('click', selectGridItem);
-                card.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        selectGridItem();
-                    }
-                });
-
-                gridButtons.push(card);
-                gridEl.appendChild(card);
+                gridEntries.push(entry);
             });
+
+            layoutViewAllJustified();
         }
 
         function applyInfoTheme(theme) {
@@ -876,7 +1017,16 @@
             viewAllBtn.classList.toggle('is-active', opened);
             if (opened) {
                 gridOverlay.scrollTop = 0;
-                updateGridHighlight(currentIndex);
+                layoutViewAllJustified();
+                gridEntries.forEach(function (entry) {
+                    var vid = entry.card.querySelector('video');
+                    if (vid) vid.play().catch(function () { });
+                });
+            } else {
+                gridEntries.forEach(function (entry) {
+                    var vid = entry.card.querySelector('video');
+                    if (vid && !vid.paused) vid.pause();
+                });
             }
             syncScrollLock();
         });
@@ -886,11 +1036,7 @@
             closeViewAll();
         });
 
-        gridOverlay.addEventListener('click', function (e) {
-            if (!e.target.closest('.sm-proj-grid-item, .sm-proj-grid-close')) {
-                closeViewAll();
-            }
-        });
+        window.addEventListener('resize', scheduleGridJustify);
 
         infoBtn.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -966,7 +1112,11 @@
 
                 projectData = project;
                 items = Array.isArray(project.items) ? project.items : [];
-                headerTitleEl.textContent = project.title || initialTitle;
+                var resolvedTitle = project.title || initialTitle;
+                headerTitleEl.textContent = resolvedTitle;
+                if (gridTitleEl) {
+                    gridTitleEl.textContent = 'All ' + resolvedTitle;
+                }
 
                 setupInfoOverlay();
 
