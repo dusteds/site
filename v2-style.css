@@ -536,11 +536,12 @@ body .sm-v2-library-card,
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.08);
 }
 
-.sm-v2-library-card img {
+.sm-v2-library-card img,
+.sm-v2-library-card video {
     width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+    height: auto;
     display: block;
+    flex-shrink: 0;
 }
 
 .sm-v2-lib-card-body {
