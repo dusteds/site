@@ -57,7 +57,7 @@ body.sm-proj-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 10px 0 0 0 !important;
+    padding: 6px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -98,7 +98,7 @@ body .sm-proj-nav-btn,
     text-decoration: none;
     font-family: inherit;
     font-size: 12.6px;
-    font-weight: 420;
+    font-weight: 500;
     letter-spacing: 0.01em;
     line-height: 1;
     white-space: nowrap;
@@ -268,8 +268,8 @@ body .sm-proj-nav-btn,
 /* === НИЗ: ФИКСИРОВАННАЯ КНОПКА INFO === */
 .sm-proj-bottom-bar {
     position: fixed !important;
-    bottom: 36px !important;
-    bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: 42px !important;
+    bottom: calc(42px + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 10015 !important;
@@ -342,7 +342,7 @@ body .sm-proj-info-btn,
 
 .sm-proj-grid-header {
     position: sticky;
-    top: 10px;
+    top: 18px;
     z-index: 20;
     height: 0;
     overflow: visible;
@@ -391,7 +391,7 @@ body .sm-proj-grid-pill,
 
 .sm-proj-grid-inner {
     width: 100%;
-    padding: 40px 6px 80px 6px;
+    padding: 56px 6px 80px 6px;
     box-sizing: border-box;
 }
 
@@ -710,7 +710,7 @@ body .sm-proj-info-ok,
     .sm-proj-brand,
     .sm-proj-nav-btn {
         font-size: clamp(10.8px, 2.95vw, 12px);
-        font-weight: 420;
+        font-weight: 500;
         letter-spacing: 0.01em;
         gap: 4px;
     }
@@ -762,8 +762,8 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-bottom-bar {
-        bottom: 30px !important;
-        bottom: calc(30px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: 34px !important;
+        bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body .sm-proj-info-btn,
@@ -795,7 +795,7 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-grid-inner {
-        padding: 40px 6px 80px 6px;
+        padding: 56px 6px 80px 6px;
     }
 
     .sm-proj-info-overlay {

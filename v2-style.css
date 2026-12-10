@@ -56,7 +56,7 @@ body.sm-v2-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 10px 0 0 0 !important;
+    padding: 6px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -446,7 +446,7 @@ body .sm-v2-library-close,
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 13px;
-    font-weight: 440;
+    font-weight: 420;
     line-height: 1.15;
     letter-spacing: 0.004em;
     cursor: pointer !important;
@@ -956,6 +956,11 @@ body .sm-v2-info-ok,
     .sm-v2-index-mobile-close:hover,
     .sm-v2-library-close:hover {
         opacity: 0.45;
+    }
+
+    body .sm-v2-library-close,
+    .sm-v2-library-close {
+        font-weight: 420;
     }
 
     .sm-v2-index-track {
