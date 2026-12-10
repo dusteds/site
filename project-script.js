@@ -73,9 +73,9 @@
             '</svg>';
 
         var docIconSvg =
-            '<svg class="sm-proj-doc-icon" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M1 1H6.2L9 3.8V11H1V1Z" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
-            '<path d="M6.2 1V3.8H9" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
+            '<svg class="sm-proj-doc-icon" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M1.5 1.5H6.5L9.5 4.5V12.5H1.5V1.5Z" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
+            '<path d="M6.5 1.5V4.5H9.5" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
             '</svg>';
 
         var playIconSvg =
@@ -372,7 +372,7 @@
                 el.classList.add('is-aspect-9-16');
             } else {
                 var ratio = parsed.w / parsed.h;
-                el.style.width = 'min(calc(100% - 24px), calc((100dvh - 170px) * ' + ratio.toFixed(4) + '))';
+                el.style.width = 'min(100%, calc((100dvh - 168px) * ' + ratio.toFixed(4) + '))';
                 el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
             }
         }
@@ -390,54 +390,87 @@
                 return;
             }
 
-            var isMobile = window.innerWidth < 768;
-            var gap = 6;
+            var isMobile = window.innerWidth <= 767;
+            var parsedGutter = (projectData && projectData.gridGutter !== undefined && projectData.gridGutter !== null && projectData.gridGutter !== '')
+                ? Number(projectData.gridGutter)
+                : NaN;
+            var gap = (isFinite(parsedGutter) && parsedGutter >= 0) ? parsedGutter : 6;
             var vh = window.innerHeight || document.documentElement.clientHeight || 800;
             var targetH = isMobile
-                ? Math.max(140, Math.round(vh * 0.31))
-                : Math.max(200, Math.round(vh * 0.41));
+                ? Math.max(140, Math.round(vh * 0.30))
+                : Math.max(200, Math.round(vh * 0.42));
             var fallbackWidth = Math.max(window.innerWidth - 12, 240);
             var containerWidth = gridEl.clientWidth || fallbackWidth;
 
             var rows = [];
-            var currentRow = [];
-            var sumRatios = 0;
-
-            for (var i = 0; i < gridEntries.length; i++) {
-                var entry = gridEntries[i];
-                var projectedWidth = (sumRatios + entry.ratio) * targetH + currentRow.length * gap;
-
-                if (currentRow.length > 0 && projectedWidth > containerWidth) {
-                    var hBefore = (containerWidth - (currentRow.length - 1) * gap) / sumRatios;
-                    var hWith = (containerWidth - currentRow.length * gap) / (sumRatios + entry.ratio);
-
-                    if (Math.abs(hWith - targetH) < Math.abs(hBefore - targetH) && hWith >= targetH * 0.65) {
-                        currentRow.push(entry);
-                        sumRatios += entry.ratio;
-                        rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
-                        currentRow = [];
-                        sumRatios = 0;
-                    } else {
-                        rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
-                        currentRow = [entry];
-                        sumRatios = entry.ratio;
+            var i = 0;
+            while (i < gridEntries.length) {
+                var nextManualEnd = -1;
+                for (var k = i; k < gridEntries.length; k++) {
+                    if (gridEntries[k].rowEnd) {
+                        nextManualEnd = k;
+                        break;
                     }
+                }
+
+                if (nextManualEnd !== -1) {
+                    var manualRow = [];
+                    var manualSumRatios = 0;
+                    for (var m = i; m <= nextManualEnd; m++) {
+                        manualRow.push(gridEntries[m]);
+                        manualSumRatios += gridEntries[m].ratio;
+                    }
+                    rows.push({
+                        items: manualRow,
+                        sumRatios: manualSumRatios,
+                        full: true,
+                        manualEnd: true
+                    });
+                    i = nextManualEnd + 1;
                 } else {
-                    currentRow.push(entry);
-                    sumRatios += entry.ratio;
+                    var currentRow = [];
+                    var sumRatios = 0;
+                    while (i < gridEntries.length) {
+                        var entry = gridEntries[i];
+                        var projectedWidth = (sumRatios + entry.ratio) * targetH + currentRow.length * gap;
+
+                        if (currentRow.length > 0 && projectedWidth > containerWidth) {
+                            var hBefore = (containerWidth - (currentRow.length - 1) * gap) / sumRatios;
+                            var hWith = (containerWidth - currentRow.length * gap) / (sumRatios + entry.ratio);
+
+                            if (Math.abs(hWith - targetH) < Math.abs(hBefore - targetH) && hWith >= targetH * 0.65) {
+                                currentRow.push(entry);
+                                sumRatios += entry.ratio;
+                                rows.push({ items: currentRow, sumRatios: sumRatios, full: true, manualEnd: false });
+                                currentRow = [];
+                                sumRatios = 0;
+                                i++;
+                            } else {
+                                rows.push({ items: currentRow, sumRatios: sumRatios, full: true, manualEnd: false });
+                                currentRow = [entry];
+                                sumRatios = entry.ratio;
+                                i++;
+                            }
+                        } else {
+                            currentRow.push(entry);
+                            sumRatios += entry.ratio;
+                            i++;
+                        }
+                    }
+
+                    if (currentRow.length > 0) {
+                        var naturalWidth = sumRatios * targetH + (currentRow.length - 1) * gap;
+                        rows.push({
+                            items: currentRow,
+                            sumRatios: sumRatios,
+                            full: naturalWidth >= containerWidth * 0.78,
+                            manualEnd: false
+                        });
+                    }
                 }
             }
 
-            if (currentRow.length > 0) {
-                var naturalWidth = sumRatios * targetH + (currentRow.length - 1) * gap;
-                rows.push({
-                    items: currentRow,
-                    sumRatios: sumRatios,
-                    full: naturalWidth >= containerWidth * 0.78
-                });
-            }
-
-            var breakKey = rows.map(function (r) { return r.items.length; }).join(',') + ':' + (isMobile ? 'm' : 'd');
+            var breakKey = rows.map(function (r) { return r.items.length; }).join(',') + ':' + gap + ':' + (isMobile ? 'm' : 'd');
             var needsReparent = breakKey !== lastGridBreakKey || gridEl.children.length !== rows.length;
 
             if (needsReparent) {
@@ -450,16 +483,20 @@
                 var rowCount = rowData.items.length;
                 var availableWidth = Math.max(1, containerWidth - (rowCount - 1) * gap);
                 var rawRowH = availableWidth / rowData.sumRatios;
-                var rowHeight = rowData.full
-                    ? (rowCount === 1 ? Math.min(targetH * 1.45, rawRowH) : rawRowH)
-                    : Math.min(targetH, rawRowH);
-                var isExactFlush = rowData.full && (rowCount > 1 || rawRowH <= targetH * 1.45);
+                var rowHeight = rowData.manualEnd
+                    ? rawRowH
+                    : (rowData.full
+                        ? (rowCount === 1 ? Math.min(targetH * 1.45, rawRowH) : rawRowH)
+                        : Math.min(targetH, rawRowH));
+                var isExactFlush = rowData.manualEnd || (rowData.full && (rowCount > 1 || rawRowH <= targetH * 1.45));
                 var roundedH = Math.max(40, Math.round(rowHeight));
 
                 var rowEl = needsReparent ? document.createElement('div') : gridEl.children[rIdx];
                 if (needsReparent) {
                     rowEl.className = 'sm-proj-grid-row';
                 }
+                rowEl.style.gap = gap + 'px';
+                rowEl.style.marginBottom = (rIdx < rows.length - 1 ? gap : 0) + 'px';
 
                 var usedW = 0;
                 for (var j = 0; j < rowCount; j++) {
@@ -652,7 +689,8 @@
                 var parsedAspect = parseAspectRatio(item.aspect);
                 var entry = {
                     card: card,
-                    ratio: parsedAspect ? clampGridRatio(parsedAspect.w / parsedAspect.h) : (type === 'embed' ? 16 / 9 : 1)
+                    ratio: parsedAspect ? clampGridRatio(parsedAspect.w / parsedAspect.h) : (type === 'embed' ? 16 / 9 : 1),
+                    rowEnd: Boolean(item && item.rowEnd)
                 };
 
                 if (type === 'image') {
