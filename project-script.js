@@ -1,5 +1,6 @@
 (function () {
-    var GALLERIES_URL = 'https://dusteds.github.io/site/galleries.json';
+    var SITE_BASE_URL = 'https://dusteds.github.io/site/';
+    var GALLERIES_URL = SITE_BASE_URL + 'galleries.json';
     var LANG_STORAGE_KEY = 'sm_proj_lang';
 
     function initProjectPage() {
@@ -77,6 +78,11 @@
             '<path d="M6.2 1V3.8H9" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
             '</svg>';
 
+        var playIconSvg =
+            '<svg class="sm-proj-grid-play-icon" viewBox="0 0 8 9" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M1 0.8L7.2 4.5L1 8.2V0.8Z"/>' +
+            '</svg>';
+
         function pad(num) {
             return num < 10 ? '0' + num : '' + num;
         }
@@ -97,7 +103,10 @@
             var raw = String(url || '').trim();
             if (!raw) return '#';
             if (/^(https?:\/\/|mailto:|\/|\.)/i.test(raw)) {
-                return raw;
+                return raw.replace(/ /g, '%20');
+            }
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(raw)) {
+                return (SITE_BASE_URL + raw.replace(/^\/+/, '')).replace(/ /g, '%20');
             }
             return '#';
         }
@@ -236,7 +245,7 @@
         var inertiaRaf = null;
         var scrubStep = 34;
         var captionTimer = null;
-        var embedFrames = {};
+        var activeEmbedIndex = -1;
         var gridButtons = [];
 
         function isAnyOverlayOpen() {
@@ -340,25 +349,82 @@
             syncScrollLock();
         }
 
-        function showEmbedFrame(idx, item) {
-            var key = String(idx);
-            var frame = embedFrames[key];
-            if (!frame) {
-                var src = sanitizeUrl(item.src || item.url);
-                frame = document.createElement('iframe');
-                frame.className = 'sm-proj-embed-frame';
-                frame.src = src;
-                frame.title = item.title || (projectData && projectData.title) || 'Embed';
-                frame.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
-                frame.setAttribute('allowfullscreen', '');
-                frame.setAttribute('loading', 'lazy');
-                embedFrames[key] = frame;
-                embedWrap.appendChild(frame);
+        function clearEmbeds() {
+            if (embedWrap) {
+                var frames = embedWrap.querySelectorAll('iframe');
+                frames.forEach(function (f) {
+                    try {
+                        f.src = 'about:blank';
+                    } catch (e) { }
+                    f.remove();
+                });
+                embedWrap.innerHTML = '';
+            }
+            activeEmbedIndex = -1;
+        }
+
+        function applyEmbedAspect(el, aspectStr) {
+            if (!aspectStr) return;
+            var match = String(aspectStr).trim().match(/^(\d+(?:\.\d+)?)\s*[/:x]\s*(\d+(?:\.\d+)?)$/i);
+            if (!match) return;
+            var w = parseFloat(match[1]);
+            var h = parseFloat(match[2]);
+            if (!(w > 0 && h > 0)) return;
+
+            el.classList.add('has-aspect');
+            if (Math.abs(w - 16) < 0.01 && Math.abs(h - 9) < 0.01) {
+                el.classList.add('is-aspect-16-9');
+            } else if (Math.abs(w - 9) < 0.01 && Math.abs(h - 16) < 0.01) {
+                el.classList.add('is-aspect-9-16');
+            } else if (w >= h) {
+                el.style.width = '100%';
+                el.style.height = ((h / w) * 100).toFixed(4) + '%';
+            } else {
+                el.style.height = '100%';
+                el.style.width = ((w / h) * 100).toFixed(4) + '%';
+            }
+        }
+
+        function showEmbedSlide(idx, item) {
+            if (activeEmbedIndex === idx && embedWrap.querySelector('iframe')) {
+                return;
             }
 
-            Object.keys(embedFrames).forEach(function (k) {
-                embedFrames[k].hidden = k !== key;
-            });
+            clearEmbeds();
+
+            if (isScrubbing || inertiaRaf !== null) {
+                if (item.poster) {
+                    var previewImg = document.createElement('img');
+                    previewImg.className = 'sm-proj-embed-poster';
+                    previewImg.src = sanitizeUrl(item.poster);
+                    previewImg.alt = item.title || (projectData && projectData.title) || '';
+                    previewImg.draggable = false;
+                    applyEmbedAspect(previewImg, item.aspect);
+                    embedWrap.appendChild(previewImg);
+                }
+                return;
+            }
+
+            var src = sanitizeUrl(item.src || item.url);
+            var frame = document.createElement('iframe');
+            frame.className = 'sm-proj-embed-frame';
+            applyEmbedAspect(frame, item.aspect);
+            frame.src = src;
+            frame.title = item.title || (projectData && projectData.title) || 'Embed';
+            frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            frame.setAttribute('allowfullscreen', '');
+            frame.setAttribute('loading', 'lazy');
+            activeEmbedIndex = idx;
+            embedWrap.appendChild(frame);
+        }
+
+        function finalizeActiveEmbed() {
+            if (!items.length || isScrubbing || inertiaRaf !== null) return;
+            var item = items[currentIndex];
+            if (item && String(item.type || 'image').toLowerCase() === 'embed') {
+                showEmbedSlide(currentIndex, item);
+            }
         }
 
         function updateGridHighlight(activeIdx) {
@@ -380,8 +446,9 @@
                 if (!mainVideo.paused) mainVideo.pause();
                 mainVideo.hidden = true;
                 embedWrap.hidden = false;
-                showEmbedFrame(idx, item);
+                showEmbedSlide(idx, item);
             } else if (type === 'video') {
+                clearEmbeds();
                 mainImg.hidden = true;
                 embedWrap.hidden = true;
                 if (mainVideo.getAttribute('data-src') !== src) {
@@ -399,6 +466,7 @@
                 mainVideo.hidden = false;
                 mainVideo.play().catch(function () { });
             } else {
+                clearEmbeds();
                 if (!mainVideo.paused) mainVideo.pause();
                 mainVideo.hidden = true;
                 embedWrap.hidden = true;
@@ -417,6 +485,10 @@
             if (!items.length) return;
             var nextIndex = ((index % items.length) + items.length) % items.length;
             var changed = nextIndex !== currentIndex;
+
+            if (changed && activeEmbedIndex !== -1 && nextIndex !== activeEmbedIndex) {
+                clearEmbeds();
+            }
 
             currentIndex = nextIndex;
             var item = items[currentIndex];
@@ -441,6 +513,7 @@
             if (items.length < 2 || Math.abs(velocity) < 0.002) {
                 velocity = 0;
                 revealCaption();
+                finalizeActiveEmbed();
                 return;
             }
 
@@ -469,6 +542,7 @@
                     inertiaRaf = null;
                     velocity = 0;
                     revealCaption();
+                    finalizeActiveEmbed();
                 }
             }
 
@@ -513,11 +587,11 @@
                     if (poster) {
                         thumbInner =
                             '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
-                            '<span class="sm-proj-grid-badge">Audio</span>';
+                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
                     } else {
                         thumbInner =
                             '<div class="sm-proj-grid-placeholder">' +
-                            '<span>&#9654;</span>' +
+                            playIconSvg +
                             '<span>' + escapeHtml(item.title || 'Embed') + '</span>' +
                             '</div>';
                     }
@@ -650,6 +724,7 @@
             isScrubbing = false;
             stage.classList.remove('is-scrubbing');
             revealCaption();
+            finalizeActiveEmbed();
         });
 
         window.addEventListener('mousemove', function (e) {
@@ -801,6 +876,7 @@
             isScrubbing = false;
             stage.classList.remove('is-scrubbing');
             revealCaption();
+            finalizeActiveEmbed();
         }, { passive: true });
 
         closeBtn.addEventListener('click', function (e) {
