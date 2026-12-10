@@ -203,6 +203,14 @@ body .sm-v2-nav-btn,
     object-fit: cover;
     display: block;
     pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.14s ease;
+}
+
+.sm-v2-viewport img.is-loaded {
+    opacity: 1;
+    visibility: visible;
 }
 
 .sm-v2-caption {
@@ -211,6 +219,8 @@ body .sm-v2-nav-btn,
     justify-content: center;
     flex-wrap: nowrap;
     padding: 6px 4px;
+    min-height: 27px;
+    box-sizing: border-box;
     text-align: center;
     font-family: inherit;
     font-size: 12.6px;
@@ -363,13 +373,13 @@ body .sm-v2-thumb-item,
     display: block;
 }
 
-/* === V2: ПОЛНОЭКРАННАЯ LIBRARY === */
+/* === V2: ПОЛНОЭКРАННАЯ LIBRARY (JUSTIFIED) === */
 .sm-v2-library-overlay {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 10010 !important;
-    background: #000000;
+    background: #0a0a0a;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
@@ -388,24 +398,6 @@ body .sm-v2-thumb-item,
     transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0.06s;
 }
 
-.sm-v2-lib-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    background: #000000;
-}
-
-.sm-v2-lib-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.58;
-}
-
 .sm-v2-library-scroll-body {
     position: relative;
     z-index: 2;
@@ -416,7 +408,9 @@ body .sm-v2-thumb-item,
 .sm-v2-library-inner {
     position: relative;
     z-index: 2;
-    padding: 26px 24px 56px 24px;
+    width: 100%;
+    max-width: 100%;
+    padding: 24px 28px 64px 28px;
     box-sizing: border-box;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -465,7 +459,7 @@ body .sm-v2-library-close,
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 0 auto 64px auto;
+    margin: 0 auto 40px auto;
     max-width: 830px;
 }
 
@@ -502,103 +496,55 @@ body .sm-v2-tag-btn,
     border-color: rgba(140, 140, 140, 0.65);
 }
 
-/* 2 карточки в ряд по центру */
+/* Justified-сетка на всю ширину экрана (стиль gallery-justify) */
 .sm-v2-library-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 400px));
-    justify-content: center;
-    gap: 30px;
-    align-items: stretch;
-    max-width: 830px;
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.sm-v2-library-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 48px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 body .sm-v2-library-card,
 .sm-v2-library-card {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: block;
+    flex: 0 0 auto;
     overflow: hidden;
     text-decoration: none;
     cursor: pointer !important;
-    background: rgba(0, 0, 0, 0.52);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 2px;
+    background: transparent;
+    border: 0.6px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
     box-sizing: border-box;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: opacity 0.18s ease;
 }
 
 .sm-v2-library-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.34);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.08);
+    opacity: 0.78;
 }
 
 .sm-v2-library-card img,
 .sm-v2-library-card video {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
-    flex-shrink: 0;
-}
-
-.sm-v2-lib-card-body {
-    padding: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    flex: 1 1 auto;
-}
-
-.sm-v2-lib-card-title {
-    margin: 0;
-    font-family: 'Oswald', 'Instrument Sans', sans-serif;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.18;
-    letter-spacing: 0.02em;
-    color: #bfbfbf;
-    transition: color 0.3s ease;
-}
-
-.sm-v2-library-card:hover .sm-v2-lib-card-title {
-    color: #ffffff;
-}
-
-.sm-v2-lib-card-desc {
-    margin: 0;
-    font-size: 13.5px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #a0a0a0;
-    transition: color 0.3s ease;
-}
-
-.sm-v2-library-card:hover .sm-v2-lib-card-desc {
-    color: #d1d5db;
-}
-
-.sm-v2-lib-card-meta {
-    margin-top: auto;
-    padding-top: 8px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-
-.sm-v2-lib-card-tags {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.sm-v2-lib-card-tag {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.48);
-    letter-spacing: 0.02em;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 /* === V2: СОБСТВЕННЫЕ ЧИСТЫЕ СТИЛИ ПОДВАЛА ВНУТРИ LIBRARY === */
@@ -1028,13 +974,9 @@ body .sm-v2-info-ok,
         aspect-ratio: 1 / 1;
     }
 
-    /* Мобильная Library — чистый чёрный фон, кнопка [Close...] чуть ниже от верха */
-    .sm-v2-lib-video {
-        display: none;
-    }
-
+    /* Мобильная Library — на всю ширину на фоне #0a0a0a */
     .sm-v2-library-inner {
-        padding: 24px 14px 36px 14px;
+        padding: 16px 14px 48px 14px;
     }
 
     .sm-v2-library-header {
@@ -1049,21 +991,15 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-tags {
-        margin-bottom: 40px;
+        margin-bottom: 24px;
     }
 
     .sm-v2-library-grid {
-        grid-template-columns: 1fr;
         gap: 22px;
     }
 
-    .sm-v2-lib-card-body {
-        padding: 20px;
-    }
-
-    .sm-v2-lib-card-title {
-        font-size: 22px;
-        color: #8f8f8f;
+    .sm-v2-library-row {
+        gap: 22px;
     }
 
     /* Мобильный подвал */

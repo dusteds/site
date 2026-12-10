@@ -1,197 +1,208 @@
-document.addEventListener('DOMContentLoaded', function () {
-    var root = document.getElementById('sm-v2-gallery');
-    if (!root) return;
+(function () {
+    var isInitialized = false;
 
-    if (!document.querySelector('meta[name="pinterest"]')) {
-        var pinMeta = document.createElement('meta');
-        pinMeta.name = 'pinterest';
-        pinMeta.content = 'nopin';
-        document.head.appendChild(pinMeta);
-    }
+    function init() {
+        var root = document.getElementById('sm-v2-gallery');
+        if (!root || isInitialized || root.dataset.smV2Initialized === '1') return;
+        isInitialized = true;
+        root.dataset.smV2Initialized = '1';
 
-    var viewportContent = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-    var viewportMeta = document.querySelector('meta[name="viewport"]');
-    if (viewportMeta) {
-        viewportMeta.setAttribute('content', viewportContent);
-    } else {
-        viewportMeta = document.createElement('meta');
-        viewportMeta.name = 'viewport';
-        viewportMeta.content = viewportContent;
-        document.head.appendChild(viewportMeta);
-    }
-
-    document.addEventListener('gesturestart', function (e) {
-        e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('gesturechange', function (e) {
-        e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('touchmove', function (e) {
-        if (e.touches && e.touches.length > 1) {
-            e.preventDefault();
+        if (!document.querySelector('meta[name="pinterest"]')) {
+            var pinMeta = document.createElement('meta');
+            pinMeta.name = 'pinterest';
+            pinMeta.content = 'nopin';
+            document.head.appendChild(pinMeta);
         }
-    }, { passive: false });
 
-    var projects = [];
-    var libraryItems = [];
-    var galleriesData = null;
-    var activeTag = 'All';
-    var currentIndex = 0;
-    var isDragging = false;
-    var isScrubbing = false;
-    var isHoveringViewport = false;
-    var startX = 0;
-    var lastX = 0;
-    var lastMoveTime = 0;
-    var virtualPos = 0;
-    var lastRenderedVirtual = 0;
-    var velocity = 0;
-    var inertiaRaf = null;
-    var scrubStep = 34;
-    var captionTimer = null;
-    var autoplayTimer = null;
-    var autoplayDelay = 7000;
+        var viewportContent = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+        var viewportMeta = document.querySelector('meta[name="viewport"]');
+        if (viewportMeta) {
+            viewportMeta.setAttribute('content', viewportContent);
+        } else {
+            viewportMeta = document.createElement('meta');
+            viewportMeta.name = 'viewport';
+            viewportMeta.content = viewportContent;
+            document.head.appendChild(viewportMeta);
+        }
 
-    var SITE_BASE_URL = 'https://dusteds.github.io/site/';
-    var GALLERIES_URL = SITE_BASE_URL + 'galleries.json';
-    var libVideoSrc = SITE_BASE_URL + 'bg-video.mp4';
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        }, { passive: false });
 
-    var indexIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="2.7" x2="13" y2="2.7" stroke="currentColor" stroke-width="1"/>' +
-        '<line x1="0" y1="6.3" x2="13" y2="6.3" stroke="currentColor" stroke-width="1"/>' +
-        '</svg>';
+        document.addEventListener('gesturechange', function (e) {
+            e.preventDefault();
+        }, { passive: false });
 
-    var libraryIconSvg =
-        '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<line x1="0" y1="1.3" x2="13" y2="1.3" stroke="currentColor" stroke-width="0.95"/>' +
-        '<line x1="0" y1="4.5" x2="13" y2="4.5" stroke="currentColor" stroke-width="0.95"/>' +
-        '<line x1="0" y1="7.7" x2="13" y2="7.7" stroke="currentColor" stroke-width="0.95"/>' +
-        '</svg>';
+        document.addEventListener('touchmove', function (e) {
+            if (e.touches && e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
 
-    var docIconSvg =
-        '<svg class="sm-v2-doc-icon" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M1 1H6.2L9 3.8V11H1V1Z" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
-        '<path d="M6.2 1V3.8H9" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
-        '</svg>';
+        var projects = [];
+        var libraryItems = [];
+        var renderedLibraryEntries = [];
+        var galleriesData = null;
+        var activeTag = 'All';
+        var currentIndex = 0;
+        var isDragging = false;
+        var isScrubbing = false;
+        var isHoveringViewport = false;
+        var startX = 0;
+        var lastX = 0;
+        var lastMoveTime = 0;
+        var virtualPos = 0;
+        var lastRenderedVirtual = 0;
+        var velocity = 0;
+        var inertiaRaf = null;
+        var justifyRaf = null;
+        var lastRowBreakKey = '';
+        var scrubStep = 34;
+        var captionTimer = null;
+        var autoplayTimer = null;
+        var autoplayDelay = 7000;
 
-    var headerBar = document.createElement('header');
-    headerBar.className = 'sm-v2-header';
-    headerBar.innerHTML =
-        '<div class="sm-v2-header-left">' +
-        '<a href="https://sashamanik.com/" class="sm-v2-brand">Sashamanik.com</a>' +
-        '</div>' +
-        '<div class="sm-v2-header-center">' +
-        '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
-        indexIconSvg + '<span>Index,</span>' +
-        '</button>' +
-        '<button type="button" class="sm-v2-nav-btn" id="smV2LibraryBtn">' +
-        libraryIconSvg + '<span>Library</span>' +
-        '</button>' +
-        '</div>' +
-        '<div class="sm-v2-header-right">' +
-        '<button type="button" class="sm-v2-nav-btn" id="smV2InfoBtn">' +
-        docIconSvg +
-        '<span class="sm-v2-label-desktop">Information</span>' +
-        '<span class="sm-v2-label-mobile">Info</span>' +
-        '</button>' +
-        '</div>';
-    document.body.appendChild(headerBar);
+        var SITE_BASE_URL = 'https://dusteds.github.io/site/';
+        var GALLERIES_URL = SITE_BASE_URL + 'galleries.json';
 
-    root.innerHTML =
-        '<div class="sm-v2-stage">' +
-        '<div class="sm-v2-frame">' +
-        '<div class="sm-v2-viewport" id="smV2Viewport">' +
-        '<img id="smV2MainImg" src="" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">' +
-        '</div>' +
-        '<div class="sm-v2-caption" id="smV2Caption">' +
-        '<span class="sm-v2-count" id="smV2Count">00 of 00</span>' +
-        '<span class="sm-v2-title" id="smV2Title">LOADING...</span>' +
-        '<span class="sm-v2-desc" id="smV2Desc"></span>' +
-        '<a href="#" class="sm-v2-more" id="smV2More">[More...]</a>' +
-        '</div>' +
-        '</div>' +
-        '</div>';
+        var indexIconSvg =
+            '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<line x1="0" y1="2.7" x2="13" y2="2.7" stroke="currentColor" stroke-width="1"/>' +
+            '<line x1="0" y1="6.3" x2="13" y2="6.3" stroke="currentColor" stroke-width="1"/>' +
+            '</svg>';
 
-    var indexOverlay = document.createElement('div');
-    indexOverlay.className = 'sm-v2-index-overlay';
-    indexOverlay.id = 'smV2IndexOverlay';
-    indexOverlay.innerHTML =
-        '<div class="sm-v2-index-sheet" id="smV2IndexSheet">' +
-        '<div class="sm-v2-index-mobile-bar" id="smV2IndexMobileBar">' +
-        '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">Index&nbsp;&nbsp;[Close...]</button>' +
-        '</div>' +
-        '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
-        '</div>';
-    document.body.appendChild(indexOverlay);
+        var libraryIconSvg =
+            '<svg class="sm-v2-icon" viewBox="0 0 13 9" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<line x1="0" y1="1.3" x2="13" y2="1.3" stroke="currentColor" stroke-width="0.95"/>' +
+            '<line x1="0" y1="4.5" x2="13" y2="4.5" stroke="currentColor" stroke-width="0.95"/>' +
+            '<line x1="0" y1="7.7" x2="13" y2="7.7" stroke="currentColor" stroke-width="0.95"/>' +
+            '</svg>';
 
-    var libraryOverlay = document.createElement('div');
-    libraryOverlay.className = 'sm-v2-library-overlay';
-    libraryOverlay.id = 'smV2LibraryOverlay';
-    libraryOverlay.innerHTML =
-        '<div class="sm-v2-lib-bg">' +
-        '<video class="sm-v2-lib-video" id="smV2LibVideo" loop muted playsinline preload="metadata">' +
-        '<source src="' + libVideoSrc + '" type="video/mp4">' +
-        '</video>' +
-        '</div>' +
-        '<div class="sm-v2-library-scroll-body" id="smV2LibraryScrollBody">' +
-        '<div class="sm-v2-library-inner">' +
-        '<div class="sm-v2-library-header">' +
-        '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;[Close...]</button>' +
-        '</div>' +
-        '<div class="sm-v2-library-tags is-empty" id="smV2LibraryTags"></div>' +
-        '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
-        '</div>' +
-        '<div class="sm-v2-library-footer" id="smV2LibraryFooter"></div>' +
-        '</div>';
-    document.body.appendChild(libraryOverlay);
+        var docIconSvg =
+            '<svg class="sm-v2-doc-icon" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M1 1H6.2L9 3.8V11H1V1Z" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
+            '<path d="M6.2 1V3.8H9" stroke="currentColor" stroke-width="1" stroke-linejoin="miter"/>' +
+            '</svg>';
 
-    var infoOverlay = document.createElement('div');
-    infoOverlay.className = 'sm-v2-info-overlay';
-    infoOverlay.id = 'smV2InfoOverlay';
-    infoOverlay.innerHTML =
-        '<div class="sm-v2-info-card" id="smV2InfoCard">' +
-        '<div class="sm-v2-info-col-title">' +
-        docIconSvg + '<span>Information</span>' +
-        '</div>' +
-        '<div class="sm-v2-info-col-main">' +
-        '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive. Practice spanning visual direction, art, sound design and experimental media.</p>' +
-        '<hr>' +
-        '<p><b>Archive &amp; Updates</b><br>Selected works, visual studies and audio releases.</p>' +
-        '</div>' +
-        '<div class="sm-v2-info-col-links">' +
-        '<a href="https://sashamanik.com/blog">Blog &#8599;</a>' +
-        '<a href="mailto:hello@sashamanik.com">Contact &#8599;</a>' +
-        '</div>' +
-        '<div class="sm-v2-info-col-close">' +
-        '<button type="button" class="sm-v2-info-ok" id="smV2InfoClose">OK</button>' +
-        '</div>' +
-        '</div>';
-    document.body.appendChild(infoOverlay);
+        var headerBar = document.createElement('header');
+        headerBar.className = 'sm-v2-header';
+        headerBar.innerHTML =
+            '<div class="sm-v2-header-left">' +
+            '<a href="https://sashamanik.com/" class="sm-v2-brand">Sashamanik.com</a>' +
+            '</div>' +
+            '<div class="sm-v2-header-center">' +
+            '<button type="button" class="sm-v2-nav-btn" id="smV2IndexBtn">' +
+            indexIconSvg + '<span>Index,</span>' +
+            '</button>' +
+            '<button type="button" class="sm-v2-nav-btn" id="smV2LibraryBtn">' +
+            libraryIconSvg + '<span>Library</span>' +
+            '</button>' +
+            '</div>' +
+            '<div class="sm-v2-header-right">' +
+            '<button type="button" class="sm-v2-nav-btn" id="smV2InfoBtn">' +
+            docIconSvg +
+            '<span class="sm-v2-label-desktop">Information</span>' +
+            '<span class="sm-v2-label-mobile">Info</span>' +
+            '</button>' +
+            '</div>';
+        document.body.appendChild(headerBar);
 
-    var viewport = document.getElementById('smV2Viewport');
-    var mainImg = document.getElementById('smV2MainImg');
-    var captionEl = document.getElementById('smV2Caption');
-    var countEl = document.getElementById('smV2Count');
-    var titleEl = document.getElementById('smV2Title');
-    var descEl = document.getElementById('smV2Desc');
-    var moreEl = document.getElementById('smV2More');
-    var indexBtn = document.getElementById('smV2IndexBtn');
-    var indexSheet = document.getElementById('smV2IndexSheet');
-    var indexTrack = document.getElementById('smV2IndexTrack');
-    var indexMobileClose = document.getElementById('smV2IndexMobileClose');
-    var libraryBtn = document.getElementById('smV2LibraryBtn');
-    var libraryScrollBody = document.getElementById('smV2LibraryScrollBody');
-    var libraryClose = document.getElementById('smV2LibraryClose');
-    var libraryTags = document.getElementById('smV2LibraryTags');
-    var libraryGrid = document.getElementById('smV2LibraryGrid');
-    var libraryFooter = document.getElementById('smV2LibraryFooter');
-    var libVideo = document.getElementById('smV2LibVideo');
-    var infoBtn = document.getElementById('smV2InfoBtn');
-    var infoCard = document.getElementById('smV2InfoCard');
-    var infoClose = document.getElementById('smV2InfoClose');
+        root.innerHTML =
+            '<div class="sm-v2-stage">' +
+            '<div class="sm-v2-frame">' +
+            '<div class="sm-v2-viewport" id="smV2Viewport">' +
+            '<img id="smV2MainImg" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">' +
+            '</div>' +
+            '<div class="sm-v2-caption is-hidden" id="smV2Caption">' +
+            '<span class="sm-v2-count" id="smV2Count"></span>' +
+            '<span class="sm-v2-title" id="smV2Title"></span>' +
+            '<span class="sm-v2-desc" id="smV2Desc"></span>' +
+            '<a href="#" class="sm-v2-more" id="smV2More" hidden>[More...]</a>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+
+        var indexOverlay = document.createElement('div');
+        indexOverlay.className = 'sm-v2-index-overlay';
+        indexOverlay.id = 'smV2IndexOverlay';
+        indexOverlay.innerHTML =
+            '<div class="sm-v2-index-sheet" id="smV2IndexSheet">' +
+            '<div class="sm-v2-index-mobile-bar" id="smV2IndexMobileBar">' +
+            '<button type="button" class="sm-v2-index-mobile-close" id="smV2IndexMobileClose">Index&nbsp;&nbsp;[Close...]</button>' +
+            '</div>' +
+            '<div class="sm-v2-index-track" id="smV2IndexTrack"></div>' +
+            '</div>';
+        document.body.appendChild(indexOverlay);
+
+        var libraryOverlay = document.createElement('div');
+        libraryOverlay.className = 'sm-v2-library-overlay';
+        libraryOverlay.id = 'smV2LibraryOverlay';
+        libraryOverlay.innerHTML =
+            '<div class="sm-v2-library-scroll-body" id="smV2LibraryScrollBody">' +
+            '<div class="sm-v2-library-inner">' +
+            '<div class="sm-v2-library-header">' +
+            '<button type="button" class="sm-v2-library-close" id="smV2LibraryClose">Library&nbsp;&nbsp;[Close...]</button>' +
+            '</div>' +
+            '<div class="sm-v2-library-tags is-empty" id="smV2LibraryTags"></div>' +
+            '<div class="sm-v2-library-grid" id="smV2LibraryGrid"></div>' +
+            '</div>' +
+            '<div class="sm-v2-library-footer" id="smV2LibraryFooter"></div>' +
+            '</div>';
+        document.body.appendChild(libraryOverlay);
+
+        var infoOverlay = document.createElement('div');
+        infoOverlay.className = 'sm-v2-info-overlay';
+        infoOverlay.id = 'smV2InfoOverlay';
+        infoOverlay.innerHTML =
+            '<div class="sm-v2-info-card" id="smV2InfoCard">' +
+            '<div class="sm-v2-info-col-title">' +
+            docIconSvg + '<span>Information</span>' +
+            '</div>' +
+            '<div class="sm-v2-info-col-main">' +
+            '<p>Sasha Manik — multidisciplinary visual artist, sound &amp; digital archive. Practice spanning visual direction, art, sound design and experimental media.</p>' +
+            '<hr>' +
+            '<p><b>Archive &amp; Updates</b><br>Selected works, visual studies and audio releases.</p>' +
+            '</div>' +
+            '<div class="sm-v2-info-col-links">' +
+            '<a href="https://sashamanik.com/blog">Blog &#8599;</a>' +
+            '<a href="mailto:hello@sashamanik.com">Contact &#8599;</a>' +
+            '</div>' +
+            '<div class="sm-v2-info-col-close">' +
+            '<button type="button" class="sm-v2-info-ok" id="smV2InfoClose">OK</button>' +
+            '</div>' +
+            '</div>';
+        document.body.appendChild(infoOverlay);
+
+        var viewport = document.getElementById('smV2Viewport');
+        var mainImg = document.getElementById('smV2MainImg');
+        var captionEl = document.getElementById('smV2Caption');
+        var countEl = document.getElementById('smV2Count');
+        var titleEl = document.getElementById('smV2Title');
+        var descEl = document.getElementById('smV2Desc');
+        var moreEl = document.getElementById('smV2More');
+        var indexBtn = document.getElementById('smV2IndexBtn');
+        var indexSheet = document.getElementById('smV2IndexSheet');
+        var indexTrack = document.getElementById('smV2IndexTrack');
+        var indexMobileClose = document.getElementById('smV2IndexMobileClose');
+        var libraryBtn = document.getElementById('smV2LibraryBtn');
+        var libraryScrollBody = document.getElementById('smV2LibraryScrollBody');
+        var libraryClose = document.getElementById('smV2LibraryClose');
+        var libraryTags = document.getElementById('smV2LibraryTags');
+        var libraryGrid = document.getElementById('smV2LibraryGrid');
+        var libraryFooter = document.getElementById('smV2LibraryFooter');
+        var infoBtn = document.getElementById('smV2InfoBtn');
+        var infoCard = document.getElementById('smV2InfoCard');
+        var infoClose = document.getElementById('smV2InfoClose');
+
+        mainImg.addEventListener('load', function () {
+            if (mainImg.getAttribute('src')) {
+                mainImg.classList.add('is-loaded');
+            }
+        });
+
+        mainImg.addEventListener('error', function () {
+            mainImg.classList.remove('is-loaded');
+        });
 
     function isAnyOverlayOpen() {
         return (
@@ -457,9 +468,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function closeLibrary() {
         libraryOverlay.classList.remove('is-open');
         libraryBtn.classList.remove('is-active');
-        if (libVideo && !libVideo.paused) {
-            libVideo.pause();
-        }
         syncScrollLock();
     }
 
@@ -470,12 +478,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function applySlideContent(item, idx) {
-        mainImg.src = item.img;
+        if (mainImg.getAttribute('src') !== item.img) {
+            mainImg.src = item.img;
+        }
+        if (mainImg.complete && mainImg.naturalWidth > 0) {
+            mainImg.classList.add('is-loaded');
+        } else {
+            mainImg.classList.remove('is-loaded');
+        }
         mainImg.alt = item.title;
         countEl.textContent = pad(idx + 1) + ' of ' + pad(projects.length);
         titleEl.textContent = item.title;
         descEl.textContent = item.desc ? ', ' + item.desc : '';
         moreEl.href = item.link;
+        moreEl.hidden = false;
     }
 
     function renderSlide(index, animate) {
@@ -652,8 +668,120 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function clampRatio(r) {
+        if (!isFinite(r) || r <= 0) return 1;
+        return Math.max(0.2, Math.min(5, r));
+    }
+
+    function layoutLibraryJustified() {
+        justifyRaf = null;
+        if (!renderedLibraryEntries.length) {
+            libraryGrid.innerHTML = '';
+            lastRowBreakKey = '';
+            return;
+        }
+
+        var isMobile = window.innerWidth < 768;
+        var gap = isMobile ? 22 : 48;
+        var targetH = isMobile
+            ? Math.max(150, Math.min(210, Math.round(window.innerHeight * 0.22)))
+            : Math.max(140, Math.min(170, Math.round(window.innerHeight * 0.17)));
+        var fallbackWidth = Math.max(window.innerWidth - (isMobile ? 28 : 56), 220);
+        var containerWidth = libraryGrid.clientWidth || fallbackWidth;
+
+        var rows = [];
+        var currentRow = [];
+        var sumRatios = 0;
+
+        for (var i = 0; i < renderedLibraryEntries.length; i++) {
+            var entry = renderedLibraryEntries[i];
+            var projectedWidth = (sumRatios + entry.ratio) * targetH + currentRow.length * gap;
+
+            if (currentRow.length > 0 && projectedWidth > containerWidth) {
+                var hBefore = (containerWidth - (currentRow.length - 1) * gap) / sumRatios;
+                var hWith = (containerWidth - currentRow.length * gap) / (sumRatios + entry.ratio);
+
+                if (Math.abs(hWith - targetH) < Math.abs(hBefore - targetH) && hWith >= targetH * 0.65) {
+                    currentRow.push(entry);
+                    sumRatios += entry.ratio;
+                    rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
+                    currentRow = [];
+                    sumRatios = 0;
+                } else {
+                    rows.push({ items: currentRow, sumRatios: sumRatios, full: true });
+                    currentRow = [entry];
+                    sumRatios = entry.ratio;
+                }
+            } else {
+                currentRow.push(entry);
+                sumRatios += entry.ratio;
+            }
+        }
+
+        if (currentRow.length > 0) {
+            var naturalWidth = sumRatios * targetH + (currentRow.length - 1) * gap;
+            rows.push({
+                items: currentRow,
+                sumRatios: sumRatios,
+                full: naturalWidth > containerWidth
+            });
+        }
+
+        var breakKey = rows.map(function (r) { return r.items.length; }).join(',') + ':' + (isMobile ? 'm' : 'd');
+        var needsReparent = breakKey !== lastRowBreakKey || libraryGrid.children.length !== rows.length;
+
+        if (needsReparent) {
+            lastRowBreakKey = breakKey;
+            libraryGrid.innerHTML = '';
+        }
+
+        for (var rIdx = 0; rIdx < rows.length; rIdx++) {
+            var rowData = rows[rIdx];
+            var rowCount = rowData.items.length;
+            var availableWidth = Math.max(1, containerWidth - (rowCount - 1) * gap);
+            var rawRowH = availableWidth / rowData.sumRatios;
+            var rowHeight = rowData.full
+                ? (rowCount === 1 ? Math.min(targetH * 1.45, rawRowH) : rawRowH)
+                : targetH;
+            var isExactFlush = rowData.full && (rowCount > 1 || rawRowH <= targetH * 1.45);
+            var roundedH = Math.max(40, Math.round(rowHeight));
+
+            var rowEl = needsReparent ? document.createElement('div') : libraryGrid.children[rIdx];
+            if (needsReparent) {
+                rowEl.className = 'sm-v2-library-row';
+            }
+
+            var usedW = 0;
+            for (var j = 0; j < rowCount; j++) {
+                var itemEntry = rowData.items[j];
+                var itemW = (isExactFlush && j === rowCount - 1)
+                    ? Math.max(1, availableWidth - usedW)
+                    : Math.max(1, Math.round(itemEntry.ratio * rowHeight));
+                usedW += itemW;
+
+                itemEntry.card.style.width = itemW + 'px';
+                itemEntry.card.style.height = roundedH + 'px';
+
+                if (needsReparent) {
+                    rowEl.appendChild(itemEntry.card);
+                }
+            }
+
+            if (needsReparent) {
+                libraryGrid.appendChild(rowEl);
+            }
+        }
+    }
+
+    function scheduleJustifyLayout() {
+        if (justifyRaf !== null) return;
+        justifyRaf = requestAnimationFrame(layoutLibraryJustified);
+    }
+
     function renderLibraryCards() {
         libraryGrid.innerHTML = '';
+        renderedLibraryEntries = [];
+        lastRowBreakKey = '';
 
         var activeTagKey = activeTag.toLowerCase();
         var filtered = activeTag === 'All'
@@ -668,33 +796,65 @@ document.addEventListener('DOMContentLoaded', function () {
             var card = document.createElement('a');
             card.className = 'sm-v2-library-card';
             card.href = item.link;
+            if (item.title) {
+                card.title = item.fullDesc ? item.title + ' — ' + item.fullDesc : item.title;
+            }
 
-            var mediaHtml = item.mediaType === 'video'
-                ? '<video src="' + escapeHtml(item.src) + '"' + (item.poster ? ' poster="' + escapeHtml(item.poster) + '"' : '') + ' autoplay loop muted playsinline webkit-playsinline preload="metadata"></video>'
-                : '<img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">';
+            var entry = {
+                card: card,
+                ratio: 1
+            };
 
-            var tagsHtml = item.tags.length
-                ? '<div class="sm-v2-lib-card-meta"><span class="sm-v2-lib-card-tags">' +
-                item.tags.map(function (t) {
-                    return '<span class="sm-v2-lib-card-tag">#' + escapeHtml(t) + '</span>';
-                }).join('') +
-                '</span></div>'
-                : '';
+            var mediaEl;
+            if (item.mediaType === 'video') {
+                mediaEl = document.createElement('video');
+                mediaEl.src = item.src;
+                if (item.poster) mediaEl.poster = item.poster;
+                mediaEl.autoplay = true;
+                mediaEl.loop = true;
+                mediaEl.muted = true;
+                mediaEl.playsInline = true;
+                mediaEl.setAttribute('autoplay', '');
+                mediaEl.setAttribute('loop', '');
+                mediaEl.setAttribute('muted', '');
+                mediaEl.setAttribute('playsinline', '');
+                mediaEl.setAttribute('webkit-playsinline', '');
+                mediaEl.preload = 'metadata';
+                if (mediaEl.readyState >= 1 && mediaEl.videoWidth > 0 && mediaEl.videoHeight > 0) {
+                    entry.ratio = clampRatio(mediaEl.videoWidth / mediaEl.videoHeight);
+                } else {
+                    mediaEl.addEventListener('loadedmetadata', function () {
+                        if (mediaEl.videoWidth > 0 && mediaEl.videoHeight > 0) {
+                            entry.ratio = clampRatio(mediaEl.videoWidth / mediaEl.videoHeight);
+                            scheduleJustifyLayout();
+                        }
+                    });
+                }
+            } else {
+                mediaEl = document.createElement('img');
+                mediaEl.src = item.src;
+                mediaEl.alt = item.title || '';
+                mediaEl.loading = 'lazy';
+                mediaEl.draggable = false;
+                mediaEl.setAttribute('nopin', 'nopin');
+                mediaEl.setAttribute('data-pin-nopin', 'true');
+                if (mediaEl.complete && mediaEl.naturalWidth > 0 && mediaEl.naturalHeight > 0) {
+                    entry.ratio = clampRatio(mediaEl.naturalWidth / mediaEl.naturalHeight);
+                } else {
+                    mediaEl.addEventListener('load', function () {
+                        if (mediaEl.naturalWidth > 0 && mediaEl.naturalHeight > 0) {
+                            entry.ratio = clampRatio(mediaEl.naturalWidth / mediaEl.naturalHeight);
+                            scheduleJustifyLayout();
+                        }
+                    });
+                }
+            }
 
-            var descHtml = item.fullDesc
-                ? '<p class="sm-v2-lib-card-desc">' + escapeHtml(item.fullDesc) + '</p>'
-                : '';
-
-            card.innerHTML =
-                mediaHtml +
-                '<div class="sm-v2-lib-card-body">' +
-                '<h3 class="sm-v2-lib-card-title">' + escapeHtml(item.title) + '</h3>' +
-                descHtml +
-                tagsHtml +
-                '</div>';
-
-            libraryGrid.appendChild(card);
+            card.appendChild(mediaEl);
+            renderedLibraryEntries.push(entry);
         });
+
+        layoutLibraryJustified();
     }
 
     function buildLibraryTags() {
@@ -934,14 +1094,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (opened) {
             libraryOverlay.scrollTop = 0;
             initFooterForm();
-            if (libVideo && window.innerWidth >= 768) {
-                libVideo.play().catch(function () { });
-            }
-        } else if (libVideo && !libVideo.paused) {
-            libVideo.pause();
+            scheduleJustifyLayout();
         }
         syncScrollLock();
     });
+
+    window.addEventListener('resize', scheduleJustifyLayout);
 
     libraryClose.addEventListener('click', closeLibrary);
 
@@ -1039,11 +1197,10 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (projects.length) {
-                var randomStart = Math.floor(Math.random() * projects.length);
-                virtualPos = randomStart;
-                lastRenderedVirtual = randomStart;
+                virtualPos = 0;
+                lastRenderedVirtual = 0;
                 buildCollections();
-                renderSlide(randomStart, false);
+                renderSlide(0, true);
                 resetAutoplay();
             } else {
                 refreshLibrary();
@@ -1052,4 +1209,11 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (err) {
             console.log('V2 RSS Error:', err);
         });
-});
+    }
+
+    if (document.readyState !== 'loading') {
+        init();
+    } else {
+        document.addEventListener('DOMContentLoaded', init);
+    }
+})();
