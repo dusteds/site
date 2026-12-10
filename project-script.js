@@ -166,10 +166,10 @@
         gridOverlay.id = 'smProjGridOverlay';
         gridOverlay.innerHTML =
             '<div class="sm-proj-grid-header">' +
-            '<div class="sm-proj-grid-pill">' +
+            '<button type="button" class="sm-proj-grid-pill" id="smProjGridClose">' +
             '<span class="sm-proj-grid-title" id="smProjGridTitle">All ' + escapeHtml(initialTitle) + '</span>' +
-            '<button type="button" class="sm-proj-grid-close" id="smProjGridClose">[Close...]</button>' +
-            '</div>' +
+            '<span>[Close...]</span>' +
+            '</button>' +
             '</div>' +
             '<div class="sm-proj-grid-scroll-body" id="smProjGridScrollBody">' +
             '<div class="sm-proj-grid-inner">' +

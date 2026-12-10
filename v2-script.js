@@ -174,6 +174,7 @@
         document.body.appendChild(infoOverlay);
 
         var viewport = document.getElementById('smV2Viewport');
+        var brandLink = headerBar.querySelector('.sm-v2-brand');
         var mainImg = document.getElementById('smV2MainImg');
         var captionEl = document.getElementById('smV2Caption');
         var countEl = document.getElementById('smV2Count');
@@ -399,16 +400,6 @@
             return encodeMediaPath(raw);
         }
         return encodeMediaPath(SITE_BASE_URL + raw.replace(/^\.\//, '').replace(/^\/+/, ''));
-    }
-
-    function shuffleArray(list) {
-        for (var i = list.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var temp = list[i];
-            list[i] = list[j];
-            list[j] = temp;
-        }
-        return list;
     }
 
     function getMediaFileName(url) {
@@ -1111,6 +1102,28 @@
         startInertia();
     });
 
+    if (brandLink) {
+        brandLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            closeIndex();
+            closeLibrary();
+            closeInfo();
+            stopInertia();
+            isScrubbing = false;
+            if (!projects.length) return;
+            var nextRandom = 0;
+            if (projects.length > 1) {
+                do {
+                    nextRandom = Math.floor(Math.random() * projects.length);
+                } while (nextRandom === currentIndex);
+            }
+            virtualPos = nextRandom;
+            lastRenderedVirtual = nextRandom;
+            renderSlide(nextRandom, true);
+            resetAutoplay();
+        });
+    }
+
     indexBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         stopInertia();
@@ -1250,11 +1263,11 @@
             });
 
             if (projects.length) {
-                shuffleArray(projects);
-                virtualPos = 0;
-                lastRenderedVirtual = 0;
                 buildCollections();
-                renderSlide(0, true);
+                var startIdx = Math.floor(Math.random() * projects.length);
+                virtualPos = startIdx;
+                lastRenderedVirtual = startIdx;
+                renderSlide(startIdx, false);
                 resetAutoplay();
             } else {
                 refreshLibrary();
