@@ -56,7 +56,7 @@ body.sm-v2-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 6px 0 0 0 !important;
+    padding: 10px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;

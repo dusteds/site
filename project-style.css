@@ -57,7 +57,7 @@ body.sm-proj-lock-scroll {
     transform: translateX(-50%) !important;
     width: min(33vw, calc((100vh - 96px) * 0.916), 92vw) !important;
     z-index: 10000 !important;
-    padding: 6px 0 0 0 !important;
+    padding: 13px 0 0 0 !important;
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
@@ -151,7 +151,7 @@ body .sm-proj-nav-btn,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 58px 4vw 106px 4vw;
+    padding: 46px 3vw 74px 3vw;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -231,7 +231,7 @@ body .sm-proj-nav-btn,
     position: relative;
     z-index: 2;
     width: min(100%, 440px);
-    height: min(352px, calc(100dvh - 164px));
+    height: min(352px, calc(100dvh - 120px));
     max-width: 100%;
     max-height: 100%;
     border: 0;
@@ -255,21 +255,21 @@ body .sm-proj-nav-btn,
 
 .sm-proj-embed-frame.is-aspect-16-9,
 .sm-proj-embed-poster.is-aspect-16-9 {
-    width: min(100%, calc((100dvh - 164px) * 16 / 9));
+    width: min(100%, calc((100dvh - 120px) * 16 / 9));
     aspect-ratio: 16 / 9;
 }
 
 .sm-proj-embed-frame.is-aspect-9-16,
 .sm-proj-embed-poster.is-aspect-9-16 {
-    width: min(100%, calc((100dvh - 164px) * 9 / 16));
+    width: min(100%, calc((100dvh - 120px) * 9 / 16));
     aspect-ratio: 9 / 16;
 }
 
 /* === НИЗ: ФИКСИРОВАННАЯ КНОПКА INFO === */
 .sm-proj-bottom-bar {
     position: fixed !important;
-    bottom: 42px !important;
-    bottom: calc(42px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: 34px !important;
+    bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 10015 !important;
@@ -292,7 +292,7 @@ body .sm-proj-info-btn,
     padding: 2px 5px 2px 3.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 12px;
+    font-size: 12.6px;
     font-weight: 500;
     line-height: 0.78;
     letter-spacing: 0.01em;
@@ -342,7 +342,7 @@ body .sm-proj-info-btn,
 
 .sm-proj-grid-header {
     position: sticky;
-    top: 18px;
+    top: 22px;
     z-index: 20;
     height: 0;
     overflow: visible;
@@ -391,7 +391,7 @@ body .sm-proj-grid-pill,
 
 .sm-proj-grid-inner {
     width: 100%;
-    padding: 56px 6px 80px 6px;
+    padding: 74px 16px 80px 16px;
     box-sizing: border-box;
 }
 
@@ -721,7 +721,7 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-stage {
-        padding: 46px 12px 90px 12px;
+        padding: 42px 10px 72px 10px;
     }
 
     .sm-proj-frame,
@@ -743,7 +743,7 @@ body .sm-proj-info-ok,
 
     .sm-proj-embed-frame,
     .sm-proj-embed-poster {
-        height: min(352px, calc(100dvh - 136px));
+        height: min(352px, calc(100dvh - 114px));
     }
 
     .sm-proj-embed-frame.has-aspect,
@@ -753,17 +753,17 @@ body .sm-proj-info-ok,
 
     .sm-proj-embed-frame.is-aspect-16-9,
     .sm-proj-embed-poster.is-aspect-16-9 {
-        width: min(100%, calc((100dvh - 136px) * 16 / 9));
+        width: min(100%, calc((100dvh - 114px) * 16 / 9));
     }
 
     .sm-proj-embed-frame.is-aspect-9-16,
     .sm-proj-embed-poster.is-aspect-9-16 {
-        width: min(100%, calc((100dvh - 136px) * 9 / 16));
+        width: min(100%, calc((100dvh - 114px) * 9 / 16));
     }
 
     .sm-proj-bottom-bar {
-        bottom: 34px !important;
-        bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: 28px !important;
+        bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body .sm-proj-info-btn,
@@ -795,7 +795,7 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-grid-inner {
-        padding: 56px 6px 80px 6px;
+        padding: 66px 10px 72px 10px;
     }
 
     .sm-proj-info-overlay {
