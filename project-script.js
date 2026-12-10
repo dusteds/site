@@ -83,10 +83,6 @@
             '<path d="M1 0.8L7.2 4.5L1 8.2V0.8Z"/>' +
             '</svg>';
 
-        function pad(num) {
-            return num < 10 ? '0' + num : '' + num;
-        }
-
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -149,14 +145,10 @@
             '<div class="sm-proj-stage" id="smProjStage">' +
             '<div class="sm-proj-frame" id="smProjFrame">' +
             '<div class="sm-proj-viewport" id="smProjViewport">' +
+            '<div class="sm-proj-status" id="smProjStatus">LOADING...</div>' +
             '<img class="sm-proj-media" id="smProjMainImg" src="" alt="" draggable="false" nopin="nopin" data-pin-nopin="true" hidden>' +
             '<video class="sm-proj-media" id="smProjMainVideo" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video>' +
             '<div class="sm-proj-embed-wrap" id="smProjEmbedWrap" hidden></div>' +
-            '</div>' +
-            '<div class="sm-proj-caption" id="smProjCaption">' +
-            '<span class="sm-proj-count" id="smProjCount">00 of 00</span>' +
-            '<span class="sm-proj-frame-title" id="smProjFrameTitle">LOADING...</span>' +
-            '<span class="sm-proj-frame-desc" id="smProjFrameDesc"></span>' +
             '</div>' +
             '</div>' +
             '</div>';
@@ -165,7 +157,7 @@
         bottomBar.className = 'sm-proj-bottom-bar';
         bottomBar.innerHTML =
             '<button type="button" class="sm-proj-info-btn" id="smProjInfoBtn">' +
-            docIconSvg + '<span>Info</span>' +
+            '<span>Info</span>' + docIconSvg +
             '</button>';
         document.body.appendChild(bottomBar);
 
@@ -210,13 +202,10 @@
         var viewAllBtn = document.getElementById('smProjViewAllBtn');
         var stage = document.getElementById('smProjStage');
         var viewport = document.getElementById('smProjViewport');
+        var statusEl = document.getElementById('smProjStatus');
         var mainImg = document.getElementById('smProjMainImg');
         var mainVideo = document.getElementById('smProjMainVideo');
         var embedWrap = document.getElementById('smProjEmbedWrap');
-        var captionEl = document.getElementById('smProjCaption');
-        var countEl = document.getElementById('smProjCount');
-        var frameTitleEl = document.getElementById('smProjFrameTitle');
-        var frameDescEl = document.getElementById('smProjFrameDesc');
         var infoBtn = document.getElementById('smProjInfoBtn');
         var gridScrollBody = document.getElementById('smProjGridScrollBody');
         var gridClose = document.getElementById('smProjGridClose');
@@ -244,7 +233,6 @@
         var velocity = 0;
         var inertiaRaf = null;
         var scrubStep = 34;
-        var captionTimer = null;
         var activeEmbedIndex = -1;
         var gridButtons = [];
 
@@ -319,16 +307,6 @@
         attachElasticPull(gridOverlay, gridScrollBody);
         attachElasticPull(infoOverlay, infoCard);
 
-        function hideCaption() {
-            clearTimeout(captionTimer);
-            captionEl.classList.add('is-hidden');
-        }
-
-        function revealCaption() {
-            clearTimeout(captionTimer);
-            captionEl.classList.remove('is-hidden');
-        }
-
         function stopInertia() {
             if (inertiaRaf !== null) {
                 cancelAnimationFrame(inertiaRaf);
@@ -363,25 +341,43 @@
             activeEmbedIndex = -1;
         }
 
-        function applyEmbedAspect(el, aspectStr) {
-            if (!aspectStr) return;
+        function parseAspectRatio(aspectStr) {
+            if (!aspectStr) return null;
             var match = String(aspectStr).trim().match(/^(\d+(?:\.\d+)?)\s*[/:x]\s*(\d+(?:\.\d+)?)$/i);
-            if (!match) return;
+            if (!match) return null;
             var w = parseFloat(match[1]);
             var h = parseFloat(match[2]);
-            if (!(w > 0 && h > 0)) return;
+            if (!(w > 0 && h > 0)) return null;
+            return { w: w, h: h };
+        }
+
+        function applyEmbedAspect(el, aspectStr) {
+            var parsed = parseAspectRatio(aspectStr);
+            if (!parsed) return;
 
             el.classList.add('has-aspect');
-            if (Math.abs(w - 16) < 0.01 && Math.abs(h - 9) < 0.01) {
+            if (Math.abs(parsed.w - 16) < 0.01 && Math.abs(parsed.h - 9) < 0.01) {
                 el.classList.add('is-aspect-16-9');
-            } else if (Math.abs(w - 9) < 0.01 && Math.abs(h - 16) < 0.01) {
+            } else if (Math.abs(parsed.w - 9) < 0.01 && Math.abs(parsed.h - 16) < 0.01) {
                 el.classList.add('is-aspect-9-16');
-            } else if (w >= h) {
-                el.style.width = '100%';
-                el.style.height = ((h / w) * 100).toFixed(4) + '%';
             } else {
-                el.style.height = '100%';
-                el.style.width = ((w / h) * 100).toFixed(4) + '%';
+                var ratio = parsed.w / parsed.h;
+                el.style.width = 'min(calc(100% - 24px), calc((100dvh - 170px) * ' + ratio.toFixed(4) + '))';
+                el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
+            }
+        }
+
+        function applyGridAspect(el, aspectStr) {
+            var parsed = parseAspectRatio(aspectStr);
+            if (!parsed) return;
+
+            el.classList.add('has-aspect');
+            if (Math.abs(parsed.w - 16) < 0.01 && Math.abs(parsed.h - 9) < 0.01) {
+                el.classList.add('is-aspect-16-9');
+            } else if (Math.abs(parsed.w - 9) < 0.01 && Math.abs(parsed.h - 16) < 0.01) {
+                el.classList.add('is-aspect-9-16');
+            } else {
+                el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
             }
         }
 
@@ -438,6 +434,7 @@
             var src = sanitizeUrl(item.src || item.url || item.img);
             var isEmbed = type === 'embed';
 
+            statusEl.hidden = true;
             stage.classList.toggle('is-embed', isEmbed);
             viewport.classList.toggle('is-embed', isEmbed);
 
@@ -475,13 +472,10 @@
                 mainImg.hidden = false;
             }
 
-            countEl.textContent = pad(idx + 1) + ' of ' + pad(items.length);
-            frameTitleEl.textContent = item.title || (projectData && projectData.title) || '';
-            frameDescEl.textContent = item.desc ? ', ' + item.desc : '';
             updateGridHighlight(idx);
         }
 
-        function renderSlide(index, animate) {
+        function renderSlide(index) {
             if (!items.length) return;
             var nextIndex = ((index % items.length) + items.length) % items.length;
             var changed = nextIndex !== currentIndex;
@@ -491,28 +485,12 @@
             }
 
             currentIndex = nextIndex;
-            var item = items[currentIndex];
-
-            clearTimeout(captionTimer);
-
-            if (animate && changed) {
-                hideCaption();
-                captionTimer = setTimeout(function () {
-                    applySlideContent(item, currentIndex);
-                    revealCaption();
-                }, 60);
-            } else {
-                applySlideContent(item, currentIndex);
-                if (!isScrubbing && inertiaRaf === null) {
-                    revealCaption();
-                }
-            }
+            applySlideContent(items[currentIndex], currentIndex);
         }
 
         function startInertia() {
             if (items.length < 2 || Math.abs(velocity) < 0.002) {
                 velocity = 0;
-                revealCaption();
                 finalizeActiveEmbed();
                 return;
             }
@@ -533,7 +511,7 @@
                 var targetIdx = Math.round(virtualPos);
                 if (targetIdx !== lastRenderedVirtual) {
                     lastRenderedVirtual = targetIdx;
-                    renderSlide(targetIdx, false);
+                    renderSlide(targetIdx);
                 }
 
                 if (Math.abs(velocity) > 0.0012) {
@@ -541,7 +519,6 @@
                 } else {
                     inertiaRaf = null;
                     velocity = 0;
-                    revealCaption();
                     finalizeActiveEmbed();
                 }
             }
@@ -566,30 +543,37 @@
                     posterPreload.src = poster;
                 }
 
-                var card = document.createElement('button');
-                card.type = 'button';
+                var card = document.createElement('div');
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', item.title || ('Slide ' + (idx + 1)));
                 card.className = 'sm-proj-grid-item' + (idx === currentIndex ? ' is-current' : '');
 
-                var thumbInner = '';
+                var thumb = document.createElement('div');
+                thumb.className = 'sm-proj-grid-thumb';
+
                 if (type === 'image') {
-                    thumbInner = '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">';
+                    thumb.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">';
                 } else if (type === 'video') {
                     if (poster) {
-                        thumbInner =
-                            '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
-                            '<span class="sm-proj-grid-badge">Video</span>';
-                    } else {
-                        thumbInner =
-                            '<video src="' + escapeHtml(src) + '#t=0.1" muted playsinline webkit-playsinline preload="metadata"></video>' +
-                            '<span class="sm-proj-grid-badge">Video</span>';
-                    }
-                } else {
-                    if (poster) {
-                        thumbInner =
+                        thumb.innerHTML =
                             '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
                             '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
                     } else {
-                        thumbInner =
+                        thumb.innerHTML =
+                            '<video src="' + escapeHtml(src) + '#t=0.1" muted playsinline webkit-playsinline preload="metadata"></video>' +
+                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
+                    }
+                } else {
+                    if (item.aspect) {
+                        applyGridAspect(thumb, item.aspect);
+                    }
+                    if (poster) {
+                        thumb.innerHTML =
+                            '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" draggable="false" nopin="nopin" data-pin-nopin="true">' +
+                            '<span class="sm-proj-grid-badge" aria-hidden="true">' + playIconSvg + '</span>';
+                    } else {
+                        thumb.innerHTML =
                             '<div class="sm-proj-grid-placeholder">' +
                             playIconSvg +
                             '<span>' + escapeHtml(item.title || 'Embed') + '</span>' +
@@ -597,20 +581,23 @@
                     }
                 }
 
-                card.innerHTML =
-                    '<div class="sm-proj-grid-thumb">' + thumbInner + '</div>' +
-                    '<div class="sm-proj-grid-caption">' +
-                    '<span class="sm-proj-grid-num">' + pad(idx + 1) + '</span>' +
-                    '<span class="sm-proj-grid-name">' + escapeHtml(item.title || '') + '</span>' +
-                    '</div>';
+                card.appendChild(thumb);
 
-                card.addEventListener('click', function () {
+                function selectGridItem() {
                     stopInertia();
                     isScrubbing = false;
                     virtualPos = idx;
                     lastRenderedVirtual = idx;
-                    renderSlide(idx, true);
+                    renderSlide(idx);
                     closeViewAll();
+                }
+
+                card.addEventListener('click', selectGridItem);
+                card.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectGridItem();
+                    }
                 });
 
                 gridButtons.push(card);
@@ -723,7 +710,6 @@
             isDragging = false;
             isScrubbing = false;
             stage.classList.remove('is-scrubbing');
-            revealCaption();
             finalizeActiveEmbed();
         });
 
@@ -737,7 +723,6 @@
             if (!isScrubbing && Math.abs(e.clientX - startX) >= 5) {
                 isScrubbing = true;
                 stage.classList.add('is-scrubbing');
-                hideCaption();
             }
 
             virtualPos += slideDelta;
@@ -750,7 +735,7 @@
             var targetIdx = Math.round(virtualPos);
             if (targetIdx !== lastRenderedVirtual) {
                 lastRenderedVirtual = targetIdx;
-                renderSlide(targetIdx, false);
+                renderSlide(targetIdx);
             }
         });
 
@@ -763,7 +748,7 @@
                 var rect = stage.getBoundingClientRect();
                 var clickX = e.clientX - rect.left;
                 var dir = clickX < rect.width / 2 ? -1 : 1;
-                renderSlide(currentIndex + dir, true);
+                renderSlide(currentIndex + dir);
                 virtualPos = currentIndex;
                 lastRenderedVirtual = currentIndex;
                 return;
@@ -802,7 +787,7 @@
                 isDragging = false;
                 isScrubbing = false;
                 stage.classList.remove('is-scrubbing');
-                revealCaption();
+                finalizeActiveEmbed();
                 return;
             }
 
@@ -821,7 +806,6 @@
                 if (Math.abs(curX - startX) >= 6) {
                     isScrubbing = true;
                     stage.classList.add('is-scrubbing');
-                    hideCaption();
                 }
             }
 
@@ -841,7 +825,7 @@
             var targetIdx = Math.round(virtualPos);
             if (targetIdx !== lastRenderedVirtual) {
                 lastRenderedVirtual = targetIdx;
-                renderSlide(targetIdx, false);
+                renderSlide(targetIdx);
             }
         }, { passive: true });
 
@@ -858,7 +842,7 @@
                 var rect = stage.getBoundingClientRect();
                 var tapX = endX - rect.left;
                 var dir = tapX < rect.width / 2 ? -1 : 1;
-                renderSlide(currentIndex + dir, true);
+                renderSlide(currentIndex + dir);
                 virtualPos = currentIndex;
                 lastRenderedVirtual = currentIndex;
                 return;
@@ -875,7 +859,6 @@
             isDragging = false;
             isScrubbing = false;
             stage.classList.remove('is-scrubbing');
-            revealCaption();
             finalizeActiveEmbed();
         }, { passive: true });
 
@@ -942,23 +925,24 @@
             if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 stopInertia();
-                renderSlide(currentIndex - 1, true);
+                renderSlide(currentIndex - 1);
                 virtualPos = currentIndex;
                 lastRenderedVirtual = currentIndex;
             } else if (e.key === 'ArrowRight') {
                 e.preventDefault();
                 stopInertia();
-                renderSlide(currentIndex + 1, true);
+                renderSlide(currentIndex + 1);
                 virtualPos = currentIndex;
                 lastRenderedVirtual = currentIndex;
             }
         });
 
         function showErrorState(msg) {
-            countEl.textContent = '00 of 00';
-            frameTitleEl.textContent = msg;
-            frameDescEl.textContent = '';
-            revealCaption();
+            mainImg.hidden = true;
+            mainVideo.hidden = true;
+            embedWrap.hidden = true;
+            statusEl.textContent = msg;
+            statusEl.hidden = false;
         }
 
         if (!projectId) {
@@ -994,7 +978,7 @@
                 buildGrid();
                 virtualPos = 0;
                 lastRenderedVirtual = 0;
-                renderSlide(0, false);
+                renderSlide(0);
             })
             .catch(function (err) {
                 console.log('V2 Project Error:', err);

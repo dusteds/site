@@ -43,6 +43,7 @@ body.sm-proj-lock-scroll {
 }
 
 .sm-proj-media[hidden],
+.sm-proj-status[hidden],
 .sm-proj-embed-wrap[hidden],
 .sm-proj-embed-frame[hidden] {
     display: none !important;
@@ -169,38 +170,53 @@ body .sm-proj-nav-btn,
 }
 
 .sm-proj-frame {
-    width: min(36vw, calc(100vh - 96px), 92vw);
-    padding: 7px 7px 0 7px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: #0f0f0f;
+    width: min(58vw, 900px);
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .sm-proj-viewport {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
-    background: #080808;
-    overflow: hidden;
+    max-height: calc(100dvh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    overflow: visible;
     touch-action: pan-y;
     cursor: ew-resize !important;
 }
 
 .sm-proj-viewport > img.sm-proj-media,
 .sm-proj-viewport > video.sm-proj-media {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    position: relative;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 160px);
+    object-fit: contain;
     display: block;
     pointer-events: none;
 }
 
+.sm-proj-status {
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 12.6px;
+    font-weight: 420;
+    letter-spacing: 0.02em;
+    text-align: center;
+    padding: 24px 0;
+}
+
 .sm-proj-embed-wrap {
-    position: absolute;
-    inset: clamp(10px, 3%, 16px);
-    box-sizing: border-box;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -212,13 +228,13 @@ body .sm-proj-nav-btn,
     pointer-events: auto;
     position: relative;
     z-index: 2;
-    width: 100%;
-    height: min(352px, 100%);
+    width: min(100%, 440px);
+    height: min(352px, calc(100dvh - 180px));
     max-width: 100%;
-    max-height: 100%;
+    max-height: calc(100dvh - 160px);
     border: 0;
     border-radius: 12px;
-    background: #080808;
+    background: #0a0a0a;
     display: block;
     cursor: auto !important;
 }
@@ -232,75 +248,26 @@ body .sm-proj-nav-btn,
 .sm-proj-embed-frame.has-aspect,
 .sm-proj-embed-poster.has-aspect {
     border-radius: 2px;
+    height: auto;
 }
 
 .sm-proj-embed-frame.is-aspect-16-9,
 .sm-proj-embed-poster.is-aspect-16-9 {
-    width: 100%;
-    height: 56.25%;
+    width: min(calc(100% - 24px), calc((100dvh - 180px) * 16 / 9));
+    aspect-ratio: 16 / 9;
 }
 
 .sm-proj-embed-frame.is-aspect-9-16,
 .sm-proj-embed-poster.is-aspect-9-16 {
-    width: 56.25%;
-    height: 100%;
-}
-
-.sm-proj-caption {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    flex-wrap: nowrap;
-    padding: 6px 4px;
-    text-align: center;
-    font-family: inherit;
-    font-size: 12.6px;
-    font-weight: 420;
-    line-height: 1.2;
-    letter-spacing: 0.01em;
-    color: rgba(255, 255, 255, 0.48);
-    white-space: nowrap;
-    overflow: hidden;
-    opacity: 1;
-    transition: opacity 0.1s ease;
-    cursor: ew-resize !important;
-}
-
-.sm-proj-caption.is-hidden {
-    opacity: 0;
-    transition: opacity 0.04s ease;
-}
-
-.sm-proj-count {
-    flex-shrink: 0;
-    color: rgba(255, 255, 255, 0.48);
-    margin-right: 7px;
-    font-variant-numeric: tabular-nums;
-}
-
-.sm-proj-frame-title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 600;
-}
-
-.sm-proj-frame-desc {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.48);
-    font-weight: 420;
+    width: min(calc(100% - 24px), calc((100dvh - 160px) * 9 / 16));
+    aspect-ratio: 9 / 16;
 }
 
 /* === НИЗ: ФИКСИРОВАННАЯ КНОПКА INFO === */
 .sm-proj-bottom-bar {
     position: fixed !important;
-    bottom: 14px !important;
-    bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+    bottom: 3rem !important;
+    bottom: calc(3rem + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 10000 !important;
@@ -314,21 +281,25 @@ body .sm-proj-info-btn,
 .sm-proj-info-btn {
     pointer-events: auto;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 5px;
     background: #131313;
-    border: 0.5px solid rgba(90, 90, 90, 0.48);
-    border-radius: 0;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-    padding: 1px 6px;
-    color: rgb(152, 148, 148);
+    border: 0.7px solid rgba(64, 64, 64, 0.63);
+    border-radius: 2px;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+    padding: 4px 5px 4px 6px;
+    color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 13px;
-    font-weight: 440;
-    line-height: 1.22;
-    letter-spacing: 0.004em;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
     cursor: pointer !important;
     transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sm-proj-info-btn .sm-proj-doc-icon {
+    transform: none;
 }
 
 .sm-proj-info-btn:hover,
@@ -414,55 +385,64 @@ body .sm-proj-grid-close,
 }
 
 .sm-proj-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 220px));
-    justify-content: center;
-    gap: 18px;
+    column-count: 3;
+    column-gap: 16px;
     max-width: 960px;
     margin: 0 auto;
 }
 
 body .sm-proj-grid-item,
 .sm-proj-grid-item {
-    appearance: none;
-    -webkit-appearance: none;
-    display: flex;
-    flex-direction: column;
-    padding: 5px 5px 0 5px;
-    margin: 0;
-    background: #0f0f0f;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 16px 0;
+    background: transparent;
+    border: none;
     border-radius: 0;
     box-sizing: border-box;
-    text-align: left;
-    font-family: inherit;
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
     cursor: pointer !important;
-    transition: border-color 0.18s ease, opacity 0.18s ease;
+    transition: opacity 0.18s ease;
 }
 
 .sm-proj-grid-item:hover {
-    border-color: rgba(255, 255, 255, 0.42);
+    opacity: 0.72;
 }
 
 .sm-proj-grid-item.is-current {
-    border-color: rgba(255, 255, 255, 0.58);
+    opacity: 1;
 }
 
 .sm-proj-grid-thumb {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
-    background: #080808;
+    background: transparent;
     overflow: hidden;
 }
 
 .sm-proj-grid-thumb img,
 .sm-proj-grid-thumb video {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     display: block;
     pointer-events: none;
+}
+
+.sm-proj-grid-thumb.has-aspect img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sm-proj-grid-thumb.is-aspect-16-9 {
+    aspect-ratio: 16 / 9;
+}
+
+.sm-proj-grid-thumb.is-aspect-9-16 {
+    aspect-ratio: 9 / 16;
 }
 
 .sm-proj-grid-badge {
@@ -473,9 +453,9 @@ body .sm-proj-grid-item,
     align-items: center;
     justify-content: center;
     padding: 3px 4px;
-    background: rgba(10, 10, 10, 0.72);
-    border: 0.5px solid rgba(255, 255, 255, 0.18);
-    color: rgba(255, 255, 255, 0.78);
+    background: rgba(10, 10, 10, 0.56);
+    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 9.5px;
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -492,48 +472,20 @@ body .sm-proj-grid-item,
 }
 
 .sm-proj-grid-placeholder {
-    position: absolute;
-    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 12px;
+    aspect-ratio: 16 / 9;
+    gap: 6px;
+    padding: 16px;
     box-sizing: border-box;
     text-align: center;
+    background: #101010;
     color: rgba(255, 255, 255, 0.55);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.03em;
-}
-
-.sm-proj-grid-caption {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    width: 100%;
-    padding: 5px 2px;
-    box-sizing: border-box;
-    font-size: 11.5px;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.sm-proj-grid-num {
-    flex-shrink: 0;
-    color: rgba(255, 255, 255, 0.45);
-    font-weight: 420;
-    font-variant-numeric: tabular-nums;
-}
-
-.sm-proj-grid-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 600;
 }
 
 /* === ОВЕРЛЕЙ INFO === */
@@ -760,6 +712,7 @@ body .sm-proj-info-ok,
     .sm-proj-nav-btn {
         font-size: clamp(10.8px, 2.95vw, 12px);
         font-weight: 420;
+        letter-spacing: 0.01em;
         gap: 4px;
     }
 
@@ -769,37 +722,37 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-stage {
-        padding: 0 14px;
+        padding: 0 12px;
     }
 
     .sm-proj-frame {
-        width: 100%;
-        max-width: min(100%, calc(100dvh - 110px));
-        padding: 7px 7px 0 7px;
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        padding: 0;
     }
 
-    .sm-proj-caption {
-        white-space: nowrap;
-        font-size: clamp(10.8px, 2.95vw, 12px);
-        padding: 6px 2px;
-    }
-
-    .sm-proj-count {
-        margin-right: 5px;
+    .sm-proj-bottom-bar {
+        bottom: 2.5rem !important;
+        bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     body .sm-proj-info-btn,
     .sm-proj-info-btn {
-        font-size: 11px;
-        padding: 1px 5px;
-        border-radius: 1px;
-        border-color: rgba(72, 72, 72, 0.45);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+        font-size: 14.5px;
+        padding: 4px 5px 4px 6px;
+        border-radius: 2px;
+        border: 0.7px solid rgba(64, 64, 64, 0.63);
+        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+    }
+
+    .sm-proj-info-btn .sm-proj-doc-icon {
+        width: 10px;
+        height: 11px;
     }
 
     .sm-proj-doc-icon {
-        width: 8.5px;
-        height: 9.5px;
+        width: 9px;
+        height: 10px;
     }
 
     .sm-proj-grid-inner {
@@ -822,8 +775,13 @@ body .sm-proj-info-ok,
     }
 
     .sm-proj-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 9px;
+        column-count: 2;
+        column-gap: 9px;
+    }
+
+    body .sm-proj-grid-item,
+    .sm-proj-grid-item {
+        margin: 0 0 9px 0;
     }
 
     .sm-proj-info-overlay {
