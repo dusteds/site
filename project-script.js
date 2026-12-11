@@ -1080,7 +1080,6 @@
             e.stopPropagation();
             stopInertia();
             isScrubbing = false;
-            closeViewAll();
             var opened = infoOverlay.classList.toggle('is-open');
             infoBtn.classList.toggle('is-active', opened);
             if (opened) {
@@ -1099,8 +1098,11 @@
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
-                closeViewAll();
-                closeInfo();
+                if (infoOverlay.classList.contains('is-open')) {
+                    closeInfo();
+                } else {
+                    closeViewAll();
+                }
                 return;
             }
 
