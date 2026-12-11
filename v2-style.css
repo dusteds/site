@@ -927,7 +927,7 @@ body .sm-v2-info-ok,
         display: flex;
         justify-content: center;
         position: sticky;
-        top: 10px;
+        top: 14px;
         z-index: 10;
         width: 100%;
         padding: 2px 0 14px 0;
@@ -944,28 +944,33 @@ body .sm-v2-info-ok,
         pointer-events: auto;
         display: inline-block;
         background: #131313;
-        border: 1px solid rgba(105, 105, 105, 0.58);
+        border: 1px solid rgba(64, 64, 64, 0.63);
         border-radius: 1px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
-        padding: 1px 4px;
         color: rgb(152, 148, 148);
         font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 440;
-        line-height: 1.12;
+        font-size: 12.4px;
+        line-height: 1.2;
         letter-spacing: 0.004em;
         cursor: pointer !important;
         transition: opacity 0.15s ease;
     }
 
-    .sm-v2-index-mobile-close:hover,
-    .sm-v2-library-close:hover {
-        opacity: 0.45;
+    body .sm-v2-index-mobile-close,
+    .sm-v2-index-mobile-close {
+        padding: 1.5px 3.5px;
+        font-weight: 440;
     }
 
     body .sm-v2-library-close,
     .sm-v2-library-close {
+        padding: 0 3.5px;
         font-weight: 420;
+    }
+
+    .sm-v2-index-mobile-close:hover,
+    .sm-v2-library-close:hover {
+        opacity: 0.45;
     }
 
     .sm-v2-index-track {
@@ -995,7 +1000,7 @@ body .sm-v2-info-ok,
     }
 
     .sm-v2-library-header {
-        top: 22px;
+        top: 23px;
         margin-bottom: 18px;
     }
 
