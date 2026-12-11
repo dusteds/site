@@ -296,12 +296,12 @@ body .sm-proj-info-btn,
     border: 0.5px solid rgba(120, 120, 120, 0.26);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 0.5px 5.5px 2.5px 2.5px;
+    padding: 0 5.5px 2.5px 2.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
-    font-weight: 550;
-    line-height: 0.85;
+    font-weight: 560;
+    line-height: 0.78;
     letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer !important;
@@ -309,7 +309,7 @@ body .sm-proj-info-btn,
 }
 
 .sm-proj-info-btn .sm-proj-doc-icon {
-    height: 0.92em;
+    height: 0.8em;
     width: auto;
     transform: translateY(0.5px);
 }
@@ -381,12 +381,12 @@ body .sm-proj-grid-pill,
     border: 0.5px solid rgba(120, 120, 120, 0.26);
     border-radius: 0;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 0.5px 5px 2px 5px;
+    padding: 0 5px 2px 5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
     font-weight: 440;
-    line-height: 1.05;
+    line-height: 0.96;
     letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer !important;
