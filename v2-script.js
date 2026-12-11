@@ -401,6 +401,14 @@
         return encodeMediaPath(SITE_BASE_URL + raw.replace(/^\.\//, '').replace(/^\/+/, ''));
     }
 
+    function getIndexThumbUrl(url) {
+        var raw = String(url || '').trim();
+        if (!raw || /\/-\//.test(raw)) return url;
+        var match = raw.match(/^(https?:\/\/)static\.(tildacdn\.[^/]+)(\/[^?#]+)\/([^/?#]+(?:[?#].*)?)$/i);
+        if (!match) return url;
+        return match[1] + 'thb.' + match[2] + match[3] + '/-/resize/400x/' + match[4];
+    }
+
     function getMediaFileName(url) {
         var raw = String(url || '').trim().split(/[?#]/)[0];
         if (!raw) return '';
@@ -958,7 +966,24 @@
 
             var thumb = document.createElement('div');
             thumb.className = 'sm-v2-thumb-item';
-            thumb.innerHTML = '<img src="' + escapeHtml(item.img) + '" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">';
+
+            var imgEl = document.createElement('img');
+            imgEl.alt = '';
+            imgEl.draggable = false;
+            imgEl.setAttribute('nopin', 'nopin');
+            imgEl.setAttribute('data-pin-nopin', 'true');
+
+            var thumbUrl = getIndexThumbUrl(item.img);
+            imgEl.addEventListener('error', function () {
+                if (imgEl.dataset.fallbackDone === '1') return;
+                imgEl.dataset.fallbackDone = '1';
+                if (item.img && imgEl.getAttribute('src') !== item.img) {
+                    imgEl.src = item.img;
+                }
+            });
+            imgEl.src = thumbUrl;
+
+            thumb.appendChild(imgEl);
             thumb.addEventListener('click', function () {
                 stopInertia();
                 isScrubbing = false;
