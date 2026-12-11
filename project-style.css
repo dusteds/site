@@ -293,14 +293,14 @@ body .sm-proj-info-btn,
     align-items: baseline;
     gap: 6px;
     background: #131313;
-    border: 0.6px solid rgba(110, 110, 110, 0.42);
+    border: 0.5px solid rgba(120, 120, 120, 0.26);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 2px 5.5px 2px 2.5px;
+    padding: 0.5px 5.5px 2.5px 2.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
-    font-weight: 500;
+    font-weight: 550;
     line-height: 0.85;
     letter-spacing: 0.01em;
     white-space: nowrap;
@@ -378,15 +378,15 @@ body .sm-proj-grid-pill,
     align-items: center;
     gap: 8px;
     background: #131313;
-    border: 0.6px solid rgba(110, 110, 110, 0.42);
+    border: 0.5px solid rgba(120, 120, 120, 0.26);
     border-radius: 0;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 1.5px 5px;
+    padding: 0.5px 5px 2px 5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
     font-weight: 440;
-    line-height: 1.15;
+    line-height: 1.05;
     letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer !important;
@@ -883,7 +883,7 @@ body .sm-proj-info-ok,
         font-weight: 550;
         letter-spacing: 0.02em;
         line-height: 0.9;
-        padding: 2px 5.5px 2px 3px;
+        padding: 0.5px 5.5px 2.5px 3px;
         gap: 5.5px;
         border: 0.5px solid rgba(110, 110, 110, 0.42);
         border-radius: 1px;
@@ -905,8 +905,8 @@ body .sm-proj-info-ok,
     .sm-proj-grid-pill {
         font-size: clamp(10.8px, 2.95vw, 12px);
         font-weight: 440;
-        line-height: 1.15;
-        padding: 1.5px 4px;
+        line-height: 1.05;
+        padding: 0.5px 4px 2px 4px;
         border: 0.5px solid rgba(110, 110, 110, 0.42);
         border-radius: 1px;
     }
