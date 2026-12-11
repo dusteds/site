@@ -122,6 +122,29 @@
             } catch (e) { }
         }
 
+        function hasViewAllHash() {
+            return (window.location.hash || '').toLowerCase() === VIEW_ALL_HASH;
+        }
+
+        function setViewAllHash(active) {
+            try {
+                var target = window.location.pathname + window.location.search + (active ? VIEW_ALL_HASH : '');
+                if (window.location.pathname + window.location.search + window.location.hash !== target) {
+                    window.history.replaceState(null, '', target);
+                }
+            } catch (e) {
+                if (active) {
+                    if (!hasViewAllHash()) {
+                        window.location.hash = 'all';
+                    }
+                } else if (hasViewAllHash()) {
+                    window.location.hash = '';
+                }
+            }
+        }
+
+        var startInViewAll = Boolean(projectId) && hasViewAllHash();
+
         var initialTitle = projectId
             ? projectId.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); })
             : 'Project';
@@ -163,7 +186,9 @@
         document.body.appendChild(bottomBar);
 
         var gridOverlay = document.createElement('div');
-        gridOverlay.className = 'sm-proj-grid-overlay';
+        gridOverlay.className = startInViewAll
+            ? 'sm-proj-grid-overlay is-open is-instant'
+            : 'sm-proj-grid-overlay';
         gridOverlay.id = 'smProjGridOverlay';
         gridOverlay.innerHTML =
             '<div class="sm-proj-grid-header">' +
@@ -256,6 +281,11 @@
             document.body.classList.toggle('sm-proj-lock-scroll', locked);
         }
 
+        if (startInViewAll) {
+            viewAllBtn.classList.add('is-active');
+            syncScrollLock();
+        }
+
         function attachElasticPull(overlayEl, targetEl) {
             if (!overlayEl || !targetEl) return;
             var touchStartY = 0;
@@ -322,27 +352,6 @@
             velocity = 0;
         }
 
-        function hasViewAllHash() {
-            return (window.location.hash || '').toLowerCase() === VIEW_ALL_HASH;
-        }
-
-        function setViewAllHash(active) {
-            try {
-                var target = window.location.pathname + window.location.search + (active ? VIEW_ALL_HASH : '');
-                if (window.location.pathname + window.location.search + window.location.hash !== target) {
-                    window.history.replaceState(null, '', target);
-                }
-            } catch (e) {
-                if (active) {
-                    if (!hasViewAllHash()) {
-                        window.location.hash = 'all';
-                    }
-                } else if (hasViewAllHash()) {
-                    window.location.hash = '';
-                }
-            }
-        }
-
         function setGridVideosPlaying(playing) {
             gridEntries.forEach(function (entry) {
                 var vid = entry.card.querySelector('video');
@@ -361,6 +370,8 @@
             closeInfo();
             if (instant) {
                 gridOverlay.classList.add('is-instant');
+            } else {
+                gridOverlay.classList.remove('is-instant');
             }
             gridOverlay.scrollTop = 0;
             gridOverlay.classList.add('is-open');
@@ -369,17 +380,14 @@
             setGridVideosPlaying(true);
             syncScrollLock();
             setViewAllHash(true);
-            if (instant) {
-                void gridOverlay.offsetHeight;
-                requestAnimationFrame(function () {
-                    gridOverlay.classList.remove('is-instant');
-                });
-            }
         }
 
         function closeViewAll(preserveHash) {
+            if (gridOverlay.classList.contains('is-instant')) {
+                gridOverlay.classList.remove('is-instant');
+                void gridOverlay.offsetHeight;
+            }
             gridOverlay.classList.remove('is-open');
-            gridOverlay.classList.remove('is-instant');
             viewAllBtn.classList.remove('is-active');
             setGridVideosPlaying(false);
             syncScrollLock();
@@ -1193,10 +1201,6 @@
             return;
         }
 
-        if (hasViewAllHash()) {
-            openViewAll(true);
-        }
-
         fetch(GALLERIES_URL + '?v=' + Date.now(), { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) {
@@ -1216,7 +1220,10 @@
                 var resolvedTitle = project.title || initialTitle;
                 headerTitleEl.textContent = resolvedTitle;
                 if (gridTitleEl) {
-                    gridTitleEl.textContent = 'All ' + resolvedTitle;
+                    var nextGridTitle = 'All ' + resolvedTitle;
+                    if (gridTitleEl.textContent !== nextGridTitle) {
+                        gridTitleEl.textContent = nextGridTitle;
+                    }
                 }
 
                 setupInfoOverlay();
