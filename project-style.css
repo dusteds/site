@@ -509,14 +509,14 @@ body .sm-proj-grid-item,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.11s ease-in 0s, visibility 0s linear 0.11s;
+    transition: opacity 0.2s ease-in 0s, visibility 0s linear 0.2s;
 }
 
 .sm-proj-info-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.11s linear 0s, visibility 0s linear 0s;
+    transition: opacity 0.28s ease-out 0s, visibility 0s linear 0s;
 }
 
 .sm-proj-info-card {
@@ -538,15 +538,13 @@ body .sm-proj-grid-item,
     line-height: 1.35;
     letter-spacing: 0.01em;
     opacity: 0;
-    transform: translateY(22px);
-    will-change: opacity, transform;
-    transition: opacity 0.11s ease-in 0s, transform 0.11s ease-in 0s;
+    will-change: opacity;
+    transition: opacity 0.2s ease-in 0s;
 }
 
 .sm-proj-info-overlay.is-open .sm-proj-info-card {
     opacity: 1;
-    transform: translateY(0);
-    transition: opacity 0.11s linear 0s, transform 0.11s linear 0s;
+    transition: opacity 0.28s ease-out 0s;
 }
 
 .sm-proj-info-col-title {
