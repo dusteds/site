@@ -445,7 +445,7 @@ body .sm-v2-library-close,
     padding: 1.5px 5px;
     color: rgb(152, 148, 148);
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 13px;
+    font-size: 12.6px;
     font-weight: 420;
     line-height: 1.15;
     letter-spacing: 0.004em;
@@ -949,8 +949,8 @@ body .sm-v2-info-ok,
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
         color: rgb(152, 148, 148);
         font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        font-size: 12.4px;
-        line-height: 1.2;
+        font-size: 11.5px;
+        line-height: 1.15;
         letter-spacing: 0.004em;
         cursor: pointer !important;
         transition: opacity 0.15s ease;
@@ -958,13 +958,13 @@ body .sm-v2-info-ok,
 
     body .sm-v2-index-mobile-close,
     .sm-v2-index-mobile-close {
-        padding: 1.5px 3.5px;
+        padding: 1.5px 4px;
         font-weight: 440;
     }
 
     body .sm-v2-library-close,
     .sm-v2-library-close {
-        padding: 0 3.5px;
+        padding: 1.5px 4px;
         font-weight: 420;
     }
 

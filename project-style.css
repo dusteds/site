@@ -64,7 +64,7 @@ body.sm-proj-lock-scroll {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
-    align-items: center;
+    align-items: baseline;
     pointer-events: none;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -76,25 +76,16 @@ body.sm-proj-lock-scroll {
     pointer-events: auto;
     min-width: 0;
     max-width: 100%;
-    display: flex;
-    align-items: center;
-    line-height: 1.2;
 }
 
 .sm-proj-header-center {
     justify-self: center;
     pointer-events: auto;
-    display: flex;
-    align-items: center;
-    line-height: 1.2;
 }
 
 .sm-proj-header-right {
     justify-self: end;
     pointer-events: auto;
-    display: flex;
-    align-items: center;
-    line-height: 1.2;
 }
 
 body .sm-proj-brand,
@@ -111,19 +102,20 @@ body .sm-proj-nav-btn,
     font-size: 12.6px;
     font-weight: 500;
     letter-spacing: 0.01em;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 5px;
 }
 
 body .sm-proj-brand,
 .sm-proj-brand {
-    display: block;
+    display: inline-flex;
+    align-items: baseline;
     max-width: 100%;
     white-space: nowrap;
-    line-height: 1.2;
+    line-height: 1;
     overflow: visible;
     text-overflow: clip;
 }
@@ -299,12 +291,12 @@ body .sm-proj-info-btn,
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     background: #131313;
     border: 1px solid rgba(64, 64, 64, 0.63);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 3px 5px 2.5px 3.5px;
+    padding: 1.5px 4px 1.5px 3.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
@@ -392,7 +384,7 @@ body .sm-proj-grid-pill,
     padding: 1.5px 5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 13px;
+    font-size: 12.6px;
     font-weight: 440;
     line-height: 1.15;
     letter-spacing: 0.01em;
@@ -695,7 +687,7 @@ body .sm-proj-lang-btn,
 .sm-proj-info-card .sm-proj-info-col-main p.sm-proj-info-credits,
 .sm-proj-info-credits {
     font-size: inherit;
-    color: rgba(255, 255, 255, 0.3) !important;
+    color: rgba(255, 255, 255, 0.44) !important;
     opacity: 1;
 }
 
@@ -728,8 +720,8 @@ body .sm-proj-info-card a,
 body .sm-proj-info-ok,
 .sm-proj-info-ok {
     position: absolute;
-    top: 10px;
-    right: 12px;
+    top: 5px;
+    right: 8px;
     z-index: 2;
     background: none;
     border: none;
@@ -739,7 +731,7 @@ body .sm-proj-info-ok,
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 420;
-    line-height: 1.35;
+    line-height: 1;
     letter-spacing: 0.004em;
     cursor: pointer !important;
     transition: color 0.15s ease, opacity 0.15s ease;
@@ -782,7 +774,7 @@ body .sm-proj-info-ok,
         left: 0 !important;
         transform: none !important;
         width: 100% !important;
-        padding: 8px 14px 0 14px !important;
+        padding: 10px 14px 0 14px !important;
         display: grid;
         grid-template-columns: 1fr 2fr 1fr;
         align-items: flex-start;
@@ -792,6 +784,7 @@ body .sm-proj-info-ok,
     .sm-proj-header-left,
     .sm-proj-header-center,
     .sm-proj-header-right {
+        display: flex;
         align-items: flex-start;
         padding-top: 0;
         margin-top: 0;
@@ -813,6 +806,7 @@ body .sm-proj-info-ok,
 
     body .sm-proj-brand,
     .sm-proj-brand {
+        display: block;
         max-width: 100px;
         white-space: normal;
         line-height: 1.2;
@@ -879,9 +873,9 @@ body .sm-proj-info-ok,
     .sm-proj-info-btn {
         font-size: 11.5px;
         font-weight: 540;
-        line-height: 1;
-        padding: 2.5px 6px;
-        gap: 4px;
+        line-height: 0.9;
+        padding: 1.5px 4px;
+        gap: 3.5px;
         border: 1px solid rgba(64, 64, 64, 0.63);
         border-radius: 1px;
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
@@ -900,7 +894,7 @@ body .sm-proj-info-ok,
 
     body .sm-proj-grid-pill,
     .sm-proj-grid-pill {
-        font-size: 12.4px;
+        font-size: 11.5px;
         font-weight: 440;
         line-height: 1.2;
         padding: 1.5px 3.5px;
@@ -920,7 +914,7 @@ body .sm-proj-info-ok,
         width: 100%;
         max-width: 100%;
         margin: auto 0;
-        padding: 18px 20px;
+        padding: 18px 20px 32px 20px;
         font-size: 11.5px;
         font-weight: 420;
         line-height: 1.32;
@@ -962,15 +956,13 @@ body .sm-proj-info-ok,
 
     body .sm-proj-info-ok,
     .sm-proj-info-ok {
-        position: static;
-        display: block;
-        grid-column: 1;
-        grid-row: 3;
-        justify-self: end;
-        margin: 2px 0 0 auto;
-        text-align: right;
+        position: absolute;
+        top: auto;
+        bottom: 7px;
+        right: 10px;
+        margin: 0;
         font-size: 11.5px;
         font-weight: 420;
-        line-height: 1.32;
+        line-height: 1;
     }
 }
