@@ -239,8 +239,10 @@
             '<button type="button" class="sm-proj-lang-btn" data-lang="ru">RU</button>' +
             '</div>' +
             '</div>' +
+            '<div class="sm-proj-info-col-content">' +
             '<div class="sm-proj-info-col-main" id="smProjInfoMain"></div>' +
             '<div class="sm-proj-info-col-links" id="smProjInfoLinks"></div>' +
+            '</div>' +
             '<button type="button" class="sm-proj-info-ok" id="smProjInfoClose">OK</button>' +
             '</div>';
         document.body.appendChild(infoOverlay);
