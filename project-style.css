@@ -687,7 +687,7 @@ body .sm-proj-lang-btn,
 .sm-proj-info-card .sm-proj-info-col-main p.sm-proj-info-credits,
 .sm-proj-info-credits {
     font-size: inherit;
-    color: rgba(255, 255, 255, 0.44) !important;
+    color: rgba(255, 255, 255, 0.54) !important;
     opacity: 1;
 }
 
