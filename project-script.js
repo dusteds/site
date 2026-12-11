@@ -327,8 +327,9 @@
                 if (!e.touches.length) return;
                 var curY = e.touches[0].clientY;
                 var dy = curY - touchStartY;
-                var atTop = overlayEl.scrollTop <= 0;
-                var atBottom = overlayEl.scrollTop + overlayEl.clientHeight >= overlayEl.scrollHeight - 1;
+                var scroller = targetEl.scrollHeight > targetEl.clientHeight + 1 ? targetEl : overlayEl;
+                var atTop = scroller.scrollTop <= 0;
+                var atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
 
                 if ((atTop && dy > 0) || (atBottom && dy < 0)) {
                     e.preventDefault();
@@ -897,12 +898,18 @@
             if (sepEl) {
                 sepEl.hidden = !(info.en && info.ru);
             }
-            langSwitchEl.hidden = !(info.en || info.ru);
+            langSwitchEl.hidden = !(info.en && info.ru);
 
             var mainParts = [];
-            if (langBlock.text) {
-                mainParts.push('<p>' + formatMultiline(langBlock.text) + '</p>');
-            }
+            var paragraphs = Array.isArray(langBlock.text)
+                ? langBlock.text
+                : (langBlock.text ? String(langBlock.text).split(/\r?\n\s*\r?\n/) : []);
+            paragraphs.forEach(function (para) {
+                var trimmed = String(para || '').trim();
+                if (trimmed) {
+                    mainParts.push('<p>' + formatMultiline(trimmed) + '</p>');
+                }
+            });
             if (langBlock.credits) {
                 var creditsText = Array.isArray(langBlock.credits)
                     ? langBlock.credits.join('\n')
@@ -1172,6 +1179,7 @@
             infoBtn.classList.toggle('is-active', opened);
             if (opened) {
                 infoOverlay.scrollTop = 0;
+                infoCard.scrollTop = 0;
             }
             syncScrollLock();
         });

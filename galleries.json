@@ -14,29 +14,19 @@
     },
     "info": {
       "en": {
-        "text": "Root Angel is an ambient & experimental sound release exploring organic textures, sub-harmonic resonance, and archival tape synthesis.",
-        "credits": "Written, produced & mixed by Sasha Manik.\nVisual direction & archive, 2026."
-      },
-      "ru": {
-        "text": "Root Angel — эмбиент и экспериментальный звуковой релиз, исследующий органические фактуры, субгармонический резонанс и архивный плёночный синтез.",
-        "credits": "Музыка, продакшн и сведение: Sasha Manik.\nВизуальная концепция и архив, 2026."
+        "text": [
+          "A reissue of Root Angel EP, originally out November 20, 2016, via AMEN Records. This fully remastered edition features two previously unreleased tracks from the era, the original version of the title track, and selections from Root Angel Remixes (2017, AMEN).",
+          "Nine years ago, Root Angel grew out of a personal conflict: a pagan, animistic side unearthed through inner exploration (steeped in magic and long relegated to the shadow), clashing with the Orthodox Christianity I grew up with, a symbol of light that treats that world as taboo. The album was just one element of a broader era I named Root Angel, whose sound and art were born out of that friction.",
+          "It worked like alchemy: in Jungian terms, a process of individuation and the transcendent function - a drive toward integration, moving beyond duality rather than letting the two poles stay locked in opposition. That transformation also played out visually in a sigil familiar to those who followed my work: the Infinity Base Cross (built on the alchemical sign of sulfur) evolving into the Vessel of Love.",
+          "Back in Kazan, where this story began (a city whose name literally means \"cauldron,\" an alchemical crucible of its own), I sensed a cycle coming to a close and felt a quiet impulse to reflect on that experience, begin a retrospective, and release my archives to clear space for something new. The reissue thus carries both symbolic and ritual weight, echoing the track title \"Lunar Node\" in the context of the nine-year nodal half-return.",
+          "The Lynch-inspired teaser returns to the record's origins: Twin Peaks (Season 2, Episode 22) and Mulholland Drive were among the early catalysts that opened a door to the unconscious, where I first encountered that very shadow side of myself. A week before David Lynch's passing, a white owl came to me in a dream - a synchronicity that stayed with me all year, accompanying this transition. Weaving elements of his aesthetic into the visual language of the release, I chose to dedicate this reissue to him."
+        ],
+        "credits": "Written, Produced & Cover art by Sasha Manik\nMastered by FMSAO"
       },
       "links": [
         {
-          "label": "Spotify",
-          "url": "https://open.spotify.com/"
-        },
-        {
-          "label": "Apple Music",
-          "url": "https://music.apple.com/"
-        },
-        {
-          "label": "Bandcamp",
-          "url": "https://bandcamp.com/"
-        },
-        {
-          "label": "SoundCloud",
-          "url": "https://soundcloud.com/"
+          "label": "album.link/rootangel",
+          "url": "https://album.link/rootangel"
         }
       ]
     },

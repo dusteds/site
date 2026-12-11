@@ -537,6 +537,14 @@ body .sm-proj-grid-item,
 .sm-proj-info-card {
     width: 100%;
     max-width: min(56vw, 760px);
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
     background-color: var(--sm-info-bg, #000000);
     color: var(--sm-info-text, rgba(255, 255, 255, 0.78));
     border: 1px solid var(--sm-info-border, rgba(89, 89, 89, 0.36));
@@ -623,9 +631,25 @@ body .sm-proj-lang-btn,
     user-select: none;
 }
 
+.sm-proj-info-card::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sm-proj-info-card::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sm-proj-info-card::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+}
+
 .sm-proj-info-col-main p {
     margin: 0;
     color: inherit;
+}
+
+.sm-proj-info-col-main p + p {
+    margin-top: 10px;
 }
 
 .sm-proj-info-col-main hr {
@@ -650,6 +674,7 @@ body .sm-proj-info-card a,
 .sm-proj-info-card a {
     color: var(--sm-info-text, rgba(255, 255, 255, 0.78));
     text-decoration: none;
+    overflow-wrap: break-word;
     cursor: pointer !important;
     transition: opacity 0.15s ease;
 }
