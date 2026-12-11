@@ -881,6 +881,11 @@ body .sm-v2-info-ok,
         margin-right: 5px;
     }
 
+    .sm-v2-title {
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 600;
+    }
+
     #sm-block-wrapper a.sm-v2-more,
     .sm-v2-more {
         margin-left: 5px;

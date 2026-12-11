@@ -372,7 +372,7 @@
                 el.classList.add('is-aspect-9-16');
             } else {
                 var ratio = parsed.w / parsed.h;
-                el.style.width = 'min(100%, calc((100dvh - 120px) * ' + ratio.toFixed(4) + '))';
+                el.style.width = 'min(100%, calc(min(70dvh, 100dvh - 78px) * ' + ratio.toFixed(4) + '))';
                 el.style.aspectRatio = parsed.w + ' / ' + parsed.h;
             }
         }
