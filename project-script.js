@@ -231,7 +231,7 @@
         infoOverlay.innerHTML =
             '<div class="sm-proj-info-card" id="smProjInfoCard">' +
             '<div class="sm-proj-info-col-title">' +
-            '<div class="sm-proj-info-heading">' + docIconSvg + '<span id="smProjInfoTitle"></span></div>' +
+            '<div class="sm-proj-info-heading"><span id="smProjInfoTitle"></span></div>' +
             '<div class="sm-proj-info-meta" id="smProjInfoMeta"></div>' +
             '<div class="sm-proj-lang-switch" id="smProjLangSwitch" role="group" aria-label="Language">' +
             '<button type="button" class="sm-proj-lang-btn" data-lang="en">EN</button>' +
@@ -930,7 +930,7 @@
         function setupInfoOverlay() {
             if (!projectData) return;
             applyInfoTheme(projectData.infoTheme);
-            infoTitleEl.textContent = projectData.title || projectId;
+            infoTitleEl.textContent = projectData.infoTitle || projectData.title || projectId;
 
             var metaParts = [];
             if (projectData.year) metaParts.push(projectData.year);
@@ -966,7 +966,7 @@
             infoLinksEl.innerHTML = links.map(function (linkItem) {
                 var href = sanitizeUrl(linkItem && linkItem.url);
                 var label = (linkItem && linkItem.label) ? linkItem.label : href;
-                return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + ' &#8599;</a>';
+                return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"><span>' + escapeHtml(label) + '</span><span aria-hidden="true">&#8599;</span></a>';
             }).join('');
             infoLinksEl.hidden = !links.length;
         }
