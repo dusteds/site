@@ -293,14 +293,14 @@ body .sm-v2-nav-btn,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.11s ease-in 0s, visibility 0s linear 0.11s;
+    transition: opacity 0.2s ease-in 0s, visibility 0s linear 0.2s;
 }
 
 .sm-v2-index-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.26s linear 0s, visibility 0s linear 0s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, visibility 0s linear 0.1s;
 }
 
 .sm-v2-index-sheet {
@@ -328,13 +328,15 @@ body .sm-v2-nav-btn,
     align-items: center;
     box-sizing: border-box;
     opacity: 0;
-    will-change: opacity;
-    transition: opacity 0.11s ease-in 0s;
+    transform: translateY(6px) scale(0.99);
+    will-change: opacity, transform;
+    transition: opacity 0.18s ease-in 0s, transform 0.2s ease-in 0s;
 }
 
 .sm-v2-index-overlay.is-open .sm-v2-index-track {
     opacity: 1;
-    transition: opacity 0.26s linear 0s;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
 }
 
 .sm-v2-index-track::-webkit-scrollbar {
@@ -690,14 +692,14 @@ body .sm-v2-library-card,
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.11s ease-in 0s, visibility 0s linear 0.11s;
+    transition: opacity 0.22s ease-in 0s, visibility 0s linear 0.22s;
 }
 
 .sm-v2-info-overlay.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.26s linear 0s, visibility 0s linear 0s;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.11s, visibility 0s linear 0.11s;
 }
 
 .sm-v2-info-card {
@@ -717,13 +719,15 @@ body .sm-v2-library-card,
     line-height: 1.28;
     letter-spacing: 0.01em;
     opacity: 0;
-    will-change: opacity;
-    transition: opacity 0.11s ease-in 0s;
+    transform: translateY(18px);
+    will-change: opacity, transform;
+    transition: opacity 0.2s ease-in 0s, transform 0.22s ease-in 0s;
 }
 
 .sm-v2-info-overlay.is-open .sm-v2-info-card {
     opacity: 1;
-    transition: opacity 0.26s linear 0s;
+    transform: translateY(0);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
 }
 
 .sm-v2-info-col-title {
