@@ -2,6 +2,7 @@
     var SITE_BASE_URL = 'https://dusteds.github.io/site/';
     var GALLERIES_URL = SITE_BASE_URL + 'galleries.json';
     var LANG_STORAGE_KEY = 'sm_proj_lang';
+    var VIEW_ALL_HASH = '#all';
 
     function initProjectPage() {
         var root = document.getElementById('sm-project-root');
@@ -321,14 +322,70 @@
             velocity = 0;
         }
 
-        function closeViewAll() {
-            gridOverlay.classList.remove('is-open');
-            viewAllBtn.classList.remove('is-active');
+        function hasViewAllHash() {
+            return (window.location.hash || '').toLowerCase() === VIEW_ALL_HASH;
+        }
+
+        function setViewAllHash(active) {
+            try {
+                var target = window.location.pathname + window.location.search + (active ? VIEW_ALL_HASH : '');
+                if (window.location.pathname + window.location.search + window.location.hash !== target) {
+                    window.history.replaceState(null, '', target);
+                }
+            } catch (e) {
+                if (active) {
+                    if (!hasViewAllHash()) {
+                        window.location.hash = 'all';
+                    }
+                } else if (hasViewAllHash()) {
+                    window.location.hash = '';
+                }
+            }
+        }
+
+        function setGridVideosPlaying(playing) {
             gridEntries.forEach(function (entry) {
                 var vid = entry.card.querySelector('video');
-                if (vid && !vid.paused) vid.pause();
+                if (!vid) return;
+                if (playing) {
+                    vid.play().catch(function () { });
+                } else if (!vid.paused) {
+                    vid.pause();
+                }
             });
+        }
+
+        function openViewAll(instant) {
+            stopInertia();
+            isScrubbing = false;
+            closeInfo();
+            if (instant) {
+                gridOverlay.classList.add('is-instant');
+            }
+            gridOverlay.scrollTop = 0;
+            gridOverlay.classList.add('is-open');
+            viewAllBtn.classList.add('is-active');
+            layoutViewAllJustified();
+            setGridVideosPlaying(true);
             syncScrollLock();
+            setViewAllHash(true);
+            if (instant) {
+                void gridOverlay.offsetHeight;
+                requestAnimationFrame(function () {
+                    gridOverlay.classList.remove('is-instant');
+                });
+            }
+        }
+
+        function closeViewAll(preserveHash) {
+            gridOverlay.classList.remove('is-open');
+            gridOverlay.classList.remove('is-instant');
+            viewAllBtn.classList.remove('is-active');
+            setGridVideosPlaying(false);
+            syncScrollLock();
+            if (!preserveHash) {
+                setViewAllHash(false);
+            }
         }
 
         function closeInfo() {
@@ -1048,30 +1105,29 @@
 
         viewAllBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            stopInertia();
-            isScrubbing = false;
-            closeInfo();
-            var opened = gridOverlay.classList.toggle('is-open');
-            viewAllBtn.classList.toggle('is-active', opened);
-            if (opened) {
-                gridOverlay.scrollTop = 0;
-                layoutViewAllJustified();
-                gridEntries.forEach(function (entry) {
-                    var vid = entry.card.querySelector('video');
-                    if (vid) vid.play().catch(function () { });
-                });
+            if (gridOverlay.classList.contains('is-open')) {
+                stopInertia();
+                isScrubbing = false;
+                closeInfo();
+                closeViewAll();
             } else {
-                gridEntries.forEach(function (entry) {
-                    var vid = entry.card.querySelector('video');
-                    if (vid && !vid.paused) vid.pause();
-                });
+                openViewAll(false);
             }
-            syncScrollLock();
         });
 
         gridClose.addEventListener('click', function (e) {
             e.stopPropagation();
             closeViewAll();
+        });
+
+        window.addEventListener('hashchange', function () {
+            if (hasViewAllHash()) {
+                if (!gridOverlay.classList.contains('is-open')) {
+                    openViewAll(false);
+                }
+            } else if (gridOverlay.classList.contains('is-open')) {
+                closeViewAll(true);
+            }
         });
 
         window.addEventListener('resize', scheduleGridJustify);
@@ -1124,6 +1180,7 @@
         });
 
         function showErrorState(msg) {
+            closeViewAll(true);
             mainImg.hidden = true;
             mainVideo.hidden = true;
             embedWrap.hidden = true;
@@ -1134,6 +1191,10 @@
         if (!projectId) {
             showErrorState('MISSING DATA-PROJECT');
             return;
+        }
+
+        if (hasViewAllHash()) {
+            openViewAll(true);
         }
 
         fetch(GALLERIES_URL + '?v=' + Date.now(), { cache: 'no-store' })
@@ -1166,6 +1227,10 @@
                 }
 
                 buildGrid();
+                if (gridOverlay.classList.contains('is-open')) {
+                    layoutViewAllJustified();
+                    setGridVideosPlaying(true);
+                }
                 virtualPos = 0;
                 lastRenderedVirtual = 0;
                 renderSlide(0);

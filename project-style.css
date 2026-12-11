@@ -341,6 +341,10 @@ body .sm-proj-info-btn,
     transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0.06s;
 }
 
+.sm-proj-grid-overlay.is-instant {
+    transition: none !important;
+}
+
 .sm-proj-grid-header {
     position: sticky;
     top: 22px;
