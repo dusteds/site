@@ -2,14 +2,16 @@
   "root-angel": {
     "title": "Root Angel",
     "url": "/root-angel",
-    "year": "2026",
+    "year": "2025",
+    "label": "Imum Coeli",
     "tags": [
       "Sound"
     ],
     "gridGutter": 20,
+    "infoImage": "https://dusteds.github.io/site/media/root-angel/info.webp",
     "infoTheme": {
       "bg": "#000000",
-      "text": "rgba(255, 255, 255, 0.78)",
+      "text": "rgba(255, 255, 255, 0.72)",
       "border": "rgba(89, 89, 89, 0.36)"
     },
     "info": {
@@ -25,7 +27,7 @@
       },
       "links": [
         {
-          "label": "album.link/rootangel",
+          "label": "Listen to the record",
           "url": "https://album.link/rootangel"
         }
       ]

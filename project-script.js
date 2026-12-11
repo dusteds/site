@@ -901,6 +901,13 @@
             langSwitchEl.hidden = !(info.en && info.ru);
 
             var mainParts = [];
+            var rawInfoImage = projectData.infoImage || info.infoImage;
+            if (rawInfoImage) {
+                var infoImageUrl = sanitizeUrl(rawInfoImage);
+                if (infoImageUrl !== '#') {
+                    mainParts.push('<img class="sm-proj-info-img" src="' + escapeHtml(infoImageUrl) + '" alt="" draggable="false" nopin="nopin" data-pin-nopin="true">');
+                }
+            }
             var paragraphs = Array.isArray(langBlock.text)
                 ? langBlock.text
                 : (langBlock.text ? String(langBlock.text).split(/\r?\n\s*\r?\n/) : []);
@@ -914,7 +921,7 @@
                 var creditsText = Array.isArray(langBlock.credits)
                     ? langBlock.credits.join('\n')
                     : langBlock.credits;
-                if (mainParts.length) {
+                if (paragraphs.length) {
                     mainParts.push('<hr>');
                 }
                 mainParts.push('<p class="sm-proj-info-credits">' + formatMultiline(creditsText) + '</p>');
@@ -929,13 +936,23 @@
 
             var metaParts = [];
             if (projectData.year) metaParts.push(projectData.year);
-            if (Array.isArray(projectData.tags) && projectData.tags.length) {
+            if (projectData.label) {
+                metaParts.push(projectData.label);
+            } else if (Array.isArray(projectData.tags) && projectData.tags.length) {
                 metaParts.push(projectData.tags.join(', '));
             }
             infoMetaEl.textContent = metaParts.join(' · ');
             infoMetaEl.hidden = !metaParts.length;
 
             var info = projectData.info || {};
+            var rawPreloadInfoImg = projectData.infoImage || info.infoImage;
+            if (rawPreloadInfoImg) {
+                var preloadInfoImgUrl = sanitizeUrl(rawPreloadInfoImg);
+                if (preloadInfoImgUrl !== '#') {
+                    var infoImgPreload = new Image();
+                    infoImgPreload.src = preloadInfoImgUrl;
+                }
+            }
             var saved = getSavedLang();
             if (saved && info[saved]) {
                 activeLang = saved;
