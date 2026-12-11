@@ -241,9 +241,7 @@
             '</div>' +
             '<div class="sm-proj-info-col-main" id="smProjInfoMain"></div>' +
             '<div class="sm-proj-info-col-links" id="smProjInfoLinks"></div>' +
-            '<div class="sm-proj-info-col-close">' +
             '<button type="button" class="sm-proj-info-ok" id="smProjInfoClose">OK</button>' +
-            '</div>' +
             '</div>';
         document.body.appendChild(infoOverlay);
 
