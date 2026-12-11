@@ -44,18 +44,21 @@
       {
         "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/cover.webp",
-        "title": "Cover"
+        "title": "Cover",
+        "aspect": "1:1"
       },
       {
         "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/Art-cover%20back-side.webp",
         "title": "Art-cover back-side",
+        "aspect": "1:1",
         "rowEnd": true
       },
       {
         "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/Dark%20Frames%20Removed2.webp",
         "title": "Dark Frames Removed2",
+        "aspect": "5460:3072",
         "rowEnd": true
       }
     ]

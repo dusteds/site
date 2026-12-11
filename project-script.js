@@ -143,6 +143,24 @@
             }
         }
 
+        function getCachedProject(key) {
+            try {
+                var raw = sessionStorage.getItem(key);
+                if (!raw) return null;
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    return { raw: raw, project: parsed };
+                }
+            } catch (e) { }
+            return null;
+        }
+
+        function saveCachedProject(key, raw) {
+            try {
+                sessionStorage.setItem(key, raw);
+            } catch (e) { }
+        }
+
         var startInViewAll = Boolean(projectId) && hasViewAllHash();
 
         var initialTitle = projectId
@@ -164,6 +182,9 @@
             '</button>' +
             '</div>';
         document.body.appendChild(headerBar);
+        if (startInViewAll) {
+            headerBar.style.visibility = 'hidden';
+        }
 
         root.innerHTML =
             '<div class="sm-proj-stage" id="smProjStage">' +
@@ -383,6 +404,7 @@
         }
 
         function closeViewAll(preserveHash) {
+            headerBar.style.visibility = '';
             if (gridOverlay.classList.contains('is-instant')) {
                 gridOverlay.classList.remove('is-instant');
                 void gridOverlay.offsetHeight;
@@ -727,6 +749,17 @@
             inertiaRaf = requestAnimationFrame(step);
         }
 
+        function syncEntryRatio(entry, w, h, shouldJustify) {
+            if (!(w > 0 && h > 0)) return;
+            var nextRatio = clampGridRatio(w / h);
+            if (Math.abs(nextRatio - entry.ratio) > 0.002) {
+                entry.ratio = nextRatio;
+                if (shouldJustify) {
+                    scheduleGridJustify();
+                }
+            }
+        }
+
         function buildGrid() {
             gridEl.innerHTML = '';
             gridEntries = [];
@@ -765,14 +798,11 @@
                     imgEl.draggable = false;
                     imgEl.setAttribute('nopin', 'nopin');
                     imgEl.setAttribute('data-pin-nopin', 'true');
-                    if (imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-                        entry.ratio = clampGridRatio(imgEl.naturalWidth / imgEl.naturalHeight);
+                    if (imgEl.complete) {
+                        syncEntryRatio(entry, imgEl.naturalWidth, imgEl.naturalHeight, false);
                     } else {
                         imgEl.addEventListener('load', function () {
-                            if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-                                entry.ratio = clampGridRatio(imgEl.naturalWidth / imgEl.naturalHeight);
-                                scheduleGridJustify();
-                            }
+                            syncEntryRatio(entry, imgEl.naturalWidth, imgEl.naturalHeight, true);
                         });
                     }
                     thumb.appendChild(imgEl);
@@ -790,14 +820,11 @@
                     videoEl.setAttribute('playsinline', '');
                     videoEl.setAttribute('webkit-playsinline', '');
                     videoEl.preload = 'metadata';
-                    if (videoEl.readyState >= 1 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
-                        entry.ratio = clampGridRatio(videoEl.videoWidth / videoEl.videoHeight);
+                    if (videoEl.readyState >= 1) {
+                        syncEntryRatio(entry, videoEl.videoWidth, videoEl.videoHeight, false);
                     } else {
                         videoEl.addEventListener('loadedmetadata', function () {
-                            if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
-                                entry.ratio = clampGridRatio(videoEl.videoWidth / videoEl.videoHeight);
-                                scheduleGridJustify();
-                            }
+                            syncEntryRatio(entry, videoEl.videoWidth, videoEl.videoHeight, true);
                         });
                     }
                     thumb.appendChild(videoEl);
@@ -816,14 +843,11 @@
                         posterEl.setAttribute('nopin', 'nopin');
                         posterEl.setAttribute('data-pin-nopin', 'true');
                         if (!parsedAspect) {
-                            if (posterEl.complete && posterEl.naturalWidth > 0 && posterEl.naturalHeight > 0) {
-                                entry.ratio = clampGridRatio(posterEl.naturalWidth / posterEl.naturalHeight);
+                            if (posterEl.complete) {
+                                syncEntryRatio(entry, posterEl.naturalWidth, posterEl.naturalHeight, false);
                             } else {
                                 posterEl.addEventListener('load', function () {
-                                    if (posterEl.naturalWidth > 0 && posterEl.naturalHeight > 0) {
-                                        entry.ratio = clampGridRatio(posterEl.naturalWidth / posterEl.naturalHeight);
-                                        scheduleGridJustify();
-                                    }
+                                    syncEntryRatio(entry, posterEl.naturalWidth, posterEl.naturalHeight, true);
                                 });
                             }
                         }
@@ -1196,9 +1220,51 @@
             statusEl.hidden = false;
         }
 
+        function applyProjectData(project, preserveIndex) {
+            projectData = project;
+            items = Array.isArray(project.items) ? project.items : [];
+            var resolvedTitle = project.title || initialTitle;
+            if (headerTitleEl.textContent !== resolvedTitle) {
+                headerTitleEl.textContent = resolvedTitle;
+            }
+            if (gridTitleEl) {
+                var nextGridTitle = 'All ' + resolvedTitle;
+                if (gridTitleEl.textContent !== nextGridTitle) {
+                    gridTitleEl.textContent = nextGridTitle;
+                }
+            }
+
+            setupInfoOverlay();
+
+            if (!items.length) {
+                showErrorState('NO ITEMS');
+                return;
+            }
+
+            buildGrid();
+            if (gridOverlay.classList.contains('is-open')) {
+                layoutViewAllJustified();
+                setGridVideosPlaying(true);
+            }
+            var targetSlide = preserveIndex
+                ? Math.max(0, Math.min(currentIndex, items.length - 1))
+                : 0;
+            virtualPos = targetSlide;
+            lastRenderedVirtual = targetSlide;
+            renderSlide(targetSlide);
+        }
+
         if (!projectId) {
             showErrorState('MISSING DATA-PROJECT');
             return;
+        }
+
+        var PROJECT_CACHE_KEY = 'sm_proj_cache_' + projectId;
+        var cachedRawJson = '';
+        var cachedEntry = getCachedProject(PROJECT_CACHE_KEY);
+        if (cachedEntry && cachedEntry.project) {
+            cachedRawJson = cachedEntry.raw;
+            applyProjectData(cachedEntry.project, false);
         }
 
         fetch(GALLERIES_URL + '?v=' + Date.now(), { cache: 'no-store' })
@@ -1215,36 +1281,19 @@
                     return;
                 }
 
-                projectData = project;
-                items = Array.isArray(project.items) ? project.items : [];
-                var resolvedTitle = project.title || initialTitle;
-                headerTitleEl.textContent = resolvedTitle;
-                if (gridTitleEl) {
-                    var nextGridTitle = 'All ' + resolvedTitle;
-                    if (gridTitleEl.textContent !== nextGridTitle) {
-                        gridTitleEl.textContent = nextGridTitle;
-                    }
-                }
-
-                setupInfoOverlay();
-
-                if (!items.length) {
-                    showErrorState('NO ITEMS');
+                var nextRawJson = JSON.stringify(project);
+                if (cachedRawJson && nextRawJson === cachedRawJson) {
                     return;
                 }
-
-                buildGrid();
-                if (gridOverlay.classList.contains('is-open')) {
-                    layoutViewAllJustified();
-                    setGridVideosPlaying(true);
-                }
-                virtualPos = 0;
-                lastRenderedVirtual = 0;
-                renderSlide(0);
+                saveCachedProject(PROJECT_CACHE_KEY, nextRawJson);
+                applyProjectData(project, Boolean(cachedRawJson));
+                cachedRawJson = nextRawJson;
             })
             .catch(function (err) {
                 console.log('V2 Project Error:', err);
-                showErrorState('FAILED TO LOAD');
+                if (!projectData) {
+                    showErrorState('FAILED TO LOAD');
+                }
             });
     }
 
