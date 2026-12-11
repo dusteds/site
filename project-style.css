@@ -3,7 +3,7 @@
 /* === V2 PROJECT TEMPLATE: БАЗОВЫЙ СБРОС === */
 html,
 body {
-    background-color: #0a0a0a !important;
+    background-color: #000000 !important;
     height: 100vh !important;
     height: 100dvh !important;
     overflow: hidden !important;
@@ -21,7 +21,7 @@ body.sm-proj-lock-scroll {
 
 #allrecords,
 #sm-project-root {
-    background-color: #0a0a0a !important;
+    background-color: #000000 !important;
 }
 
 .t-rec:has(#sm-project-root) {
@@ -237,7 +237,7 @@ body .sm-proj-nav-btn,
     max-height: 100%;
     border: 0;
     border-radius: 12px;
-    background: #0a0a0a;
+    background: #000000;
     display: block;
     cursor: auto !important;
 }

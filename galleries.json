@@ -6,6 +6,7 @@
     "tags": [
       "Sound"
     ],
+    "gridGutter": 20,
     "infoTheme": {
       "bg": "#000000",
       "text": "rgba(255, 255, 255, 0.78)",
@@ -48,12 +49,14 @@
       {
         "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/Art-cover%20back-side.webp",
-        "title": "Art-cover back-side"
+        "title": "Art-cover back-side",
+        "rowEnd": true
       },
       {
         "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/Dark%20Frames%20Removed2.webp",
-        "title": "Dark Frames Removed2"
+        "title": "Dark Frames Removed2",
+        "rowEnd": true
       }
     ]
   }
