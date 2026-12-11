@@ -518,7 +518,7 @@ body .sm-proj-grid-item,
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.26s linear 0.1s, visibility 0s linear 0.1s;
+    transition: opacity 0.2s linear 0.1s, visibility 0s linear 0.1s;
 }
 
 .sm-proj-info-card {
@@ -546,7 +546,7 @@ body .sm-proj-grid-item,
 
 .sm-proj-info-overlay.is-open .sm-proj-info-card {
     opacity: 1;
-    transition: opacity 0.26s linear 0.14s;
+    transition: opacity 0.2s linear 0.14s;
 }
 
 .sm-proj-info-col-title {
