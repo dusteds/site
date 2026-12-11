@@ -45,13 +45,6 @@
         "title": "Art-cover back-side",
         "aspect": "1:1",
         "rowEnd": true
-      },
-      {
-        "type": "image",
-        "src": "https://dusteds.github.io/site/media/root-angel/Dark%20Frames%20Removed2.webp",
-        "title": "Dark Frames Removed2",
-        "aspect": "5460:3072",
-        "rowEnd": true
       }
     ]
   }

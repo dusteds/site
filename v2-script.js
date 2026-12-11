@@ -690,6 +690,23 @@
                     link: projectLink
                 });
             });
+
+            var rawInfoImg = project.infoImage || (project.info && project.info.infoImage);
+            if (rawInfoImg) {
+                var infoImgSrc = resolveMediaUrl(rawInfoImg);
+                if (infoImgSrc && !seenSrc[infoImgSrc]) {
+                    seenSrc[infoImgSrc] = true;
+                    libraryItems.push({
+                        mediaType: 'image',
+                        src: infoImgSrc,
+                        poster: '',
+                        title: projectTitle,
+                        fullDesc: project.year ? String(project.year) : '',
+                        tags: baseTags,
+                        link: projectLink
+                    });
+                }
+            }
         });
     }
 
