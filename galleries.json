@@ -42,32 +42,18 @@
     "items": [
       {
         "type": "image",
-        "src": "https://dusteds.github.io/site/media/root-angel/Art-cover%20back-side.webp",
-        "title": "Art-cover back-side"
-      },
-      {
-        "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/cover.webp",
         "title": "Cover"
       },
       {
         "type": "image",
+        "src": "https://dusteds.github.io/site/media/root-angel/Art-cover%20back-side.webp",
+        "title": "Art-cover back-side"
+      },
+      {
+        "type": "image",
         "src": "https://dusteds.github.io/site/media/root-angel/Dark%20Frames%20Removed2.webp",
         "title": "Dark Frames Removed2"
-      },
-      {
-        "type": "embed",
-        "src": "https://www.youtube-nocookie.com/embed/Rmh0APeGsoo",
-        "aspect": "9/16",
-        "poster": "https://img.youtube.com/vi/Rmh0APeGsoo/hqdefault.jpg",
-        "title": "Teaser"
-      },
-      {
-        "type": "embed",
-        "src": "https://www.youtube-nocookie.com/embed/2xoL9MXQWXQ",
-        "aspect": "16/9",
-        "poster": "https://img.youtube.com/vi/2xoL9MXQWXQ/hqdefault.jpg",
-        "title": "Official Video"
       }
     ]
   }
