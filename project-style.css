@@ -290,18 +290,18 @@ body .sm-proj-info-btn,
 .sm-proj-info-btn {
     pointer-events: auto;
     display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    align-items: baseline;
+    gap: 6px;
     background: #131313;
     border: 0.6px solid rgba(110, 110, 110, 0.42);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
-    padding: 1.5px 4px 1.5px 3.5px;
+    padding: 2px 5.5px 2px 2.5px;
     color: #9d9d9d;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     font-size: 12.6px;
     font-weight: 500;
-    line-height: 0.7;
+    line-height: 0.85;
     letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer !important;
@@ -311,7 +311,7 @@ body .sm-proj-info-btn,
 .sm-proj-info-btn .sm-proj-doc-icon {
     height: 0.92em;
     width: auto;
-    transform: none;
+    transform: translateY(0.5px);
 }
 
 .sm-proj-info-btn:hover,
@@ -878,12 +878,13 @@ body .sm-proj-info-ok,
 
     body .sm-proj-info-btn,
     .sm-proj-info-btn {
-        font-size: 13px;
-        font-weight: 560;
-        letter-spacing: 0.025em;
+        align-items: center;
+        font-size: 12.2px;
+        font-weight: 550;
+        letter-spacing: 0.02em;
         line-height: 0.9;
-        padding: 2px 5px;
-        gap: 4px;
+        padding: 2px 5.5px 2px 3px;
+        gap: 5.5px;
         border: 0.5px solid rgba(110, 110, 110, 0.42);
         border-radius: 1px;
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
@@ -891,8 +892,8 @@ body .sm-proj-info-ok,
 
     .sm-proj-doc-icon,
     .sm-proj-info-btn .sm-proj-doc-icon {
-        width: 10.5px;
-        height: 11.5px;
+        width: 10px;
+        height: 11px;
         transform: none;
     }
 

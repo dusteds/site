@@ -279,6 +279,7 @@
         var startY = 0;
         var lastX = 0;
         var lastMoveTime = 0;
+        var lastTouchTime = 0;
         var virtualPos = 0;
         var lastRenderedVirtual = 0;
         var velocity = 0;
@@ -984,6 +985,7 @@
         });
 
         stage.addEventListener('mousedown', function (e) {
+            if (Date.now() - lastTouchTime < 600) return;
             if (e.button !== 0 || isAnyOverlayOpen() || items.length < 2) return;
             if (e.target.closest('a, button, iframe')) return;
             stopInertia();
@@ -1006,6 +1008,7 @@
         });
 
         window.addEventListener('mousemove', function (e) {
+            if (Date.now() - lastTouchTime < 600) return;
             if (!isDragging) return;
             var now = performance.now();
             var dx = e.clientX - lastX;
@@ -1032,6 +1035,7 @@
         });
 
         window.addEventListener('mouseup', function (e) {
+            if (Date.now() - lastTouchTime < 600) return;
             if (!isDragging) return;
             isDragging = false;
             stage.classList.remove('is-scrubbing');
@@ -1054,6 +1058,7 @@
         });
 
         stage.addEventListener('touchstart', function (e) {
+            lastTouchTime = Date.now();
             if (isAnyOverlayOpen() || items.length < 2) return;
             if (!e.touches || e.touches.length !== 1) {
                 isDragging = false;
@@ -1074,6 +1079,7 @@
         }, { passive: true });
 
         stage.addEventListener('touchmove', function (e) {
+            lastTouchTime = Date.now();
             if (!isDragging) return;
             if (!e.touches || e.touches.length !== 1) {
                 isDragging = false;
@@ -1107,6 +1113,7 @@
                 return;
             }
 
+            e.preventDefault();
             virtualPos += slideDelta;
             var instVel = slideDelta / dt;
             velocity = velocity * 0.62 + instVel * 0.38;
@@ -1119,9 +1126,10 @@
                 lastRenderedVirtual = targetIdx;
                 renderSlide(targetIdx);
             }
-        }, { passive: true });
+        }, { passive: false });
 
         stage.addEventListener('touchend', function (e) {
+            lastTouchTime = Date.now();
             if (!isDragging) return;
             isDragging = false;
             stage.classList.remove('is-scrubbing');

@@ -919,7 +919,7 @@ body .sm-v2-info-ok,
         border-left: none;
         border-right: none;
         border-radius: 0;
-        padding: 10px 8px 20px 8px;
+        padding: 17px 8px 20px 8px;
         box-sizing: border-box;
     }
 
@@ -927,10 +927,10 @@ body .sm-v2-info-ok,
         display: flex;
         justify-content: center;
         position: sticky;
-        top: 14px;
+        top: 17px;
         z-index: 10;
         width: 100%;
-        padding: 2px 0 14px 0;
+        padding: 0 0 14px 0;
         margin: 0;
         background: transparent;
         pointer-events: none;
@@ -986,11 +986,11 @@ body .sm-v2-info-ok,
 
     /* Мобильная Library — на всю ширину на фоне #0a0a0a */
     .sm-v2-library-inner {
-        padding: 16px 14px 48px 14px;
+        padding: 17px 14px 48px 14px;
     }
 
     .sm-v2-library-header {
-        top: 23px;
+        top: 17px;
         margin-bottom: 18px;
     }
 
