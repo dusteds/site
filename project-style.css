@@ -63,8 +63,8 @@ body.sm-proj-lock-scroll {
     margin: 0 !important;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 3fr 6fr 3fr;
-    align-items: baseline;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: flex-start;
     pointer-events: none;
     font-family: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -102,18 +102,21 @@ body .sm-proj-nav-btn,
     font-size: 12.6px;
     font-weight: 500;
     letter-spacing: 0.01em;
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
     display: inline-flex;
     align-items: baseline;
     gap: 5px;
 }
 
+body .sm-proj-brand,
 .sm-proj-brand {
     display: block;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    line-height: 1.2;
+    overflow: visible;
+    text-overflow: clip;
 }
 
 body .sm-proj-nav-btn,
@@ -557,7 +560,7 @@ body .sm-proj-grid-item,
     box-sizing: border-box;
     box-shadow: 1.5px 1.5px 19px 4px rgba(0, 0, 0, 0.35);
     display: grid;
-    grid-template-columns: minmax(145px, 2.2fr) minmax(0, 5.8fr);
+    grid-template-columns: 170px minmax(0, 1fr);
     gap: 16px 24px;
     align-items: start;
     -webkit-text-size-adjust: 100%;
@@ -638,7 +641,13 @@ body .sm-proj-lang-btn,
     user-select: none;
 }
 
-.sm-proj-info-col-content {
+.sm-proj-lang-switch[hidden],
+.sm-proj-info-meta[hidden],
+.sm-proj-info-col-links[hidden] {
+    display: none !important;
+}
+
+.sm-proj-info-col-main {
     min-width: 0;
     padding-right: 34px;
 }
@@ -672,6 +681,7 @@ body .sm-proj-lang-btn,
 
 .sm-proj-info-credits {
     font-size: inherit;
+    color: rgba(255, 255, 255, 0.42);
     opacity: 1;
 }
 
@@ -680,7 +690,7 @@ body .sm-proj-lang-btn,
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    margin-top: 16px;
+    margin-top: 6px;
     min-width: 0;
 }
 
@@ -727,7 +737,7 @@ body .sm-proj-info-ok,
 }
 
 /* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
-@media (max-width: 767px) {
+@media (max-width: 768px) {
     html,
     body,
     .sm-proj-stage,
@@ -760,8 +770,8 @@ body .sm-proj-info-ok,
         width: 100% !important;
         padding: 8px 14px 0 14px !important;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        align-items: baseline;
+        grid-template-columns: 1fr 2fr 1fr;
+        align-items: flex-start;
         gap: 8px;
     }
 
@@ -772,7 +782,15 @@ body .sm-proj-info-ok,
         font-size: clamp(10.8px, 2.95vw, 12px);
         font-weight: 500;
         letter-spacing: 0.01em;
+        line-height: 1.2;
         gap: 4px;
+    }
+
+    body .sm-proj-brand,
+    .sm-proj-brand {
+        max-width: 100px;
+        white-space: normal;
+        line-height: 1.2;
     }
 
     .sm-proj-icon {
@@ -834,24 +852,21 @@ body .sm-proj-info-ok,
 
     body .sm-proj-info-btn,
     .sm-proj-info-btn {
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 0.7;
-        padding: 2.5px 4.5px 2.5px 3px;
-        gap: 4.5px;
+        font-size: 11.5px;
+        font-weight: 540;
+        line-height: 1;
+        padding: 2.5px 6px;
+        gap: 4px;
         border: 1px solid rgba(64, 64, 64, 0.63);
         border-radius: 1px;
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
     }
 
-    .sm-proj-doc-icon {
-        width: 9px;
-        height: 11.5px;
-    }
-
+    .sm-proj-doc-icon,
     .sm-proj-info-btn .sm-proj-doc-icon {
-        height: 0.92em;
-        width: auto;
+        width: 10px;
+        height: 11px;
+        transform: none;
     }
 
     .sm-proj-grid-header {
@@ -871,9 +886,7 @@ body .sm-proj-info-ok,
     .sm-proj-grid-inner {
         padding: 66px 10px 72px 10px;
     }
-}
 
-@media (max-width: 768px) {
     .sm-proj-info-overlay {
         padding: 16px;
     }
@@ -909,14 +922,14 @@ body .sm-proj-info-ok,
         line-height: 1.32;
     }
 
-    .sm-proj-info-col-content {
+    .sm-proj-info-col-main {
         grid-column: 1;
         grid-row: 2;
         padding-right: 0;
     }
 
     .sm-proj-info-col-links {
-        margin-top: 14px;
+        margin-top: 10px;
         padding-right: 0;
         padding-top: 0;
         border-top: none;
