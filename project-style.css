@@ -293,7 +293,7 @@ body .sm-proj-info-btn,
     align-items: center;
     gap: 4px;
     background: #131313;
-    border: 1px solid rgba(64, 64, 64, 0.63);
+    border: 0.6px solid rgba(110, 110, 110, 0.42);
     border-radius: 1.5px;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
     padding: 1.5px 4px 1.5px 3.5px;
@@ -378,7 +378,7 @@ body .sm-proj-grid-pill,
     align-items: center;
     gap: 8px;
     background: #131313;
-    border: 1px solid rgba(64, 64, 64, 0.63);
+    border: 0.6px solid rgba(110, 110, 110, 0.42);
     border-radius: 0;
     box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
     padding: 1.5px 5px;
@@ -777,15 +777,14 @@ body .sm-proj-info-ok,
         padding: 8px 14px 0 14px !important;
         display: grid;
         grid-template-columns: 1fr 2fr 1fr;
-        align-items: flex-start;
+        align-items: baseline;
         gap: 8px;
     }
 
     .sm-proj-header-left,
     .sm-proj-header-center,
     .sm-proj-header-right {
-        display: flex;
-        align-items: flex-start;
+        display: block;
         padding-top: 0;
         margin-top: 0;
         line-height: 1;
@@ -804,13 +803,20 @@ body .sm-proj-info-ok,
         gap: 4px;
     }
 
+    body .sm-proj-nav-btn,
+    .sm-proj-nav-btn {
+        display: inline-flex;
+        align-items: baseline;
+        line-height: 1;
+    }
+
     body .sm-proj-brand,
     .sm-proj-brand {
         display: block;
         max-width: 100px;
         white-space: normal;
         line-height: 1.12;
-        margin-top: -0.5px;
+        margin-top: 0;
     }
 
     .sm-proj-icon {
@@ -872,20 +878,21 @@ body .sm-proj-info-ok,
 
     body .sm-proj-info-btn,
     .sm-proj-info-btn {
-        font-size: 11.5px;
-        font-weight: 540;
+        font-size: 13px;
+        font-weight: 560;
+        letter-spacing: 0.025em;
         line-height: 0.9;
-        padding: 1.5px 4px;
-        gap: 3.5px;
-        border: 1px solid rgba(64, 64, 64, 0.63);
+        padding: 2px 5px;
+        gap: 4px;
+        border: 0.5px solid rgba(110, 110, 110, 0.42);
         border-radius: 1px;
         box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
     }
 
     .sm-proj-doc-icon,
     .sm-proj-info-btn .sm-proj-doc-icon {
-        width: 10px;
-        height: 11px;
+        width: 10.5px;
+        height: 11.5px;
         transform: none;
     }
 
@@ -895,11 +902,11 @@ body .sm-proj-info-ok,
 
     body .sm-proj-grid-pill,
     .sm-proj-grid-pill {
-        font-size: 11.5px;
+        font-size: clamp(10.8px, 2.95vw, 12px);
         font-weight: 440;
-        line-height: 1.2;
-        padding: 1.5px 3.5px;
-        border: 1px solid rgba(64, 64, 64, 0.63);
+        line-height: 1.15;
+        padding: 1.5px 4px;
+        border: 0.5px solid rgba(110, 110, 110, 0.42);
         border-radius: 1px;
     }
 
